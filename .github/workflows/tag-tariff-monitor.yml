@@ -29,6 +29,8 @@ jobs:
           python-version: '3.12'
       - name: Instalar extractor PDF
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+      - name: Instalar parser HTML
+        run: python -m pip install lxml==6.1.1
       - name: Probar extractor
         run: python -m unittest discover -s herramientas/calculadora-tag/tests -p 'test_*.py' -v
       - name: Recuperar huellas anteriores
@@ -46,6 +48,9 @@ jobs:
         id: full_validation
         continue-on-error: true
         run: python herramientas/calculadora-tag/scripts/validate_report.py .tag-monitor-report/report.json
+      - name: Consultar concesionarias complementarias
+        continue-on-error: true
+        run: python herramientas/calculadora-tag/scripts/operator_sources.py --report-dir .tag-operator-report
       - name: Conservar huellas
         if: always()
         uses: actions/cache/save@v4
@@ -61,6 +66,14 @@ jobs:
           include-hidden-files: true
           retention-days: 30
           if-no-files-found: error
+      - name: Adjuntar documentos de concesionarias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tag-operator-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tag-operator-report
+          retention-days: 30
+          if-no-files-found: warn
   persist:
     needs: scan
     # Al fusionar esta funcionalidad, la rama por defecto podrá almacenar
@@ -86,11 +99,30 @@ jobs:
           python herramientas/calculadora-tag/scripts/tariff_catalog.py \
             --report .tag-monitor-report/report.json \
             --catalog herramientas/calculadora-tag/data/tariff-candidates.json
+      - name: Recuperar informe de fuentes complementarias
+        id: operator_report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: tag-operator-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tag-operator-report
+      - name: Consolidar fuentes complementarias y contrastar con MOP
+        if: steps.operator_report.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python -m pip install lxml==6.1.1
+          python herramientas/calculadora-tag/scripts/operator_sources.py --merge-report .tag-operator-report/report.json --catalog herramientas/calculadora-tag/data/operator-candidates.json
+          python herramientas/calculadora-tag/scripts/operator_comparison.py --mop herramientas/calculadora-tag/data/tariff-candidates.json --operator herramientas/calculadora-tag/data/operator-candidates.json --output herramientas/calculadora-tag/data/source-comparison.json
       - name: Guardar base de datos y avisos en Git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- herramientas/calculadora-tag/data/tariff-candidates.json
+          for file in operator-candidates.json source-comparison.json; do
+            if [ -f "herramientas/calculadora-tag/data/$file" ]; then
+              git add -- "herramientas/calculadora-tag/data/$file"
+            fi
+          done
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "TAG: actualizar catálogo de candidatos y avisos"
           git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
@@ -98,7 +130,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tag-mop-catalog-${{ github.run_id }}-${{ github.run_attempt }}
-          path: herramientas/calculadora-tag/data/tariff-candidates.json
+          path: |
+            herramientas/calculadora-tag/data/tariff-candidates.json
+            herramientas/calculadora-tag/data/operator-candidates.json
+            herramientas/calculadora-tag/data/source-comparison.json
           retention-days: 30
       - name: Alertar si la extracción fue incompleta
         run: |

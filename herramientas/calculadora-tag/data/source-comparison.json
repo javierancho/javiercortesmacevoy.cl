@@ -1,0 +1,306 @@
+{
+  "comparisonDate": "2026-12-24",
+  "differences": [
+    {
+      "charge": "TAG/1/NORMAL",
+      "mopAmountHundredths": 274400,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 411600,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|ORIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/1/PUNTA",
+      "mopAmountHundredths": 411600,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 617300,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|ORIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/2/NORMAL",
+      "mopAmountHundredths": 493900,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 740800,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|ORIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/2/PUNTA",
+      "mopAmountHundredths": 740800,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 1111200,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|ORIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/3/NORMAL",
+      "mopAmountHundredths": 878000,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 1317000,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|ORIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/3/PUNTA",
+      "mopAmountHundredths": 1317000,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 1975500,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|ORIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/4/NORMAL",
+      "mopAmountHundredths": 82300,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 123500,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|ORIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/4/PUNTA",
+      "mopAmountHundredths": 123500,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 185200,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|ORIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/1/NORMAL",
+      "mopAmountHundredths": 411600,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 274400,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|PONIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/1/PUNTA",
+      "mopAmountHundredths": 617300,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 411600,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|PONIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/2/NORMAL",
+      "mopAmountHundredths": 740800,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 493900,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|PONIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/2/PUNTA",
+      "mopAmountHundredths": 1111200,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 740800,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|PONIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/3/NORMAL",
+      "mopAmountHundredths": 1317000,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 878000,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|PONIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/3/PUNTA",
+      "mopAmountHundredths": 1975500,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 1317000,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|PONIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/4/NORMAL",
+      "mopAmountHundredths": 123500,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 82300,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|PONIENTE",
+      "status": "difference"
+    },
+    {
+      "charge": "TAG/4/PUNTA",
+      "mopAmountHundredths": 185200,
+      "mopSource": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/11/ACCESO-NORORIENTE.pdf",
+      "mopValidityConfirmed": false,
+      "operatorObservations": [
+        {
+          "amountHundredths": 123500,
+          "url": "https://www.autopistanororiente.cl/tarifas/",
+          "version": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835"
+        }
+      ],
+      "recordId": "acceso-nororiente|PONIENTE",
+      "status": "difference"
+    }
+  ],
+  "mopCheckedAtUtc": "2026-12-24T19:42:29.244996+00:00",
+  "note": "Comparación indicativa, no aprobación: se contrasta la edición MOP del año con documentos de operador de vigencia explícita. Las tarifas futuras, retenidas y de vigencia indeterminada quedan fuera.",
+  "operatorCheckedAtUtc": "2026-12-24T20:05:41.911688+00:00",
+  "operatorOnly": [
+    {
+      "charge": "TAG/1/TS",
+      "operatorObservations": [
+        {
+          "amountHundredths": 156000,
+          "url": "https://web.costaneranorte.cl/tarifas/",
+          "version": "9e5dd6fd06a3c6075edb1ce96790ec1567d85dd8bdf681752581a366d2d63c74"
+        }
+      ],
+      "recordId": "costanera-norte|COSTANERA|OP|P9",
+      "status": "operator_only_pending_review"
+    },
+    {
+      "charge": "TAG/2/TS",
+      "operatorObservations": [
+        {
+          "amountHundredths": 312000,
+          "url": "https://web.costaneranorte.cl/tarifas/",
+          "version": "9e5dd6fd06a3c6075edb1ce96790ec1567d85dd8bdf681752581a366d2d63c74"
+        }
+      ],
+      "recordId": "costanera-norte|COSTANERA|OP|P9",
+      "status": "operator_only_pending_review"
+    },
+    {
+      "charge": "TAG/3/TS",
+      "operatorObservations": [
+        {
+          "amountHundredths": 468000,
+          "url": "https://web.costaneranorte.cl/tarifas/",
+          "version": "9e5dd6fd06a3c6075edb1ce96790ec1567d85dd8bdf681752581a366d2d63c74"
+        }
+      ],
+      "recordId": "costanera-norte|COSTANERA|OP|P9",
+      "status": "operator_only_pending_review"
+    },
+    {
+      "charge": "TAG/4/TS",
+      "operatorObservations": [
+        {
+          "amountHundredths": 156000,
+          "url": "https://web.costaneranorte.cl/tarifas/",
+          "version": "9e5dd6fd06a3c6075edb1ce96790ec1567d85dd8bdf681752581a366d2d63c74"
+        }
+      ],
+      "recordId": "costanera-norte|COSTANERA|OP|P9",
+      "status": "operator_only_pending_review"
+    }
+  ],
+  "publicationStatus": "NOT_APPROVED",
+  "schemaVersion": 1,
+  "summary": {
+    "difference": 16,
+    "match": 1120,
+    "mop_only": 188,
+    "operator_only": 4
+  }
+}

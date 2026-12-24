@@ -1,6 +1,6 @@
 # Calculadora de TAG — investigación y desarrollo
 
-Estado: motor y monitor automático de documentos MOP en rama de desarrollo; no publicado. Ocho adaptadores extraen candidatos estructurados y los conservan en un catálogo persistente versionado, pero aún no hay catálogo tarifario aprobado ni geolocalización validada. Ver scripts/README.md.
+Estado: motor y monitor automático de documentos MOP en rama de desarrollo; no publicado. Ocho adaptadores MOP extraen candidatos estructurados y los conservan en un catálogo persistente versionado; fuentes complementarias de ocho operadores se descargan, se extraen cuando su formato lo permite y se contrastan en un catálogo independiente, pero aún no hay catálogo tarifario aprobado ni geolocalización validada. Ver scripts/README.md.
 
 ## Objetivo
 
@@ -14,6 +14,7 @@ Estimar el costo de un viaje con TAG habilitado en Santiago, permitiendo identif
 - js/engine.mjs: motor puro de cálculo y comparación de horarios; sin dependencias.
 - js/map.js: mapa Leaflet/OSM y selección de pórticos, con atribución.
 - data/tariff-candidates.json: catálogo de candidatos extraídos, actualizado automáticamente, con fechas, fuentes y avisos de importes retenidos. Separado de los futuros datos aprobados por vigencia, coordenadas verificadas y calendario de feriados.
+- data/operator-candidates.json y data/source-comparison.json: versiones de fuentes de concesionarias y comparación indicativa por fecha. No reemplazan el catálogo MOP ni implican aprobación.
 - tests/engine.test.mjs: pruebas automáticas independientes de la interfaz.
 
 Fuentes primarias: [MOP — Peajes y Pórticos](https://concesiones.mop.gob.cl/peajes-y-porticos/), publicaciones y avisos tarifarios de las concesionarias. La vigencia se debe comprobar por fecha, incluso si un viaje cruza medianoche o año.

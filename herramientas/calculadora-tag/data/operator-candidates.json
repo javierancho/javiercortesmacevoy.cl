@@ -1,0 +1,4920 @@
+{
+  "errors": [],
+  "lastCheckedAtUtc": "2026-12-24T20:05:41.911688+00:00",
+  "publicationStatus": "NOT_APPROVED",
+  "schemaVersion": 1,
+  "summary": {
+    "concessionsReached": 8,
+    "documentsRetrieved": 21,
+    "documentsWithRates": 12,
+    "recordsExtracted": 173,
+    "versionsRetained": 0
+  },
+  "versions": {
+    "0378a412ebcf2dc6bc2fdec4c73a3927049c9c45e6e373f721a5b8d8209cb67b": {
+      "approvalRequired": true,
+      "concession": "costanera-norte",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "0378a412ebcf2dc6bc2fdec4c73a3927049c9c45e6e373f721a5b8d8209cb67b",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
+      "records": [],
+      "sha256": "6eeda7713013187be822fe8b52c1103fb0b62ba1a215895977bb7ef223f69114",
+      "status": "document_pending_review",
+      "url": "https://web.costaneranorte.cl/wp-content/uploads/2026/06/CN_Tarifas_2026_2doSemestre.pdf",
+      "validity": null,
+      "yearLabel": 2026
+    },
+    "0dce61c3a36ba990dc842f1a4c1481192ae6ae7fe41ac04639af9e40dd271331": {
+      "approvalRequired": true,
+      "concession": "vespucio-sur",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "0dce61c3a36ba990dc842f1a4c1481192ae6ae7fe41ac04639af9e40dd271331",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/TBFP": 55838,
+            "TAG/1/TBP": 111675,
+            "TAG/1/TS": 167513,
+            "TAG/2/TBFP": 111675,
+            "TAG/2/TBP": 223350,
+            "TAG/2/TS": 335027,
+            "TAG/3/TBFP": 167513,
+            "TAG/3/TBP": 335026,
+            "TAG/3/TS": 502540,
+            "TAG/4/TBFP": 55838,
+            "TAG/4/TBP": 111675,
+            "TAG/4/TS": 167513
+          },
+          "id": "vespucio-sur|PO|1.3",
+          "metadata": {
+            "code": "1.3",
+            "direction": "PO",
+            "kmText": "5,30",
+            "name": "2ª Transversal – Camino a Melipilla",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 26339,
+            "TAG/1/TBP": 52677,
+            "TAG/1/TS": 79016,
+            "TAG/2/TBFP": 52677,
+            "TAG/2/TBP": 105354,
+            "TAG/2/TS": 158032,
+            "TAG/3/TBFP": 79016,
+            "TAG/3/TBP": 158031,
+            "TAG/3/TS": 237047,
+            "TAG/4/TBFP": 26339,
+            "TAG/4/TBP": 52677,
+            "TAG/4/TS": 79016
+          },
+          "id": "vespucio-sur|PO|2.2",
+          "metadata": {
+            "code": "2.2",
+            "direction": "PO",
+            "kmText": "2,50",
+            "name": "Gral. Velásquez – Ruta 5",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 12642,
+            "TAG/1/TBP": 25285,
+            "TAG/1/TS": 37928,
+            "TAG/2/TBFP": 25285,
+            "TAG/2/TBP": 50570,
+            "TAG/2/TS": 75855,
+            "TAG/3/TBFP": 37927,
+            "TAG/3/TBP": 75855,
+            "TAG/3/TS": 113783,
+            "TAG/4/TBFP": 12642,
+            "TAG/4/TBP": 25285,
+            "TAG/4/TS": 37928
+          },
+          "id": "vespucio-sur|PO|3.4",
+          "metadata": {
+            "code": "3.4",
+            "direction": "PO",
+            "kmText": "1,20",
+            "name": "Ruta 5 – Gran Avenida",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 49516,
+            "TAG/1/TBP": 99033,
+            "TAG/1/TS": 148550,
+            "TAG/2/TBFP": 99033,
+            "TAG/2/TBP": 198066,
+            "TAG/2/TS": 297099,
+            "TAG/3/TBFP": 148549,
+            "TAG/3/TBP": 297098,
+            "TAG/3/TS": 445649,
+            "TAG/4/TBFP": 49516,
+            "TAG/4/TBP": 99033,
+            "TAG/4/TS": 148550
+          },
+          "id": "vespucio-sur|PO|3.2",
+          "metadata": {
+            "code": "3.2",
+            "direction": "PO",
+            "kmText": "4,70",
+            "name": "Gran Avenida – Santa Rosa",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 4741,
+            "TAG/1/TBP": 9482,
+            "TAG/1/TS": 14223,
+            "TAG/2/TBFP": 9482,
+            "TAG/2/TBP": 18964,
+            "TAG/2/TS": 28446,
+            "TAG/3/TBFP": 14223,
+            "TAG/3/TBP": 28446,
+            "TAG/3/TS": 42669,
+            "TAG/4/TBFP": 4741,
+            "TAG/4/TBP": 9482,
+            "TAG/4/TS": 14223
+          },
+          "id": "vespucio-sur|PO|4.3",
+          "metadata": {
+            "code": "4.3",
+            "direction": "PO",
+            "kmText": "0,45",
+            "name": "Coronel – Santa Julia",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 27919,
+            "TAG/1/TBP": 55838,
+            "TAG/1/TS": 83757,
+            "TAG/2/TBFP": 55838,
+            "TAG/2/TBP": 111675,
+            "TAG/2/TS": 167513,
+            "TAG/3/TBFP": 83756,
+            "TAG/3/TBP": 167513,
+            "TAG/3/TS": 251270,
+            "TAG/4/TBFP": 27919,
+            "TAG/4/TBP": 55838,
+            "TAG/4/TS": 83757
+          },
+          "id": "vespucio-sur|PO|4.2",
+          "metadata": {
+            "code": "4.2",
+            "direction": "PO",
+            "kmText": "2,65",
+            "name": "Gnmo. de Alderete – Vic. Mackenna",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 40140,
+            "TAG/1/TBP": 80280,
+            "TAG/1/TS": 120420,
+            "TAG/2/TBFP": 80280,
+            "TAG/2/TBP": 160559,
+            "TAG/2/TS": 240840,
+            "TAG/3/TBFP": 120420,
+            "TAG/3/TBP": 240839,
+            "TAG/3/TS": 361260,
+            "TAG/4/TBFP": 40140,
+            "TAG/4/TBP": 80280,
+            "TAG/4/TS": 120420
+          },
+          "id": "vespucio-sur|PO|5.4",
+          "metadata": {
+            "code": "5.4",
+            "direction": "PO",
+            "kmText": "3,81",
+            "name": "Las Torres – Quilín",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 30447,
+            "TAG/1/TBP": 60895,
+            "TAG/1/TS": 91342,
+            "TAG/2/TBFP": 60895,
+            "TAG/2/TBP": 121789,
+            "TAG/2/TS": 182684,
+            "TAG/3/TBFP": 91342,
+            "TAG/3/TBP": 182684,
+            "TAG/3/TS": 274027,
+            "TAG/4/TBFP": 30447,
+            "TAG/4/TBP": 60895,
+            "TAG/4/TS": 91342
+          },
+          "id": "vespucio-sur|PO|5.2",
+          "metadata": {
+            "code": "5.2",
+            "direction": "PO",
+            "kmText": "2,89",
+            "name": "Quilín – Grecia",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 12748,
+            "TAG/1/TBP": 25496,
+            "TAG/1/TS": 38244,
+            "TAG/2/TBFP": 25496,
+            "TAG/2/TBP": 50991,
+            "TAG/2/TS": 76487,
+            "TAG/3/TBFP": 38244,
+            "TAG/3/TBP": 76487,
+            "TAG/3/TS": 114731,
+            "TAG/4/TBFP": 12748,
+            "TAG/4/TBP": 25496,
+            "TAG/4/TS": 38244
+          },
+          "id": "vespucio-sur|OP|5.1",
+          "metadata": {
+            "code": "5.1",
+            "direction": "OP",
+            "kmText": "1,21",
+            "name": "Grecia – Quilín",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 57839,
+            "TAG/1/TBP": 115679,
+            "TAG/1/TS": 173519,
+            "TAG/2/TBFP": 115679,
+            "TAG/2/TBP": 231357,
+            "TAG/2/TS": 347037,
+            "TAG/3/TBFP": 173518,
+            "TAG/3/TBP": 347036,
+            "TAG/3/TS": 520556,
+            "TAG/4/TBFP": 57839,
+            "TAG/4/TBP": 115679,
+            "TAG/4/TS": 173519
+          },
+          "id": "vespucio-sur|OP|5.3",
+          "metadata": {
+            "code": "5.3",
+            "direction": "OP",
+            "kmText": "5,49",
+            "name": "Quilín – Las Torres",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 32660,
+            "TAG/1/TBP": 65319,
+            "TAG/2/TBFP": 65319,
+            "TAG/2/TBP": 130639,
+            "TAG/3/TBFP": 97979,
+            "TAG/3/TBP": 195958,
+            "TAG/4/TBFP": 32660,
+            "TAG/4/TBP": 65319
+          },
+          "id": "vespucio-sur|OP|4.1",
+          "metadata": {
+            "code": "4.1",
+            "direction": "OP",
+            "kmText": "3,10",
+            "name": "Gnmo.de Alderete – Santa Julia",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 34872,
+            "TAG/1/TBP": 69744,
+            "TAG/1/TS": 104617,
+            "TAG/2/TBFP": 69744,
+            "TAG/2/TBP": 139489,
+            "TAG/2/TS": 209234,
+            "TAG/3/TBFP": 104617,
+            "TAG/3/TBP": 209233,
+            "TAG/3/TS": 313851,
+            "TAG/4/TBFP": 34872,
+            "TAG/4/TBP": 69744,
+            "TAG/4/TS": 104617
+          },
+          "id": "vespucio-sur|OP|3.1",
+          "metadata": {
+            "code": "3.1",
+            "direction": "OP",
+            "kmText": "3,31",
+            "name": "Santa Rosa – Gran Avenida",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 27287,
+            "TAG/1/TBP": 54573,
+            "TAG/1/TS": 81860,
+            "TAG/2/TBFP": 54573,
+            "TAG/2/TBP": 109147,
+            "TAG/2/TS": 163721,
+            "TAG/3/TBFP": 81860,
+            "TAG/3/TBP": 163720,
+            "TAG/3/TS": 245581,
+            "TAG/4/TBFP": 27287,
+            "TAG/4/TBP": 54573,
+            "TAG/4/TS": 81860
+          },
+          "id": "vespucio-sur|OP|3.3",
+          "metadata": {
+            "code": "3.3",
+            "direction": "OP",
+            "kmText": "2,59",
+            "name": "Gran Avenida – Ruta 5",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 26339,
+            "TAG/1/TBP": 52677,
+            "TAG/1/TS": 79016,
+            "TAG/2/TBFP": 52677,
+            "TAG/2/TBP": 105354,
+            "TAG/2/TS": 158032,
+            "TAG/3/TBFP": 79016,
+            "TAG/3/TBP": 158031,
+            "TAG/3/TS": 237047,
+            "TAG/4/TBFP": 26339,
+            "TAG/4/TBP": 52677,
+            "TAG/4/TS": 79016
+          },
+          "id": "vespucio-sur|OP|2.1",
+          "metadata": {
+            "code": "2.1",
+            "direction": "OP",
+            "kmText": "2,50",
+            "name": "Ruta 5 – General Velásquez",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 55838,
+            "TAG/1/TBP": 111675,
+            "TAG/2/TBFP": 111675,
+            "TAG/2/TBP": 223350,
+            "TAG/3/TBFP": 167513,
+            "TAG/3/TBP": 335026,
+            "TAG/4/TBFP": 55838,
+            "TAG/4/TBP": 111675
+          },
+          "id": "vespucio-sur|OP|1.1",
+          "metadata": {
+            "code": "1.1",
+            "direction": "OP",
+            "kmText": "5,30",
+            "name": "General Velásquez – Ruta 78",
+            "schedule": null
+          }
+        }
+      ],
+      "sha256": "227304949a548f0ff3b5795c700dd27b20d76af86861171e46240fed8ef2c673",
+      "status": "parsed_pending_review",
+      "url": "https://www.vespuciosur.cl/wp-content/uploads/2026/12/VS_Aviso_Tarifas_2027.pdf",
+      "validity": {
+        "basis": "explicit_start_only",
+        "from": "2027-01-01",
+        "to": null
+      },
+      "yearLabel": 2027
+    },
+    "0e603304e9902fd0a08e1f9f3b7bfb2744baad89e8dc53c90a4970077c51ac36": {
+      "approvalRequired": true,
+      "concession": "autopista-central",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "0e603304e9902fd0a08e1f9f3b7bfb2744baad89e8dc53c90a4970077c51ac36",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/TBFP": 86837,
+            "TAG/2/TBFP": 173674,
+            "TAG/3/TBFP": 260511,
+            "TAG/4/TBFP": 86837
+          },
+          "id": "autopista-central|NS|SN|PA2",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA2",
+            "direction": "SN",
+            "kmText": "7,68",
+            "name": "Los Guindos - La Capilla",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 58509,
+            "TAG/1/TBP": 117018,
+            "TAG/1/TS": 175528,
+            "TAG/2/TBFP": 117018,
+            "TAG/2/TBP": 234037,
+            "TAG/2/TS": 351056,
+            "TAG/3/TBFP": 175527,
+            "TAG/3/TBP": 351056,
+            "TAG/3/TS": 526584,
+            "TAG/4/TBFP": 58509,
+            "TAG/4/TBP": 117018,
+            "TAG/4/TS": 175528
+          },
+          "id": "autopista-central|NS|SN|PA3",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA3",
+            "direction": "SN",
+            "kmText": "5,63",
+            "name": "La Capilla - Colón",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 33463,
+            "TAG/1/TBP": 66927,
+            "TAG/1/TS": 100390,
+            "TAG/2/TBFP": 66927,
+            "TAG/2/TBP": 133854,
+            "TAG/2/TS": 200781,
+            "TAG/3/TBFP": 100390,
+            "TAG/3/TBP": 200782,
+            "TAG/3/TS": 301172,
+            "TAG/4/TBFP": 33463,
+            "TAG/4/TBP": 66927,
+            "TAG/4/TS": 100390
+          },
+          "id": "autopista-central|NS|SN|PA5",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA5",
+            "direction": "SN",
+            "kmText": "3,22",
+            "name": "Colón - Las Acacias",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 45206,
+            "TAG/1/TBP": 90414,
+            "TAG/2/TBFP": 90413,
+            "TAG/2/TBP": 180828,
+            "TAG/3/TBFP": 135620,
+            "TAG/3/TBP": 271242,
+            "TAG/4/TBFP": 45206,
+            "TAG/4/TBP": 90414
+          },
+          "id": "autopista-central|NS|SN|PA7",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA7",
+            "direction": "SN",
+            "kmText": "4,35",
+            "name": "Las Acacias - Américo Vespucio",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 39283,
+            "TAG/1/TBP": 78566,
+            "TAG/2/TBFP": 78566,
+            "TAG/2/TBP": 157133,
+            "TAG/3/TBFP": 117849,
+            "TAG/3/TBP": 235700,
+            "TAG/4/TBFP": 39283,
+            "TAG/4/TBP": 78566
+          },
+          "id": "autopista-central|NS|SN|PA30",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA30",
+            "direction": "SN",
+            "kmText": "3,78",
+            "name": "Américo Vespucio - Departamental",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 28579,
+            "TAG/1/TBP": 57158,
+            "TAG/2/TBFP": 57158,
+            "TAG/2/TBP": 114316,
+            "TAG/3/TBFP": 85737,
+            "TAG/3/TBP": 171475,
+            "TAG/4/TBFP": 28579,
+            "TAG/4/TBP": 57158
+          },
+          "id": "autopista-central|NS|SN|PA10",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA10",
+            "direction": "SN",
+            "kmText": "2,75",
+            "name": "Departamental - Carlos Valdovinos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 36893,
+            "TAG/1/TBP": 73786,
+            "TAG/2/TBFP": 73786,
+            "TAG/2/TBP": 147572,
+            "TAG/3/TBFP": 110679,
+            "TAG/3/TBP": 221359,
+            "TAG/4/TBFP": 36893,
+            "TAG/4/TBP": 73786
+          },
+          "id": "autopista-central|NS|SN|PA31",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA31",
+            "direction": "SN",
+            "kmText": "3,55",
+            "name": "Carlos Valdovinos - Alameda",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 18186,
+            "TAG/1/TBP": 36373,
+            "TAG/2/TBFP": 36373,
+            "TAG/2/TBP": 72747,
+            "TAG/3/TBFP": 54560,
+            "TAG/3/TBP": 109120,
+            "TAG/4/TBFP": 18186,
+            "TAG/4/TBP": 36373
+          },
+          "id": "autopista-central|NS|SN|PA13",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA13",
+            "direction": "SN",
+            "kmText": "1,75",
+            "name": "Alameda - Río Mapocho",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42504,
+            "TAG/1/TBP": 85010,
+            "TAG/2/TBFP": 85009,
+            "TAG/2/TBP": 170020,
+            "TAG/3/TBFP": 127514,
+            "TAG/3/TBP": 255030,
+            "TAG/4/TBFP": 42504,
+            "TAG/4/TBP": 85010
+          },
+          "id": "autopista-central|NS|SN|PA16",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA16",
+            "direction": "SN",
+            "kmText": "4,09",
+            "name": "Río Mapocho - 14 de la Fama",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 46246,
+            "TAG/1/TBP": 92492,
+            "TAG/2/TBFP": 92492,
+            "TAG/2/TBP": 184985,
+            "TAG/3/TBFP": 138738,
+            "TAG/3/TBP": 277478,
+            "TAG/4/TBFP": 46246,
+            "TAG/4/TBP": 92492
+          },
+          "id": "autopista-central|NS|SN|PA17",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA17",
+            "direction": "SN",
+            "kmText": "4,45",
+            "name": "14 de la Fama - A. Vespucio Norte",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 46246,
+            "TAG/1/TBP": 92492,
+            "TAG/1/TS": 138738,
+            "TAG/2/TBFP": 92492,
+            "TAG/2/TBP": 184985,
+            "TAG/2/TS": 277477,
+            "TAG/3/TBFP": 138738,
+            "TAG/3/TBP": 277478,
+            "TAG/3/TS": 416216,
+            "TAG/4/TBFP": 46246,
+            "TAG/4/TBP": 92492,
+            "TAG/4/TS": 138738
+          },
+          "id": "autopista-central|NS|NS|PA18",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA18",
+            "direction": "NS",
+            "kmText": "4,45",
+            "name": "A. Vespucio Norte - 14 de la Fama",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42504,
+            "TAG/1/TBP": 85010,
+            "TAG/2/TBFP": 85009,
+            "TAG/2/TBP": 170020,
+            "TAG/3/TBFP": 127514,
+            "TAG/3/TBP": 255030,
+            "TAG/4/TBFP": 42504,
+            "TAG/4/TBP": 85010
+          },
+          "id": "autopista-central|NS|NS|PA15",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA15",
+            "direction": "NS",
+            "kmText": "4,09",
+            "name": "14 de la Fama - Río Mapocho",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 18186,
+            "TAG/1/TBP": 36373,
+            "TAG/1/TS": 54560,
+            "TAG/2/TBFP": 36373,
+            "TAG/2/TBP": 72747,
+            "TAG/2/TS": 109120,
+            "TAG/3/TBFP": 54560,
+            "TAG/3/TBP": 109120,
+            "TAG/3/TS": 163680,
+            "TAG/4/TBFP": 18186,
+            "TAG/4/TBP": 36373,
+            "TAG/4/TS": 54560
+          },
+          "id": "autopista-central|NS|NS|PA14",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA14",
+            "direction": "NS",
+            "kmText": "1,75",
+            "name": "Río Mapocho - Alameda",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 36893,
+            "TAG/1/TBP": 73786,
+            "TAG/1/TS": 110679,
+            "TAG/2/TBFP": 73786,
+            "TAG/2/TBP": 147572,
+            "TAG/2/TS": 221358,
+            "TAG/3/TBFP": 110679,
+            "TAG/3/TBP": 221359,
+            "TAG/3/TS": 332038,
+            "TAG/4/TBFP": 36893,
+            "TAG/4/TBP": 73786,
+            "TAG/4/TS": 110679
+          },
+          "id": "autopista-central|NS|NS|PA12",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA12",
+            "direction": "NS",
+            "kmText": "3,55",
+            "name": "Alameda - Carlos Valdovinos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 28579,
+            "TAG/1/TBP": 57158,
+            "TAG/2/TBFP": 57158,
+            "TAG/2/TBP": 114316,
+            "TAG/3/TBFP": 85737,
+            "TAG/3/TBP": 171475,
+            "TAG/4/TBFP": 28579,
+            "TAG/4/TBP": 57158
+          },
+          "id": "autopista-central|NS|NS|PA11",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA11",
+            "direction": "NS",
+            "kmText": "2,75",
+            "name": "Carlos Valdovinos - Departamental",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 39283,
+            "TAG/1/TBP": 78566,
+            "TAG/2/TBFP": 78566,
+            "TAG/2/TBP": 157133,
+            "TAG/3/TBFP": 117849,
+            "TAG/3/TBP": 235700,
+            "TAG/4/TBFP": 39283,
+            "TAG/4/TBP": 78566
+          },
+          "id": "autopista-central|NS|NS|PA9",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA9",
+            "direction": "NS",
+            "kmText": "3,78",
+            "name": "Departamental - Américo Vespucio",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 45206,
+            "TAG/1/TBP": 90414,
+            "TAG/2/TBFP": 90413,
+            "TAG/2/TBP": 180828,
+            "TAG/3/TBFP": 135620,
+            "TAG/3/TBP": 271242,
+            "TAG/4/TBFP": 45206,
+            "TAG/4/TBP": 90414
+          },
+          "id": "autopista-central|NS|NS|PA8",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA8",
+            "direction": "NS",
+            "kmText": "4,35",
+            "name": "Américo Vespucio - Las Acacias",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 17667,
+            "TAG/1/TBP": 35334,
+            "TAG/1/TS": 53001,
+            "TAG/2/TBFP": 35334,
+            "TAG/2/TBP": 70668,
+            "TAG/2/TS": 106002,
+            "TAG/3/TBFP": 53001,
+            "TAG/3/TBP": 106002,
+            "TAG/3/TS": 159004,
+            "TAG/4/TBFP": 17667,
+            "TAG/4/TBP": 35334,
+            "TAG/4/TS": 53001
+          },
+          "id": "autopista-central|NS|NS|PA32",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA32",
+            "direction": "NS",
+            "kmText": "1,70",
+            "name": "Las Acacias - Lo Blanco",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 15796,
+            "TAG/1/TBP": 31593,
+            "TAG/1/TS": 47389,
+            "TAG/2/TBFP": 31592,
+            "TAG/2/TBP": 63186,
+            "TAG/2/TS": 94778,
+            "TAG/3/TBFP": 47389,
+            "TAG/3/TBP": 94779,
+            "TAG/3/TS": 142168,
+            "TAG/4/TBFP": 15796,
+            "TAG/4/TBP": 31593,
+            "TAG/4/TS": 47389
+          },
+          "id": "autopista-central|NS|NS|PA6",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA6",
+            "direction": "NS",
+            "kmText": "1,52",
+            "name": "Lo Blanco - Colón",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 45518,
+            "TAG/2/TBFP": 91037,
+            "TAG/3/TBFP": 136556,
+            "TAG/4/TBFP": 45518
+          },
+          "id": "autopista-central|NS|NS|PA37",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA37",
+            "direction": "NS",
+            "kmText": "4,38",
+            "name": "Colón - Calera de Tango",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 12990,
+            "TAG/2/TBFP": 25981,
+            "TAG/3/TBFP": 38971,
+            "TAG/4/TBFP": 12990
+          },
+          "id": "autopista-central|NS|NS|PA4",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA4",
+            "direction": "NS",
+            "kmText": "1,25",
+            "name": "Calera de Tango - La Capilla",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 86837,
+            "TAG/2/TBFP": 173674,
+            "TAG/3/TBFP": 260511,
+            "TAG/4/TBFP": 86837
+          },
+          "id": "autopista-central|NS|NS|PA1",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA1",
+            "direction": "NS",
+            "kmText": "7,68",
+            "name": "La Capilla - Los Guindos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 41257,
+            "TAG/2/TBFP": 61886,
+            "TAG/3/TBFP": 82515,
+            "TAG/4/TBFP": 41257
+          },
+          "id": "autopista-central|GV|SN|PA19",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA19",
+            "direction": "SN",
+            "kmText": "3,97",
+            "name": "Ruta 5 Sur - Américo Vespucio",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51234,
+            "TAG/2/TBFP": 76851,
+            "TAG/3/TBFP": 102469,
+            "TAG/4/TBFP": 51234
+          },
+          "id": "autopista-central|GV|SN|PA21",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA21",
+            "direction": "SN",
+            "kmText": "4,93",
+            "name": "Américo Vespucio - Carlos Valdovinos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 28786,
+            "TAG/1/TBP": 57574,
+            "TAG/2/TBFP": 43180,
+            "TAG/2/TBP": 86361,
+            "TAG/3/TBFP": 57573,
+            "TAG/3/TBP": 115148,
+            "TAG/4/TBFP": 28786,
+            "TAG/4/TBP": 57574
+          },
+          "id": "autopista-central|GV|SN|PA23",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA23",
+            "direction": "SN",
+            "kmText": "2,77",
+            "name": "Carlos Valdovinos - Alameda",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42193,
+            "TAG/1/TBP": 84386,
+            "TAG/2/TBFP": 63289,
+            "TAG/2/TBP": 126579,
+            "TAG/3/TBFP": 84386,
+            "TAG/3/TBP": 168773,
+            "TAG/4/TBFP": 42193,
+            "TAG/4/TBP": 84386
+          },
+          "id": "autopista-central|GV|SN|PA25",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA25",
+            "direction": "SN",
+            "kmText": "4,06",
+            "name": "Alameda - Río Mapocho",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51234,
+            "TAG/1/TBP": 102469,
+            "TAG/1/TS": 153704,
+            "TAG/2/TBFP": 76851,
+            "TAG/2/TBP": 153704,
+            "TAG/2/TS": 230555,
+            "TAG/3/TBFP": 102469,
+            "TAG/3/TBP": 204939,
+            "TAG/3/TS": 307408,
+            "TAG/4/TBFP": 51234,
+            "TAG/4/TBP": 102469,
+            "TAG/4/TS": 153704
+          },
+          "id": "autopista-central|GV|SN|PA28",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA28",
+            "direction": "SN",
+            "kmText": "4,93",
+            "name": "Río Mapocho - Ruta 5 Norte",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51234,
+            "TAG/1/TBP": 102469,
+            "TAG/2/TBFP": 76851,
+            "TAG/2/TBP": 153704,
+            "TAG/3/TBFP": 102469,
+            "TAG/3/TBP": 204939,
+            "TAG/4/TBFP": 51234,
+            "TAG/4/TBP": 102469
+          },
+          "id": "autopista-central|GV|NS|PA29",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA29",
+            "direction": "NS",
+            "kmText": "4,93",
+            "name": "Ruta 5 Norte - Río Mapocho",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42193,
+            "TAG/1/TBP": 84386,
+            "TAG/2/TBFP": 63289,
+            "TAG/2/TBP": 126579,
+            "TAG/3/TBFP": 84386,
+            "TAG/3/TBP": 168773,
+            "TAG/4/TBFP": 42193,
+            "TAG/4/TBP": 84386
+          },
+          "id": "autopista-central|GV|NS|PA26",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA26",
+            "direction": "NS",
+            "kmText": "4,06",
+            "name": "Rio Mapocho - Alameda",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 28786,
+            "TAG/1/TBP": 57574,
+            "TAG/1/TS": 86361,
+            "TAG/2/TBFP": 43180,
+            "TAG/2/TBP": 86361,
+            "TAG/2/TS": 129541,
+            "TAG/3/TBFP": 57573,
+            "TAG/3/TBP": 115148,
+            "TAG/3/TS": 172722,
+            "TAG/4/TBFP": 28786,
+            "TAG/4/TBP": 57574,
+            "TAG/4/TS": 86361
+          },
+          "id": "autopista-central|GV|NS|PA24",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA24",
+            "direction": "NS",
+            "kmText": "2,77",
+            "name": "Alameda - Carlos Valdovinos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51234,
+            "TAG/2/TBFP": 76851,
+            "TAG/3/TBFP": 102469,
+            "TAG/4/TBFP": 51234
+          },
+          "id": "autopista-central|GV|NS|PA22",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA22",
+            "direction": "NS",
+            "kmText": "4,93",
+            "name": "Carlos Valdovinos - Américo Vespucio",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 41257,
+            "TAG/2/TBFP": 61886,
+            "TAG/3/TBFP": 82515,
+            "TAG/4/TBFP": 41257
+          },
+          "id": "autopista-central|GV|NS|PA20",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA20",
+            "direction": "NS",
+            "kmText": "3,97",
+            "name": "Américo Vespucio - Ruta 5 Sur",
+            "schedule": null
+          }
+        }
+      ],
+      "sha256": "b5dae17015c3cad37b4dcd9a8eb6860feaa76218d2d53d1a2a2ceee256764aab",
+      "status": "parsed_pending_review",
+      "url": "https://www.autopase.cl/resources/descargas/01-01-2026.pdf",
+      "validity": {
+        "basis": "intersection_index_document",
+        "document": {
+          "basis": "explicit",
+          "from": "2026-01-01",
+          "to": "2026-12-31"
+        },
+        "from": "2026-01-01",
+        "index": {
+          "basis": "explicit",
+          "from": "2026-01-01",
+          "to": "2026-03-16"
+        },
+        "to": "2026-03-16"
+      },
+      "yearLabel": 2026
+    },
+    "0fe474655e4fbf91a63d7d242996326303fe06cf4f20b66d7676792447a3070c": {
+      "approvalRequired": true,
+      "concession": "costanera-norte",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "0fe474655e4fbf91a63d7d242996326303fe06cf4f20b66d7676792447a3070c",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF con formato aún no validado; documento conservado para revisión",
+      "records": [],
+      "sha256": "77645002970e17328e49ba40055daf431988575a09cee9c33de7e4b835da3e1e",
+      "status": "document_pending_review",
+      "url": "https://web.costaneranorte.cl/wp-content/uploads/2026/12/CN_Aviso_Tarifas_2027.pdf",
+      "validity": {
+        "basis": "explicit_start_only",
+        "from": "2027-01-01",
+        "to": null
+      },
+      "yearLabel": 2027
+    },
+    "343999d09f2a5587605df14ee04c238755f1d4503fe9ea16daa081da841df516": {
+      "approvalRequired": true,
+      "concession": "vespucio-sur",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "343999d09f2a5587605df14ee04c238755f1d4503fe9ea16daa081da841df516",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
+      "records": [],
+      "sha256": "882d9e4de88e9202f0d94943983c668bae174534a7ca8bee7ffeb99dcb697858",
+      "status": "document_pending_review",
+      "url": "https://www.vespuciosur.cl/wp-content/uploads/2025/12/VS_tarifas_2026.pdf",
+      "validity": null,
+      "yearLabel": 2026
+    },
+    "396ea0c9cfdfb9f78a6998243fcbe4e1b1d6f1a5473a0b523eb5168faab201a2": {
+      "approvalRequired": true,
+      "concession": "avo-i",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "396ea0c9cfdfb9f78a6998243fcbe4e1b1d6f1a5473a0b523eb5168faab201a2",
+      "kind": "html",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/TBFP": 23200,
+            "TAG/1/TBP": 46400,
+            "TAG/2/TBFP": 46400,
+            "TAG/2/TBP": 92800,
+            "TAG/3/TBFP": 69600,
+            "TAG/3/TBP": 139200,
+            "TAG/4/TBFP": 23200,
+            "TAG/4/TBP": 46400
+          },
+          "id": "avo-i|KM|1",
+          "metadata": {
+            "area": "1",
+            "model": "per_km"
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 11600,
+            "TAG/1/TBP": 23200,
+            "TAG/2/TBFP": 23200,
+            "TAG/2/TBP": 46400,
+            "TAG/3/TBFP": 34800,
+            "TAG/3/TBP": 69600,
+            "TAG/4/TBFP": 11600,
+            "TAG/4/TBP": 23200
+          },
+          "id": "avo-i|KM|2",
+          "metadata": {
+            "area": "2",
+            "model": "per_km"
+          }
+        }
+      ],
+      "sha256": "b0283fd2502315058b3e353ec8126b1e490402b41dda4bc575835f89cedef802",
+      "status": "parsed_pending_review",
+      "url": "https://www.avo.cl/contenido/95/tarifas-2026",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "4a3eb289dea0abab7db445cb1bdd274a9e4661bb2613f20ac1d02039ca60c49d": {
+      "approvalRequired": true,
+      "concession": "acceso-vial-amb",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "4a3eb289dea0abab7db445cb1bdd274a9e4661bb2613f20ac1d02039ca60c49d",
+      "kind": "html",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/FLAT": 88900,
+            "TAG/2/FLAT": 177800,
+            "TAG/3/FLAT": 266700,
+            "TAG/4/FLAT": 88900
+          },
+          "id": "acceso-vial-amb|TAG",
+          "metadata": {
+            "defaultBand": "FLAT",
+            "schedule": []
+          }
+        }
+      ],
+      "sha256": "4a6432644a0ef49766f1738aa76da2aa2e662d982d9e00bb93aefb8298ec3de5",
+      "status": "parsed_pending_review",
+      "url": "https://www.accesovialamb.cl/tarifas/",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "4b90121faa4eed8b79bf699c5643dda7bed0cd75a91385d57b994c30066a2516": {
+      "approvalRequired": true,
+      "concession": "tunel-san-cristobal",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "4b90121faa4eed8b79bf699c5643dda7bed0cd75a91385d57b994c30066a2516",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF con formato aún no validado; documento conservado para revisión",
+      "records": [],
+      "sha256": "9eb264fee091e1b6b04e9aba000ac6749fac8a7b6e8c7544b1497c9bcfa10837",
+      "status": "document_pending_review",
+      "url": "https://www.tunelsancristobal.cl/Content/TSC/pdfs/TSC_Tarifas2026.pdf",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-01-01",
+        "to": "2026-01-31"
+      },
+      "yearLabel": 2026
+    },
+    "62bb721f18e16368008532d649b5f2b2d10984dda98cc26349251746b93a4a74": {
+      "approvalRequired": true,
+      "concession": "acceso-nororiente",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "62bb721f18e16368008532d649b5f2b2d10984dda98cc26349251746b93a4a74",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
+      "records": [],
+      "sha256": "07018c1788dd9b878950f22f15a0e09e8afa0493bf9264da6297f147ae5060bb",
+      "status": "document_pending_review",
+      "url": "https://www.autopistanororiente.cl/wp-content/uploads/2025/12/AN_tarifas_2026.pdf",
+      "validity": null,
+      "yearLabel": 2026
+    },
+    "91198bc8716c1e6b0162d731fb26debd6e02c5dbc08b0e9c2b5bd35bc9cb629e": {
+      "approvalRequired": true,
+      "concession": "autopista-central",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "91198bc8716c1e6b0162d731fb26debd6e02c5dbc08b0e9c2b5bd35bc9cb629e",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/TBFP": 86837,
+            "TAG/2/TBFP": 173674,
+            "TAG/3/TBFP": 260511,
+            "TAG/4/TBFP": 86837
+          },
+          "id": "autopista-central|NS|SN|PA2",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA2",
+            "direction": "SN",
+            "kmText": "7,68",
+            "name": "Los Guindos - La Capilla",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 58509,
+            "TAG/1/TBP": 117018,
+            "TAG/1/TS": 175528,
+            "TAG/2/TBFP": 117018,
+            "TAG/2/TBP": 234037,
+            "TAG/2/TS": 351056,
+            "TAG/3/TBFP": 175527,
+            "TAG/3/TBP": 351056,
+            "TAG/3/TS": 526584,
+            "TAG/4/TBFP": 58509,
+            "TAG/4/TBP": 117018,
+            "TAG/4/TS": 175528
+          },
+          "id": "autopista-central|NS|SN|PA3",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA3",
+            "direction": "SN",
+            "kmText": "5,63",
+            "name": "La Capilla - Colón",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 33463,
+            "TAG/1/TBP": 66927,
+            "TAG/1/TS": 100390,
+            "TAG/2/TBFP": 66927,
+            "TAG/2/TBP": 133854,
+            "TAG/2/TS": 200781,
+            "TAG/3/TBFP": 100390,
+            "TAG/3/TBP": 200782,
+            "TAG/3/TS": 301172,
+            "TAG/4/TBFP": 33463,
+            "TAG/4/TBP": 66927,
+            "TAG/4/TS": 100390
+          },
+          "id": "autopista-central|NS|SN|PA5",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA5",
+            "direction": "SN",
+            "kmText": "3,22",
+            "name": "Colón - Las Acacias",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 45206,
+            "TAG/1/TBP": 90414,
+            "TAG/2/TBFP": 90413,
+            "TAG/2/TBP": 180828,
+            "TAG/3/TBFP": 135620,
+            "TAG/3/TBP": 271242,
+            "TAG/4/TBFP": 45206,
+            "TAG/4/TBP": 90414
+          },
+          "id": "autopista-central|NS|SN|PA7",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA7",
+            "direction": "SN",
+            "kmText": "4,35",
+            "name": "Las Acacias - Américo Vespucio",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 39283,
+            "TAG/1/TBP": 78566,
+            "TAG/2/TBFP": 78566,
+            "TAG/2/TBP": 157133,
+            "TAG/3/TBFP": 117849,
+            "TAG/3/TBP": 235700,
+            "TAG/4/TBFP": 39283,
+            "TAG/4/TBP": 78566
+          },
+          "id": "autopista-central|NS|SN|PA30",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA30",
+            "direction": "SN",
+            "kmText": "3,78",
+            "name": "Américo Vespucio - Departamental",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 28579,
+            "TAG/1/TBP": 57158,
+            "TAG/2/TBFP": 57158,
+            "TAG/2/TBP": 114316,
+            "TAG/3/TBFP": 85737,
+            "TAG/3/TBP": 171475,
+            "TAG/4/TBFP": 28579,
+            "TAG/4/TBP": 57158
+          },
+          "id": "autopista-central|NS|SN|PA10",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA10",
+            "direction": "SN",
+            "kmText": "2,75",
+            "name": "Departamental - Carlos Valdovinos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 36893,
+            "TAG/1/TBP": 73786,
+            "TAG/1/TS": 110679,
+            "TAG/2/TBFP": 73786,
+            "TAG/2/TBP": 147572,
+            "TAG/2/TS": 221358,
+            "TAG/3/TBFP": 110679,
+            "TAG/3/TBP": 221359,
+            "TAG/3/TS": 332038,
+            "TAG/4/TBFP": 36893,
+            "TAG/4/TBP": 73786,
+            "TAG/4/TS": 110679
+          },
+          "id": "autopista-central|NS|SN|PA31",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA31",
+            "direction": "SN",
+            "kmText": "3,55",
+            "name": "Carlos Valdovinos - Alameda",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 18186,
+            "TAG/1/TBP": 36373,
+            "TAG/1/TS": 54560,
+            "TAG/2/TBFP": 36373,
+            "TAG/2/TBP": 72747,
+            "TAG/2/TS": 109120,
+            "TAG/3/TBFP": 54560,
+            "TAG/3/TBP": 109120,
+            "TAG/3/TS": 163680,
+            "TAG/4/TBFP": 18186,
+            "TAG/4/TBP": 36373,
+            "TAG/4/TS": 54560
+          },
+          "id": "autopista-central|NS|SN|PA13",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA13",
+            "direction": "SN",
+            "kmText": "1,75",
+            "name": "Alameda - Río Mapocho",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42504,
+            "TAG/1/TBP": 85010,
+            "TAG/2/TBFP": 85009,
+            "TAG/2/TBP": 170020,
+            "TAG/3/TBFP": 127514,
+            "TAG/3/TBP": 255030,
+            "TAG/4/TBFP": 42504,
+            "TAG/4/TBP": 85010
+          },
+          "id": "autopista-central|NS|SN|PA16",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA16",
+            "direction": "SN",
+            "kmText": "4,09",
+            "name": "Río Mapocho - 14 de la Fama",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 46246,
+            "TAG/1/TBP": 92492,
+            "TAG/2/TBFP": 92492,
+            "TAG/2/TBP": 184985,
+            "TAG/3/TBFP": 138738,
+            "TAG/3/TBP": 277478,
+            "TAG/4/TBFP": 46246,
+            "TAG/4/TBP": 92492
+          },
+          "id": "autopista-central|NS|SN|PA17",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA17",
+            "direction": "SN",
+            "kmText": "4,45",
+            "name": "14 de la Fama - A. Vespucio Norte",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 46246,
+            "TAG/1/TBP": 92492,
+            "TAG/1/TS": 138738,
+            "TAG/2/TBFP": 92492,
+            "TAG/2/TBP": 184985,
+            "TAG/2/TS": 277477,
+            "TAG/3/TBFP": 138738,
+            "TAG/3/TBP": 277478,
+            "TAG/3/TS": 416216,
+            "TAG/4/TBFP": 46246,
+            "TAG/4/TBP": 92492,
+            "TAG/4/TS": 138738
+          },
+          "id": "autopista-central|NS|NS|PA18",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA18",
+            "direction": "NS",
+            "kmText": "4,45",
+            "name": "A. Vespucio Norte - 14 de la Fama",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42504,
+            "TAG/1/TBP": 85010,
+            "TAG/2/TBFP": 85009,
+            "TAG/2/TBP": 170020,
+            "TAG/3/TBFP": 127514,
+            "TAG/3/TBP": 255030,
+            "TAG/4/TBFP": 42504,
+            "TAG/4/TBP": 85010
+          },
+          "id": "autopista-central|NS|NS|PA15",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA15",
+            "direction": "NS",
+            "kmText": "4,09",
+            "name": "14 de la Fama - Río Mapocho",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 18186,
+            "TAG/1/TBP": 36373,
+            "TAG/1/TS": 54560,
+            "TAG/2/TBFP": 36373,
+            "TAG/2/TBP": 72747,
+            "TAG/2/TS": 109120,
+            "TAG/3/TBFP": 54560,
+            "TAG/3/TBP": 109120,
+            "TAG/3/TS": 163680,
+            "TAG/4/TBFP": 18186,
+            "TAG/4/TBP": 36373,
+            "TAG/4/TS": 54560
+          },
+          "id": "autopista-central|NS|NS|PA14",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA14",
+            "direction": "NS",
+            "kmText": "1,75",
+            "name": "Río Mapocho - Alameda",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 36893,
+            "TAG/1/TBP": 73786,
+            "TAG/1/TS": 110679,
+            "TAG/2/TBFP": 73786,
+            "TAG/2/TBP": 147572,
+            "TAG/2/TS": 221358,
+            "TAG/3/TBFP": 110679,
+            "TAG/3/TBP": 221359,
+            "TAG/3/TS": 332038,
+            "TAG/4/TBFP": 36893,
+            "TAG/4/TBP": 73786,
+            "TAG/4/TS": 110679
+          },
+          "id": "autopista-central|NS|NS|PA12",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA12",
+            "direction": "NS",
+            "kmText": "3,55",
+            "name": "Alameda - Carlos Valdovinos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 28579,
+            "TAG/1/TBP": 57158,
+            "TAG/2/TBFP": 57158,
+            "TAG/2/TBP": 114316,
+            "TAG/3/TBFP": 85737,
+            "TAG/3/TBP": 171475,
+            "TAG/4/TBFP": 28579,
+            "TAG/4/TBP": 57158
+          },
+          "id": "autopista-central|NS|NS|PA11",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA11",
+            "direction": "NS",
+            "kmText": "2,75",
+            "name": "Carlos Valdovinos - Departamental",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 39283,
+            "TAG/1/TBP": 78566,
+            "TAG/2/TBFP": 78566,
+            "TAG/2/TBP": 157133,
+            "TAG/3/TBFP": 117849,
+            "TAG/3/TBP": 235700,
+            "TAG/4/TBFP": 39283,
+            "TAG/4/TBP": 78566
+          },
+          "id": "autopista-central|NS|NS|PA9",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA9",
+            "direction": "NS",
+            "kmText": "3,78",
+            "name": "Departamental - Américo Vespucio",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 45206,
+            "TAG/1/TBP": 90414,
+            "TAG/2/TBFP": 90413,
+            "TAG/2/TBP": 180828,
+            "TAG/3/TBFP": 135620,
+            "TAG/3/TBP": 271242,
+            "TAG/4/TBFP": 45206,
+            "TAG/4/TBP": 90414
+          },
+          "id": "autopista-central|NS|NS|PA8",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA8",
+            "direction": "NS",
+            "kmText": "4,35",
+            "name": "Américo Vespucio - Las Acacias",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 17667,
+            "TAG/1/TBP": 35334,
+            "TAG/1/TS": 53001,
+            "TAG/2/TBFP": 35334,
+            "TAG/2/TBP": 70668,
+            "TAG/2/TS": 106002,
+            "TAG/3/TBFP": 53001,
+            "TAG/3/TBP": 106002,
+            "TAG/3/TS": 159004,
+            "TAG/4/TBFP": 17667,
+            "TAG/4/TBP": 35334,
+            "TAG/4/TS": 53001
+          },
+          "id": "autopista-central|NS|NS|PA32",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA32",
+            "direction": "NS",
+            "kmText": "1,70",
+            "name": "Las Acacias - Lo Blanco",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 15796,
+            "TAG/1/TBP": 31593,
+            "TAG/1/TS": 47389,
+            "TAG/2/TBFP": 31592,
+            "TAG/2/TBP": 63186,
+            "TAG/2/TS": 94778,
+            "TAG/3/TBFP": 47389,
+            "TAG/3/TBP": 94779,
+            "TAG/3/TS": 142168,
+            "TAG/4/TBFP": 15796,
+            "TAG/4/TBP": 31593,
+            "TAG/4/TS": 47389
+          },
+          "id": "autopista-central|NS|NS|PA6",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA6",
+            "direction": "NS",
+            "kmText": "1,52",
+            "name": "Lo Blanco - Colón",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 45518,
+            "TAG/2/TBFP": 91037,
+            "TAG/3/TBFP": 136556,
+            "TAG/4/TBFP": 45518
+          },
+          "id": "autopista-central|NS|NS|PA37",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA37",
+            "direction": "NS",
+            "kmText": "4,38",
+            "name": "Colón - Calera de Tango",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 12990,
+            "TAG/2/TBFP": 25981,
+            "TAG/3/TBFP": 38971,
+            "TAG/4/TBFP": 12990
+          },
+          "id": "autopista-central|NS|NS|PA4",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA4",
+            "direction": "NS",
+            "kmText": "1,25",
+            "name": "Calera de Tango - La Capilla",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 86837,
+            "TAG/2/TBFP": 173674,
+            "TAG/3/TBFP": 260511,
+            "TAG/4/TBFP": 86837
+          },
+          "id": "autopista-central|NS|NS|PA1",
+          "metadata": {
+            "axis": "NS",
+            "code": "PA1",
+            "direction": "NS",
+            "kmText": "7,68",
+            "name": "La Capilla - Los Guindos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 41257,
+            "TAG/2/TBFP": 61886,
+            "TAG/3/TBFP": 82515,
+            "TAG/4/TBFP": 41257
+          },
+          "id": "autopista-central|GV|SN|PA19",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA19",
+            "direction": "SN",
+            "kmText": "3,97",
+            "name": "Ruta 5 Sur - Américo Vespucio",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51234,
+            "TAG/2/TBFP": 76851,
+            "TAG/3/TBFP": 102469,
+            "TAG/4/TBFP": 51234
+          },
+          "id": "autopista-central|GV|SN|PA21",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA21",
+            "direction": "SN",
+            "kmText": "4,93",
+            "name": "Américo Vespucio - Carlos Valdovinos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 28786,
+            "TAG/1/TBP": 57574,
+            "TAG/2/TBFP": 43180,
+            "TAG/2/TBP": 86361,
+            "TAG/3/TBFP": 57573,
+            "TAG/3/TBP": 115148,
+            "TAG/4/TBFP": 28786,
+            "TAG/4/TBP": 57574
+          },
+          "id": "autopista-central|GV|SN|PA23",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA23",
+            "direction": "SN",
+            "kmText": "2,77",
+            "name": "Carlos Valdovinos - Alameda",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42193,
+            "TAG/1/TBP": 84386,
+            "TAG/2/TBFP": 63289,
+            "TAG/2/TBP": 126579,
+            "TAG/3/TBFP": 84386,
+            "TAG/3/TBP": 168773,
+            "TAG/4/TBFP": 42193,
+            "TAG/4/TBP": 84386
+          },
+          "id": "autopista-central|GV|SN|PA25",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA25",
+            "direction": "SN",
+            "kmText": "4,06",
+            "name": "Alameda - Río Mapocho",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51234,
+            "TAG/1/TBP": 102469,
+            "TAG/1/TS": 153704,
+            "TAG/2/TBFP": 76851,
+            "TAG/2/TBP": 153704,
+            "TAG/2/TS": 230555,
+            "TAG/3/TBFP": 102469,
+            "TAG/3/TBP": 204939,
+            "TAG/3/TS": 307408,
+            "TAG/4/TBFP": 51234,
+            "TAG/4/TBP": 102469,
+            "TAG/4/TS": 153704
+          },
+          "id": "autopista-central|GV|SN|PA28",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA28",
+            "direction": "SN",
+            "kmText": "4,93",
+            "name": "Río Mapocho - Ruta 5 Norte",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51234,
+            "TAG/1/TBP": 102469,
+            "TAG/2/TBFP": 76851,
+            "TAG/2/TBP": 153704,
+            "TAG/3/TBFP": 102469,
+            "TAG/3/TBP": 204939,
+            "TAG/4/TBFP": 51234,
+            "TAG/4/TBP": 102469
+          },
+          "id": "autopista-central|GV|NS|PA29",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA29",
+            "direction": "NS",
+            "kmText": "4,93",
+            "name": "Ruta 5 Norte - Río Mapocho",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42193,
+            "TAG/1/TBP": 84386,
+            "TAG/2/TBFP": 63289,
+            "TAG/2/TBP": 126579,
+            "TAG/3/TBFP": 84386,
+            "TAG/3/TBP": 168773,
+            "TAG/4/TBFP": 42193,
+            "TAG/4/TBP": 84386
+          },
+          "id": "autopista-central|GV|NS|PA26",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA26",
+            "direction": "NS",
+            "kmText": "4,06",
+            "name": "Rio Mapocho - Alameda",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 28786,
+            "TAG/1/TBP": 57574,
+            "TAG/1/TS": 86361,
+            "TAG/2/TBFP": 43180,
+            "TAG/2/TBP": 86361,
+            "TAG/2/TS": 129541,
+            "TAG/3/TBFP": 57573,
+            "TAG/3/TBP": 115148,
+            "TAG/3/TS": 172722,
+            "TAG/4/TBFP": 28786,
+            "TAG/4/TBP": 57574,
+            "TAG/4/TS": 86361
+          },
+          "id": "autopista-central|GV|NS|PA24",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA24",
+            "direction": "NS",
+            "kmText": "2,77",
+            "name": "Alameda - Carlos Valdovinos",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51234,
+            "TAG/2/TBFP": 76851,
+            "TAG/3/TBFP": 102469,
+            "TAG/4/TBFP": 51234
+          },
+          "id": "autopista-central|GV|NS|PA22",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA22",
+            "direction": "NS",
+            "kmText": "4,93",
+            "name": "Carlos Valdovinos - Américo Vespucio",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 41257,
+            "TAG/2/TBFP": 61886,
+            "TAG/3/TBFP": 82515,
+            "TAG/4/TBFP": 41257
+          },
+          "id": "autopista-central|GV|NS|PA20",
+          "metadata": {
+            "axis": "GV",
+            "code": "PA20",
+            "direction": "NS",
+            "kmText": "3,97",
+            "name": "Américo Vespucio - Ruta 5 Sur",
+            "schedule": null
+          }
+        }
+      ],
+      "sha256": "142ec3c8bf3abfb53f551b99a0987ea503153f29e774bdee07bcf3212d3c935d",
+      "status": "parsed_pending_review",
+      "url": "https://www.autopase.cl/resources/descargas/17-03-2026.pdf",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-03-17",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "9ba0b725d2df17c5b22897cbd3499baf99d4847417c4c2145c0453ede3546aaf": {
+      "approvalRequired": true,
+      "concession": "costanera-norte",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "9ba0b725d2df17c5b22897cbd3499baf99d4847417c4c2145c0453ede3546aaf",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
+      "records": [],
+      "sha256": "bc17b08892bfee5b8b3dada4207648a12873ed33a40d221491e1e17b82ecd896",
+      "status": "document_pending_review",
+      "url": "https://web.costaneranorte.cl/wp-content/uploads/2025/12/CN_tarifas_2026.pdf",
+      "validity": null,
+      "yearLabel": 2026
+    },
+    "9e5dd6fd06a3c6075edb1ce96790ec1567d85dd8bdf681752581a366d2d63c74": {
+      "approvalRequired": true,
+      "concession": "costanera-norte",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "9e5dd6fd06a3c6075edb1ce96790ec1567d85dd8bdf681752581a366d2d63c74",
+      "kind": "html",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/TBFP": 14980,
+            "TAG/1/TBP": 28840,
+            "TAG/1/TS": 43680,
+            "TAG/2/TBFP": 29960,
+            "TAG/2/TBP": 57680,
+            "TAG/2/TS": 87360,
+            "TAG/3/TBFP": 44940,
+            "TAG/3/TBP": 86520,
+            "TAG/3/TS": 131040,
+            "TAG/4/TBFP": 14980,
+            "TAG/4/TBP": 28840,
+            "TAG/4/TS": 43680
+          },
+          "id": "costanera-norte|COSTANERA|OP|P0",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P0",
+            "direction": "OP",
+            "kmText": "1,4000",
+            "name": "Puente Padre Arteaga - Puente San Francisco",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 44940,
+            "TAG/1/TBP": 86520,
+            "TAG/1/TS": 131040,
+            "TAG/2/TBFP": 89880,
+            "TAG/2/TBP": 173040,
+            "TAG/2/TS": 262080,
+            "TAG/3/TBFP": 134820,
+            "TAG/3/TBP": 259560,
+            "TAG/3/TS": 393120,
+            "TAG/4/TBFP": 44940,
+            "TAG/4/TBP": 86520,
+            "TAG/4/TS": 131040
+          },
+          "id": "costanera-norte|COSTANERA|OP|P1",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P1",
+            "direction": "OP",
+            "kmText": "4,2000",
+            "name": "Puente San Francisco - Gran Vía",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42586,
+            "TAG/1/TBP": 81988,
+            "TAG/1/TS": 124176,
+            "TAG/2/TBFP": 85172,
+            "TAG/2/TBP": 163976,
+            "TAG/2/TS": 248352,
+            "TAG/3/TBFP": 127758,
+            "TAG/3/TBP": 245964,
+            "TAG/3/TS": 372528,
+            "TAG/4/TBFP": 42586,
+            "TAG/4/TBP": 81988,
+            "TAG/4/TS": 124176
+          },
+          "id": "costanera-norte|COSTANERA|OP|P2.1",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P2.1",
+            "direction": "OP",
+            "kmText": "3,9800",
+            "name": "Gran Vía - Centenario",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 26429,
+            "TAG/1/TBP": 50882,
+            "TAG/1/TS": 77064,
+            "TAG/2/TBFP": 52858,
+            "TAG/2/TBP": 101764,
+            "TAG/2/TS": 154128,
+            "TAG/3/TBFP": 79287,
+            "TAG/3/TBP": 152646,
+            "TAG/3/TS": 231192,
+            "TAG/4/TBFP": 26429,
+            "TAG/4/TBP": 50882,
+            "TAG/4/TS": 77064
+          },
+          "id": "costanera-norte|COSTANERA|OP|P2.2",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P2.2",
+            "direction": "OP",
+            "kmText": "2,4700",
+            "name": "Centenario - Puente Lo Saldes",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 23379,
+            "TAG/1/TBP": 45011,
+            "TAG/1/TS": 68172,
+            "TAG/2/TBFP": 46759,
+            "TAG/2/TBP": 90022,
+            "TAG/2/TS": 136344,
+            "TAG/3/TBFP": 70138,
+            "TAG/3/TBP": 135033,
+            "TAG/3/TS": 204516,
+            "TAG/4/TBFP": 23379,
+            "TAG/4/TBP": 45011,
+            "TAG/4/TS": 68172
+          },
+          "id": "costanera-norte|COSTANERA|OP|SB",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "SB",
+            "direction": "OP",
+            "kmText": "2,1850",
+            "name": "Salida Bellavista",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 71904,
+            "TAG/1/TBP": 138432,
+            "TAG/1/TS": 209664,
+            "TAG/2/TBFP": 143808,
+            "TAG/2/TBP": 276864,
+            "TAG/2/TS": 419328,
+            "TAG/3/TBFP": 215712,
+            "TAG/3/TBP": 415296,
+            "TAG/3/TS": 628992,
+            "TAG/4/TBFP": 71904,
+            "TAG/4/TBP": 138432,
+            "TAG/4/TS": 209664
+          },
+          "id": "costanera-norte|COSTANERA|OP|P3",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P3",
+            "direction": "OP",
+            "kmText": "6,7200",
+            "name": "Puente Lo Saldes - Vivaceta",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 22577,
+            "TAG/1/TBP": 43466,
+            "TAG/1/TS": 65832,
+            "TAG/2/TBFP": 45154,
+            "TAG/2/TBP": 86932,
+            "TAG/2/TS": 131664,
+            "TAG/3/TBFP": 67731,
+            "TAG/3/TBP": 130398,
+            "TAG/3/TS": 197496,
+            "TAG/4/TBFP": 22577,
+            "TAG/4/TBP": 43466,
+            "TAG/4/TS": 65832
+          },
+          "id": "costanera-norte|COSTANERA|OP|EP",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "EP",
+            "direction": "OP",
+            "kmText": "2,1100",
+            "name": "Entrada Purísima",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 11941,
+            "TAG/1/TBP": 22989,
+            "TAG/1/TS": 34819,
+            "TAG/2/TBFP": 23882,
+            "TAG/2/TBP": 45979,
+            "TAG/2/TS": 69638,
+            "TAG/3/TBFP": 35823,
+            "TAG/3/TBP": 68968,
+            "TAG/3/TS": 104457,
+            "TAG/4/TBFP": 11941,
+            "TAG/4/TBP": 22989,
+            "TAG/4/TS": 34819
+          },
+          "id": "costanera-norte|COSTANERA|OP|EV",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "EV",
+            "direction": "OP",
+            "kmText": "1,1160",
+            "name": "Entrada Vivaceta",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 71583,
+            "TAG/1/TBP": 137814,
+            "TAG/2/TBFP": 143166,
+            "TAG/2/TBP": 275628,
+            "TAG/3/TBFP": 214749,
+            "TAG/3/TBP": 413442,
+            "TAG/4/TBFP": 71583,
+            "TAG/4/TBP": 137814
+          },
+          "id": "costanera-norte|COSTANERA|OP|P5",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P5",
+            "direction": "OP",
+            "kmText": "6,6900",
+            "name": "Vivaceta - Carrascal",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 23968,
+            "TAG/1/TBP": 46144,
+            "TAG/2/TBFP": 47936,
+            "TAG/2/TBP": 92288,
+            "TAG/3/TBFP": 71904,
+            "TAG/3/TBP": 138432,
+            "TAG/4/TBFP": 23968,
+            "TAG/4/TBP": 46144
+          },
+          "id": "costanera-norte|COSTANERA|OP|P6.1",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P6.1",
+            "direction": "OP",
+            "kmText": "2,2400",
+            "name": "Carrascal - Petersen",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 36487,
+            "TAG/1/TBP": 70246,
+            "TAG/2/TBFP": 72974,
+            "TAG/2/TBP": 140492,
+            "TAG/3/TBFP": 109461,
+            "TAG/3/TBP": 210738,
+            "TAG/4/TBFP": 36487,
+            "TAG/4/TBP": 70246
+          },
+          "id": "costanera-norte|COSTANERA|OP|P6.2",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P6.2",
+            "direction": "OP",
+            "kmText": "3,4100",
+            "name": "Petersen - Américo Vespucio Poniente",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 53500,
+            "TAG/1/TBP": 103000,
+            "TAG/1/TS": 156000,
+            "TAG/2/TBFP": 107000,
+            "TAG/2/TBP": 206000,
+            "TAG/2/TS": 312000,
+            "TAG/3/TBFP": 160500,
+            "TAG/3/TBP": 309000,
+            "TAG/3/TS": 468000,
+            "TAG/4/TBFP": 53500,
+            "TAG/4/TBP": 103000,
+            "TAG/4/TS": 156000
+          },
+          "id": "costanera-norte|COSTANERA|OP|P9",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P9",
+            "direction": "OP",
+            "kmText": "5,0000",
+            "name": "Américo Vespucio Poniente - Ruta 68",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 25021,
+            "TAG/1/TBP": 48173,
+            "TAG/1/TS": 72961,
+            "TAG/2/TBFP": 50043,
+            "TAG/2/TBP": 96346,
+            "TAG/2/TS": 145922,
+            "TAG/3/TBFP": 75065,
+            "TAG/3/TBP": 144519,
+            "TAG/3/TS": 218883,
+            "TAG/4/TBFP": 25021,
+            "TAG/4/TBP": 48173,
+            "TAG/4/TS": 72961
+          },
+          "id": "costanera-norte|KENNEDY|OP|P7",
+          "metadata": {
+            "axis": "KENNEDY",
+            "code": "P7",
+            "direction": "OP",
+            "kmText": "2,3385",
+            "name": "Estoril - Las Tranqueras",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 58384,
+            "TAG/1/TBP": 112403,
+            "TAG/1/TS": 170242,
+            "TAG/2/TBFP": 116769,
+            "TAG/2/TBP": 224807,
+            "TAG/2/TS": 340485,
+            "TAG/3/TBFP": 175153,
+            "TAG/3/TBP": 337211,
+            "TAG/3/TS": 510728,
+            "TAG/4/TBFP": 58384,
+            "TAG/4/TBP": 112403,
+            "TAG/4/TS": 170242
+          },
+          "id": "costanera-norte|KENNEDY|OP|P8.0",
+          "metadata": {
+            "axis": "KENNEDY",
+            "code": "P8.0",
+            "direction": "OP",
+            "kmText": "5,4565",
+            "name": "Las Tranqueras - Costanera Norte",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 58384,
+            "TAG/1/TBP": 112403,
+            "TAG/1/TS": 170242,
+            "TAG/2/TBFP": 116769,
+            "TAG/2/TBP": 224807,
+            "TAG/2/TS": 340485,
+            "TAG/3/TBFP": 175153,
+            "TAG/3/TBP": 337211,
+            "TAG/3/TS": 510728,
+            "TAG/4/TBFP": 58384,
+            "TAG/4/TBP": 112403,
+            "TAG/4/TS": 170242
+          },
+          "id": "costanera-norte|KENNEDY|OP|P8.1",
+          "metadata": {
+            "axis": "KENNEDY",
+            "code": "P8.1",
+            "direction": "OP",
+            "kmText": "5,4565",
+            "name": "Las Tranqueras - Costanera Norte",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 58384,
+            "TAG/1/TBP": 112403,
+            "TAG/1/TS": 170242,
+            "TAG/2/TBFP": 116769,
+            "TAG/2/TBP": 224807,
+            "TAG/2/TS": 340485,
+            "TAG/3/TBFP": 175153,
+            "TAG/3/TBP": 337211,
+            "TAG/3/TS": 510728,
+            "TAG/4/TBFP": 58384,
+            "TAG/4/TBP": 112403,
+            "TAG/4/TS": 170242
+          },
+          "id": "costanera-norte|KENNEDY|PO|P8.3",
+          "metadata": {
+            "axis": "KENNEDY",
+            "code": "P8.3",
+            "direction": "PO",
+            "kmText": "5,4565",
+            "name": "Costanera Norte - Las Tranqueras",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 58384,
+            "TAG/1/TBP": 112403,
+            "TAG/1/TS": 170242,
+            "TAG/2/TBFP": 116769,
+            "TAG/2/TBP": 224807,
+            "TAG/2/TS": 340485,
+            "TAG/3/TBFP": 175153,
+            "TAG/3/TBP": 337211,
+            "TAG/3/TS": 510728,
+            "TAG/4/TBFP": 58384,
+            "TAG/4/TBP": 112403,
+            "TAG/4/TS": 170242
+          },
+          "id": "costanera-norte|KENNEDY|PO|P8.2",
+          "metadata": {
+            "axis": "KENNEDY",
+            "code": "P8.2",
+            "direction": "PO",
+            "kmText": "5,4565",
+            "name": "Costanera Norte - Las Tranqueras",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 58384,
+            "TAG/1/TBP": 112403,
+            "TAG/1/TS": 170242,
+            "TAG/2/TBFP": 116769,
+            "TAG/2/TBP": 224807,
+            "TAG/2/TS": 340485,
+            "TAG/3/TBFP": 175153,
+            "TAG/3/TBP": 337211,
+            "TAG/3/TS": 510728,
+            "TAG/4/TBFP": 58384,
+            "TAG/4/TBP": 112403,
+            "TAG/4/TS": 170242
+          },
+          "id": "costanera-norte|KENNEDY|PO|P8.1",
+          "metadata": {
+            "axis": "KENNEDY",
+            "code": "P8.1",
+            "direction": "PO",
+            "kmText": "5,4565",
+            "name": "Costanera Norte - Las Tranqueras",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 58384,
+            "TAG/1/TBP": 112403,
+            "TAG/1/TS": 170242,
+            "TAG/2/TBFP": 116769,
+            "TAG/2/TBP": 224807,
+            "TAG/2/TS": 340485,
+            "TAG/3/TBFP": 175153,
+            "TAG/3/TBP": 337211,
+            "TAG/3/TS": 510728,
+            "TAG/4/TBFP": 58384,
+            "TAG/4/TBP": 112403,
+            "TAG/4/TS": 170242
+          },
+          "id": "costanera-norte|KENNEDY|PO|P8.0",
+          "metadata": {
+            "axis": "KENNEDY",
+            "code": "P8.0",
+            "direction": "PO",
+            "kmText": "5,4565",
+            "name": "Costanera Norte - Las Tranqueras",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 25021,
+            "TAG/1/TBP": 48173,
+            "TAG/1/TS": 72961,
+            "TAG/2/TBFP": 50043,
+            "TAG/2/TBP": 96346,
+            "TAG/2/TS": 145922,
+            "TAG/3/TBFP": 75065,
+            "TAG/3/TBP": 144519,
+            "TAG/3/TS": 218883,
+            "TAG/4/TBFP": 25021,
+            "TAG/4/TBP": 48173,
+            "TAG/4/TS": 72961
+          },
+          "id": "costanera-norte|KENNEDY|PO|P7",
+          "metadata": {
+            "axis": "KENNEDY",
+            "code": "P7",
+            "direction": "PO",
+            "kmText": "2,3385",
+            "name": "Las Tranqueras - Estoril",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 53500,
+            "TAG/1/TBP": 103000,
+            "TAG/2/TBFP": 107000,
+            "TAG/2/TBP": 206000,
+            "TAG/3/TBFP": 160500,
+            "TAG/3/TBP": 309000,
+            "TAG/4/TBFP": 53500,
+            "TAG/4/TBP": 103000
+          },
+          "id": "costanera-norte|COSTANERA|PO|P9",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P9",
+            "direction": "PO",
+            "kmText": "5,0000",
+            "name": "Ruta 68 - Américo Vespucio Poniente",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 36487,
+            "TAG/1/TBP": 70246,
+            "TAG/1/TS": 106392,
+            "TAG/2/TBFP": 72974,
+            "TAG/2/TBP": 140492,
+            "TAG/2/TS": 212784,
+            "TAG/3/TBFP": 109461,
+            "TAG/3/TBP": 210738,
+            "TAG/3/TS": 319176,
+            "TAG/4/TBFP": 36487,
+            "TAG/4/TBP": 70246,
+            "TAG/4/TS": 106392
+          },
+          "id": "costanera-norte|COSTANERA|PO|P6.2",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P6.2",
+            "direction": "PO",
+            "kmText": "3,4100",
+            "name": "Américo Vespucio Poniente - Petersen",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 23968,
+            "TAG/1/TBP": 46144,
+            "TAG/1/TS": 69888,
+            "TAG/2/TBFP": 47936,
+            "TAG/2/TBP": 92288,
+            "TAG/2/TS": 139776,
+            "TAG/3/TBFP": 71904,
+            "TAG/3/TBP": 138432,
+            "TAG/3/TS": 209664,
+            "TAG/4/TBFP": 23968,
+            "TAG/4/TBP": 46144,
+            "TAG/4/TS": 69888
+          },
+          "id": "costanera-norte|COSTANERA|PO|P6.1",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P6.1",
+            "direction": "PO",
+            "kmText": "2,2400",
+            "name": "Petersen - Carrascal",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 71583,
+            "TAG/1/TBP": 137814,
+            "TAG/1/TS": 208728,
+            "TAG/2/TBFP": 143166,
+            "TAG/2/TBP": 275628,
+            "TAG/2/TS": 417456,
+            "TAG/3/TBFP": 214749,
+            "TAG/3/TBP": 413442,
+            "TAG/3/TS": 626184,
+            "TAG/4/TBFP": 71583,
+            "TAG/4/TBP": 137814,
+            "TAG/4/TS": 208728
+          },
+          "id": "costanera-norte|COSTANERA|PO|P5",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P5",
+            "direction": "PO",
+            "kmText": "6,6900",
+            "name": "Carrascal - Vivaceta",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 41302,
+            "TAG/1/TBP": 79516,
+            "TAG/1/TS": 120432,
+            "TAG/2/TBFP": 82604,
+            "TAG/2/TBP": 159032,
+            "TAG/2/TS": 240864,
+            "TAG/3/TBFP": 123906,
+            "TAG/3/TBP": 238548,
+            "TAG/3/TS": 361296,
+            "TAG/4/TBFP": 41302,
+            "TAG/4/TBP": 79516,
+            "TAG/4/TS": 120432
+          },
+          "id": "costanera-norte|COSTANERA|PO|P4",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P4",
+            "direction": "PO",
+            "kmText": "3,8600",
+            "name": "Vivaceta - Torres Tajamar",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 30602,
+            "TAG/1/TBP": 58916,
+            "TAG/1/TS": 89232,
+            "TAG/2/TBFP": 61204,
+            "TAG/2/TBP": 117832,
+            "TAG/2/TS": 178464,
+            "TAG/3/TBFP": 91806,
+            "TAG/3/TBP": 176748,
+            "TAG/3/TS": 267696,
+            "TAG/4/TBFP": 30602,
+            "TAG/4/TBP": 58916,
+            "TAG/4/TS": 89232
+          },
+          "id": "costanera-norte|COSTANERA|PO|P3",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P3",
+            "direction": "PO",
+            "kmText": "2,8600",
+            "name": "Torres Tajamar - Puente Lo Saldes",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 26429,
+            "TAG/1/TBP": 50882,
+            "TAG/1/TS": 77064,
+            "TAG/2/TBFP": 52858,
+            "TAG/2/TBP": 101764,
+            "TAG/2/TS": 154128,
+            "TAG/3/TBFP": 79287,
+            "TAG/3/TBP": 152646,
+            "TAG/3/TS": 231192,
+            "TAG/4/TBFP": 26429,
+            "TAG/4/TBP": 50882,
+            "TAG/4/TS": 77064
+          },
+          "id": "costanera-norte|COSTANERA|PO|P2.2",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P2.2",
+            "direction": "PO",
+            "kmText": "2,4700",
+            "name": "Puente Lo Saldes - Centenario",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 42586,
+            "TAG/1/TBP": 81988,
+            "TAG/1/TS": 124176,
+            "TAG/2/TBFP": 85172,
+            "TAG/2/TBP": 163976,
+            "TAG/2/TS": 248352,
+            "TAG/3/TBFP": 127758,
+            "TAG/3/TBP": 245964,
+            "TAG/3/TS": 372528,
+            "TAG/4/TBFP": 42586,
+            "TAG/4/TBP": 81988,
+            "TAG/4/TS": 124176
+          },
+          "id": "costanera-norte|COSTANERA|PO|P2.1",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P2.1",
+            "direction": "PO",
+            "kmText": "3,9800",
+            "name": "Puente Centenario - Gran Vía",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 44940,
+            "TAG/1/TBP": 86520,
+            "TAG/1/TS": 131040,
+            "TAG/2/TBFP": 89880,
+            "TAG/2/TBP": 173040,
+            "TAG/2/TS": 262080,
+            "TAG/3/TBFP": 134820,
+            "TAG/3/TBP": 259560,
+            "TAG/3/TS": 393120,
+            "TAG/4/TBFP": 44940,
+            "TAG/4/TBP": 86520,
+            "TAG/4/TS": 131040
+          },
+          "id": "costanera-norte|COSTANERA|PO|P1",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P1",
+            "direction": "PO",
+            "kmText": "4,2000",
+            "name": "Gran Vía - Puente San Francisco",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 14980,
+            "TAG/1/TBP": 28840,
+            "TAG/1/TS": 43680,
+            "TAG/2/TBFP": 29960,
+            "TAG/2/TBP": 57680,
+            "TAG/2/TS": 87360,
+            "TAG/3/TBFP": 44940,
+            "TAG/3/TBP": 86520,
+            "TAG/3/TS": 131040,
+            "TAG/4/TBFP": 14980,
+            "TAG/4/TBP": 28840,
+            "TAG/4/TS": 43680
+          },
+          "id": "costanera-norte|COSTANERA|PO|P0",
+          "metadata": {
+            "axis": "COSTANERA",
+            "code": "P0",
+            "direction": "PO",
+            "kmText": "1,4000",
+            "name": "Puente San Francsico - Puente Padre Arteaga",
+            "schedule": null
+          }
+        }
+      ],
+      "sha256": "e5f2eec4a1fbecb9f579587b02ea322d622f50e65921bd77497824fc2ac1a4ed",
+      "status": "parsed_pending_review",
+      "url": "https://web.costaneranorte.cl/tarifas/",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835": {
+      "approvalRequired": true,
+      "concession": "acceso-nororiente",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835",
+      "kind": "html",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/NORMAL": 274400,
+            "TAG/1/PUNTA": 411600,
+            "TAG/2/NORMAL": 493900,
+            "TAG/2/PUNTA": 740800,
+            "TAG/3/NORMAL": 878000,
+            "TAG/3/PUNTA": 1317000,
+            "TAG/4/NORMAL": 82300,
+            "TAG/4/PUNTA": 123500
+          },
+          "id": "acceso-nororiente|PONIENTE",
+          "metadata": {
+            "name": "PONIENTE",
+            "portalCodes": [
+              "P63",
+              "P62"
+            ],
+            "scheduleEvidence": [
+              "Lunes a viernes de 07:00 a 09:00 y de 19:00 a 21:00 horas.",
+              "Sábados de 08:00 a 10:00 y de 17:00 a 21:00 horas.",
+              "Domingos de 08:00 a 10:00 horas."
+            ],
+            "sector": "PONIENTE"
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/NORMAL": 411600,
+            "TAG/1/PUNTA": 617300,
+            "TAG/2/NORMAL": 740800,
+            "TAG/2/PUNTA": 1111200,
+            "TAG/3/NORMAL": 1317000,
+            "TAG/3/PUNTA": 1975500,
+            "TAG/4/NORMAL": 123500,
+            "TAG/4/PUNTA": 185200
+          },
+          "id": "acceso-nororiente|ORIENTE",
+          "metadata": {
+            "name": "ORIENTE",
+            "portalCodes": [
+              "P65",
+              "P60",
+              "P64",
+              "P61"
+            ],
+            "scheduleEvidence": [
+              "Lunes a viernes de 07:00 a 09:00 y de 19:00 a 21:00 horas.",
+              "Sábados de 08:00 a 10:00 y de 17:00 a 21:00 horas.",
+              "Domingos de 08:00 a 10:00 horas."
+            ],
+            "sector": "ORIENTE"
+          }
+        }
+      ],
+      "sha256": "3eb86331e5888070973190b4030d04eab4ab9bed2fa0b77e6d749d70a0ca9b16",
+      "status": "parsed_pending_review",
+      "url": "https://www.autopistanororiente.cl/tarifas/",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "a72fbe78000c45fe211140beb8155299a3cc7b215485fbe3342c0b1f7c8cb840": {
+      "approvalRequired": true,
+      "concession": "acceso-nororiente",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "a72fbe78000c45fe211140beb8155299a3cc7b215485fbe3342c0b1f7c8cb840",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/NORMAL": 446600,
+            "TAG/1/PUNTA": 669900,
+            "TAG/2/NORMAL": 803900,
+            "TAG/2/PUNTA": 1205800,
+            "TAG/3/NORMAL": 1429100,
+            "TAG/3/PUNTA": 2143600,
+            "TAG/4/NORMAL": 134000,
+            "TAG/4/PUNTA": 201000
+          },
+          "id": "acceso-nororiente|ORIENTE",
+          "metadata": {
+            "schedule": null,
+            "sector": "ORIENTE"
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/NORMAL": 297700,
+            "TAG/1/PUNTA": 446600,
+            "TAG/2/NORMAL": 535900,
+            "TAG/2/PUNTA": 803900,
+            "TAG/3/NORMAL": 952700,
+            "TAG/3/PUNTA": 1429100,
+            "TAG/4/NORMAL": 89300,
+            "TAG/4/PUNTA": 134000
+          },
+          "id": "acceso-nororiente|PONIENTE",
+          "metadata": {
+            "schedule": null,
+            "sector": "PONIENTE"
+          }
+        }
+      ],
+      "sha256": "5479a0492ba79702dee116b0ef8519c35426f2771896d215b36a5e7bdbee473f",
+      "status": "parsed_pending_review",
+      "url": "https://www.autopistanororiente.cl/wp-content/uploads/2026/12/AN_Aviso_Tarifas_2027.pdf",
+      "validity": {
+        "basis": "explicit_start_only",
+        "from": "2027-01-01",
+        "to": null
+      },
+      "yearLabel": 2027
+    },
+    "b4b8fb44c761ae6762a2f9dcae6afd31e1da809a799df2c0bc619d76cff5267b": {
+      "approvalRequired": true,
+      "concession": "tunel-san-cristobal",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "b4b8fb44c761ae6762a2f9dcae6afd31e1da809a799df2c0bc619d76cff5267b",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
+      "records": [],
+      "sha256": "1ad17d1adf2a438c94c1e6006586cd706bec8d7424f1a540986ad75f4c9bb239",
+      "status": "document_pending_review",
+      "url": "https://www.tunelsancristobal.cl/Content/TSC/pdfs/TSC_Tarifas2026-2.pdf",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-02-01",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "bc419bf7346103c06fc119c3ea8a1f4ae62ff885a7c5268b953cde83cc65f3e4": {
+      "approvalRequired": true,
+      "concession": "acceso-vial-amb",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "bc419bf7346103c06fc119c3ea8a1f4ae62ff885a7c5268b953cde83cc65f3e4",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/FLAT": 88900,
+            "TAG/2/FLAT": 177800,
+            "TAG/3/FLAT": 266700,
+            "TAG/4/FLAT": 88900
+          },
+          "id": "acceso-vial-amb|TAG",
+          "metadata": {
+            "defaultBand": "FLAT",
+            "schedule": []
+          }
+        }
+      ],
+      "sha256": "0abe8177f7a08b3c486b34a8462564365fadbad6c7569da70f10067893d37318",
+      "status": "parsed_pending_review",
+      "url": "https://www.accesovialamb.cl/wp-content/uploads/2026/06/AMB_tarifas_2026_ok.pdf",
+      "validity": {
+        "basis": "explicit_start_only",
+        "from": "2026-01-01",
+        "to": null
+      },
+      "yearLabel": 2026
+    },
+    "bca843a9d8f7352606d0c9f9e355b0cb27a58cf9707ab95b8b714baa3606cf4a": {
+      "approvalRequired": true,
+      "concession": "avo-i",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "bca843a9d8f7352606d0c9f9e355b0cb27a58cf9707ab95b8b714baa3606cf4a",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/TBFP": 54500,
+            "TAG/1/TBP": 109000,
+            "TAG/2/TBFP": 109000,
+            "TAG/2/TBP": 218100,
+            "TAG/3/TBFP": 163500,
+            "TAG/3/TBP": 327100,
+            "TAG/4/TBFP": 54500,
+            "TAG/4/TBP": 109000
+          },
+          "id": "avo-i|1|entry_exit|P101|PG-ES|P103",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P101",
+            "exitCode": "P103",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 64400,
+            "TAG/1/TBP": 128700,
+            "TAG/2/TBFP": 128700,
+            "TAG/2/TBP": 257400,
+            "TAG/3/TBFP": 193100,
+            "TAG/3/TBP": 386200,
+            "TAG/4/TBFP": 64400,
+            "TAG/4/TBP": 128700
+          },
+          "id": "avo-i|1|entry_exit|P101|PG-ES|P111",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P101",
+            "exitCode": "P111",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 90000,
+            "TAG/1/TBP": 179900,
+            "TAG/2/TBFP": 179900,
+            "TAG/2/TBP": 359900,
+            "TAG/3/TBFP": 269900,
+            "TAG/3/TBP": 539800,
+            "TAG/4/TBFP": 90000,
+            "TAG/4/TBP": 179900
+          },
+          "id": "avo-i|1|entry_exit|P101|PG-ES|P105",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P101",
+            "exitCode": "P105",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 84100,
+            "TAG/1/TBP": 168200,
+            "TAG/2/TBFP": 168200,
+            "TAG/2/TBP": 336400,
+            "TAG/3/TBFP": 252300,
+            "TAG/3/TBP": 504600,
+            "TAG/4/TBFP": 84100,
+            "TAG/4/TBP": 168200
+          },
+          "id": "avo-i|1|entry_exit|P101|PG-ES|P106",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P101",
+            "exitCode": "P106",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 98300,
+            "TAG/1/TBP": 196600,
+            "TAG/2/TBFP": 196600,
+            "TAG/2/TBP": 393200,
+            "TAG/3/TBFP": 294900,
+            "TAG/3/TBP": 589800,
+            "TAG/4/TBFP": 98300,
+            "TAG/4/TBP": 196600
+          },
+          "id": "avo-i|1|entry_exit|P101|PG-ES|P108",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P101",
+            "exitCode": "P108",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 126900,
+            "TAG/1/TBP": 253800,
+            "TAG/2/TBFP": 253800,
+            "TAG/2/TBP": 507700,
+            "TAG/3/TBFP": 380800,
+            "TAG/3/TBP": 761500,
+            "TAG/4/TBFP": 126900,
+            "TAG/4/TBP": 253800
+          },
+          "id": "avo-i|1|entry_exit|P101|PG-ES|P109",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P101",
+            "exitCode": "P109",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 25400,
+            "TAG/1/TBP": 50700,
+            "TAG/2/TBFP": 50700,
+            "TAG/2/TBP": 101500,
+            "TAG/3/TBFP": 76100,
+            "TAG/3/TBP": 152200,
+            "TAG/4/TBFP": 25400,
+            "TAG/4/TBP": 50700
+          },
+          "id": "avo-i|1|entry_exit|P102|PG-ES|P103",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P102",
+            "exitCode": "P103",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 35200,
+            "TAG/1/TBP": 70400,
+            "TAG/2/TBFP": 70400,
+            "TAG/2/TBP": 140900,
+            "TAG/3/TBFP": 105600,
+            "TAG/3/TBP": 211300,
+            "TAG/4/TBFP": 35200,
+            "TAG/4/TBP": 70400
+          },
+          "id": "avo-i|1|entry_exit|P102|PG-ES|P111",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P102",
+            "exitCode": "P111",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 60800,
+            "TAG/1/TBP": 121600,
+            "TAG/2/TBFP": 121600,
+            "TAG/2/TBP": 243300,
+            "TAG/3/TBFP": 182500,
+            "TAG/3/TBP": 364900,
+            "TAG/4/TBFP": 60800,
+            "TAG/4/TBP": 121600
+          },
+          "id": "avo-i|1|entry_exit|P102|PG-ES|P105",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P102",
+            "exitCode": "P105",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 54900,
+            "TAG/1/TBP": 109900,
+            "TAG/2/TBFP": 109900,
+            "TAG/2/TBP": 219800,
+            "TAG/3/TBFP": 164800,
+            "TAG/3/TBP": 329700,
+            "TAG/4/TBFP": 54900,
+            "TAG/4/TBP": 109900
+          },
+          "id": "avo-i|1|entry_exit|P102|PG-ES|P106",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P102",
+            "exitCode": "P106",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 69200,
+            "TAG/1/TBP": 138300,
+            "TAG/2/TBFP": 138300,
+            "TAG/2/TBP": 276600,
+            "TAG/3/TBFP": 207500,
+            "TAG/3/TBP": 414900,
+            "TAG/4/TBFP": 69200,
+            "TAG/4/TBP": 138300
+          },
+          "id": "avo-i|1|entry_exit|P102|PG-ES|P108",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P102",
+            "exitCode": "P108",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 97800,
+            "TAG/1/TBP": 195500,
+            "TAG/2/TBFP": 195500,
+            "TAG/2/TBP": 391100,
+            "TAG/3/TBFP": 293300,
+            "TAG/3/TBP": 586600,
+            "TAG/4/TBFP": 97800,
+            "TAG/4/TBP": 195500
+          },
+          "id": "avo-i|1|entry_exit|P102|PG-ES|P109",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P102",
+            "exitCode": "P109",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 30000,
+            "TAG/1/TBP": 60100,
+            "TAG/2/TBFP": 60100,
+            "TAG/2/TBP": 120100,
+            "TAG/3/TBFP": 90100,
+            "TAG/3/TBP": 180200,
+            "TAG/4/TBFP": 30000,
+            "TAG/4/TBP": 60100
+          },
+          "id": "avo-i|1|entry_exit|P104|PG-ES|P105",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P104",
+            "exitCode": "P105",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 24200,
+            "TAG/1/TBP": 48300,
+            "TAG/2/TBFP": 48300,
+            "TAG/2/TBP": 96700,
+            "TAG/3/TBFP": 72500,
+            "TAG/3/TBP": 145000,
+            "TAG/4/TBFP": 24200,
+            "TAG/4/TBP": 48300
+          },
+          "id": "avo-i|1|entry_exit|P104|PG-ES|P106",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P104",
+            "exitCode": "P106",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 38400,
+            "TAG/1/TBP": 76700,
+            "TAG/2/TBFP": 76700,
+            "TAG/2/TBP": 153500,
+            "TAG/3/TBFP": 115100,
+            "TAG/3/TBP": 230200,
+            "TAG/4/TBFP": 38400,
+            "TAG/4/TBP": 76700
+          },
+          "id": "avo-i|1|entry_exit|P104|PG-ES|P108",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P104",
+            "exitCode": "P108",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 67000,
+            "TAG/1/TBP": 134000,
+            "TAG/2/TBFP": 134000,
+            "TAG/2/TBP": 268000,
+            "TAG/3/TBFP": 201000,
+            "TAG/3/TBP": 401900,
+            "TAG/4/TBFP": 67000,
+            "TAG/4/TBP": 134000
+          },
+          "id": "avo-i|1|entry_exit|P104|PG-ES|P109",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P104",
+            "exitCode": "P109",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 37400,
+            "TAG/1/TBP": 74800,
+            "TAG/2/TBFP": 74800,
+            "TAG/2/TBP": 149700,
+            "TAG/3/TBFP": 112200,
+            "TAG/3/TBP": 224500,
+            "TAG/4/TBFP": 37400,
+            "TAG/4/TBP": 74800
+          },
+          "id": "avo-i|1|entry_exit|P107|PG-ES|P108",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P107",
+            "exitCode": "P108",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 66000,
+            "TAG/1/TBP": 132100,
+            "TAG/2/TBFP": 132100,
+            "TAG/2/TBP": 264100,
+            "TAG/3/TBFP": 198100,
+            "TAG/3/TBP": 396200,
+            "TAG/4/TBFP": 66000,
+            "TAG/4/TBP": 132100
+          },
+          "id": "avo-i|1|entry_exit|P107|PG-ES|P109",
+          "metadata": {
+            "area": 1,
+            "direction": "PG-ES",
+            "entryCode": "P107",
+            "exitCode": "P109",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 26700,
+            "TAG/1/TBP": 53400,
+            "TAG/2/TBFP": 53400,
+            "TAG/2/TBP": 106700,
+            "TAG/3/TBFP": 80000,
+            "TAG/3/TBP": 160100,
+            "TAG/4/TBFP": 26700,
+            "TAG/4/TBP": 53400
+          },
+          "id": "avo-i|2|area_fixed|P110",
+          "metadata": {
+            "area": 2,
+            "direction": null,
+            "entryCode": "P110",
+            "exitCode": null,
+            "model": "area_fixed",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 53600,
+            "TAG/1/TBP": 107200,
+            "TAG/2/TBFP": 107200,
+            "TAG/2/TBP": 214400,
+            "TAG/3/TBFP": 160800,
+            "TAG/3/TBP": 321700,
+            "TAG/4/TBFP": 53600,
+            "TAG/4/TBP": 107200
+          },
+          "id": "avo-i|1|entry_exit|P201|ES-PG|P203",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P201",
+            "exitCode": "P203",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 76500,
+            "TAG/1/TBP": 153000,
+            "TAG/2/TBFP": 153000,
+            "TAG/2/TBP": 305900,
+            "TAG/3/TBFP": 229500,
+            "TAG/3/TBP": 458900,
+            "TAG/4/TBFP": 76500,
+            "TAG/4/TBP": 153000
+          },
+          "id": "avo-i|1|entry_exit|P201|ES-PG|P212",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P201",
+            "exitCode": "P212",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 86000,
+            "TAG/1/TBP": 172000,
+            "TAG/2/TBFP": 172000,
+            "TAG/2/TBP": 344100,
+            "TAG/3/TBFP": 258100,
+            "TAG/3/TBP": 516100,
+            "TAG/4/TBFP": 86000,
+            "TAG/4/TBP": 172000
+          },
+          "id": "avo-i|1|entry_exit|P201|ES-PG|P204",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P201",
+            "exitCode": "P204",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 151900,
+            "TAG/1/TBP": 303800,
+            "TAG/2/TBFP": 303800,
+            "TAG/2/TBP": 607600,
+            "TAG/3/TBFP": 455700,
+            "TAG/3/TBP": 911400,
+            "TAG/4/TBFP": 151900,
+            "TAG/4/TBP": 303800
+          },
+          "id": "avo-i|1|entry_exit|P201|ES-PG|P103",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P201",
+            "exitCode": "P103",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 183400,
+            "TAG/1/TBP": 366700,
+            "TAG/2/TBFP": 366700,
+            "TAG/2/TBP": 733400,
+            "TAG/3/TBFP": 550100,
+            "TAG/3/TBP": 1100100,
+            "TAG/4/TBFP": 183400,
+            "TAG/4/TBP": 366700
+          },
+          "id": "avo-i|1|entry_exit|P201|ES-PG|P210",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P201",
+            "exitCode": "P210",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 199900,
+            "TAG/1/TBP": 399800,
+            "TAG/2/TBFP": 399800,
+            "TAG/2/TBP": 799600,
+            "TAG/3/TBFP": 599700,
+            "TAG/3/TBP": 1199400,
+            "TAG/4/TBFP": 199900,
+            "TAG/4/TBP": 399800
+          },
+          "id": "avo-i|1|entry_exit|P201|ES-PG|P211",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P201",
+            "exitCode": "P211",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 70400,
+            "TAG/1/TBP": 140700,
+            "TAG/2/TBFP": 140700,
+            "TAG/2/TBP": 281500,
+            "TAG/3/TBFP": 211100,
+            "TAG/3/TBP": 422200,
+            "TAG/4/TBFP": 70400,
+            "TAG/4/TBP": 140700
+          },
+          "id": "avo-i|1|entry_exit|P202|ES-PG|P203",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P202",
+            "exitCode": "P203",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 93200,
+            "TAG/1/TBP": 186500,
+            "TAG/2/TBFP": 186500,
+            "TAG/2/TBP": 373000,
+            "TAG/3/TBFP": 279700,
+            "TAG/3/TBP": 559500,
+            "TAG/4/TBFP": 93200,
+            "TAG/4/TBP": 186500
+          },
+          "id": "avo-i|1|entry_exit|P202|ES-PG|P212",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P202",
+            "exitCode": "P212",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 102800,
+            "TAG/1/TBP": 205600,
+            "TAG/2/TBFP": 205600,
+            "TAG/2/TBP": 411100,
+            "TAG/3/TBFP": 308300,
+            "TAG/3/TBP": 616700,
+            "TAG/4/TBFP": 102800,
+            "TAG/4/TBP": 205600
+          },
+          "id": "avo-i|1|entry_exit|P202|ES-PG|P204",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P202",
+            "exitCode": "P204",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 168600,
+            "TAG/1/TBP": 337300,
+            "TAG/2/TBFP": 337300,
+            "TAG/2/TBP": 674600,
+            "TAG/3/TBFP": 505900,
+            "TAG/3/TBP": 1011900,
+            "TAG/4/TBFP": 168600,
+            "TAG/4/TBP": 337300
+          },
+          "id": "avo-i|1|entry_exit|P202|ES-PG|P103",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P202",
+            "exitCode": "P103",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 200100,
+            "TAG/1/TBP": 400200,
+            "TAG/2/TBFP": 400200,
+            "TAG/2/TBP": 800400,
+            "TAG/3/TBFP": 600300,
+            "TAG/3/TBP": 1200700,
+            "TAG/4/TBFP": 200100,
+            "TAG/4/TBP": 400200
+          },
+          "id": "avo-i|1|entry_exit|P202|ES-PG|P210",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P202",
+            "exitCode": "P210",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 216700,
+            "TAG/1/TBP": 433300,
+            "TAG/2/TBFP": 433300,
+            "TAG/2/TBP": 866600,
+            "TAG/3/TBFP": 650000,
+            "TAG/3/TBP": 1300000,
+            "TAG/4/TBFP": 216700,
+            "TAG/4/TBP": 433300
+          },
+          "id": "avo-i|1|entry_exit|P202|ES-PG|P211",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P202",
+            "exitCode": "P211",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 46800,
+            "TAG/1/TBP": 93600,
+            "TAG/2/TBFP": 93600,
+            "TAG/2/TBP": 187300,
+            "TAG/3/TBFP": 140500,
+            "TAG/3/TBP": 280900,
+            "TAG/4/TBFP": 46800,
+            "TAG/4/TBP": 93600
+          },
+          "id": "avo-i|1|entry_exit|P205|ES-PG|P103",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P205",
+            "exitCode": "P103",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 78300,
+            "TAG/1/TBP": 156600,
+            "TAG/2/TBFP": 156600,
+            "TAG/2/TBP": 313100,
+            "TAG/3/TBFP": 234800,
+            "TAG/3/TBP": 469700,
+            "TAG/4/TBFP": 78300,
+            "TAG/4/TBP": 156600
+          },
+          "id": "avo-i|1|entry_exit|P205|ES-PG|P210",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P205",
+            "exitCode": "P210",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 94800,
+            "TAG/1/TBP": 189700,
+            "TAG/2/TBFP": 189700,
+            "TAG/2/TBP": 379300,
+            "TAG/3/TBFP": 284500,
+            "TAG/3/TBP": 569000,
+            "TAG/4/TBFP": 94800,
+            "TAG/4/TBP": 189700
+          },
+          "id": "avo-i|1|entry_exit|P205|ES-PG|P211",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P205",
+            "exitCode": "P211",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 51000,
+            "TAG/1/TBP": 102000,
+            "TAG/2/TBFP": 102000,
+            "TAG/2/TBP": 203900,
+            "TAG/3/TBFP": 152900,
+            "TAG/3/TBP": 305900,
+            "TAG/4/TBFP": 51000,
+            "TAG/4/TBP": 102000
+          },
+          "id": "avo-i|1|entry_exit|P107|ES-PG|P103",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P107",
+            "exitCode": "P103",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 82400,
+            "TAG/1/TBP": 164900,
+            "TAG/2/TBFP": 164900,
+            "TAG/2/TBP": 329800,
+            "TAG/3/TBFP": 247300,
+            "TAG/3/TBP": 494600,
+            "TAG/4/TBFP": 82400,
+            "TAG/4/TBP": 164900
+          },
+          "id": "avo-i|1|entry_exit|P107|ES-PG|P210",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P107",
+            "exitCode": "P210",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 99000,
+            "TAG/1/TBP": 198000,
+            "TAG/2/TBFP": 198000,
+            "TAG/2/TBP": 396000,
+            "TAG/3/TBFP": 297000,
+            "TAG/3/TBP": 593900,
+            "TAG/4/TBFP": 99000,
+            "TAG/4/TBP": 198000
+          },
+          "id": "avo-i|1|entry_exit|P107|ES-PG|P211",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P107",
+            "exitCode": "P211",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 64500,
+            "TAG/1/TBP": 128900,
+            "TAG/2/TBFP": 128900,
+            "TAG/2/TBP": 257900,
+            "TAG/3/TBFP": 193400,
+            "TAG/3/TBP": 386800,
+            "TAG/4/TBFP": 64500,
+            "TAG/4/TBP": 128900
+          },
+          "id": "avo-i|1|entry_exit|P206|ES-PG|P210",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P206",
+            "exitCode": "P210",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 81000,
+            "TAG/1/TBP": 162000,
+            "TAG/2/TBFP": 162000,
+            "TAG/2/TBP": 324100,
+            "TAG/3/TBFP": 243000,
+            "TAG/3/TBP": 486100,
+            "TAG/4/TBFP": 81000,
+            "TAG/4/TBP": 162000
+          },
+          "id": "avo-i|1|entry_exit|P206|ES-PG|P211",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P206",
+            "exitCode": "P211",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 27800,
+            "TAG/1/TBP": 55700,
+            "TAG/2/TBFP": 55700,
+            "TAG/2/TBP": 111400,
+            "TAG/3/TBFP": 83500,
+            "TAG/3/TBP": 167000,
+            "TAG/4/TBFP": 27800,
+            "TAG/4/TBP": 55700
+          },
+          "id": "avo-i|1|entry_exit|P209|ES-PG|P211",
+          "metadata": {
+            "area": 1,
+            "direction": "ES-PG",
+            "entryCode": "P209",
+            "exitCode": "P211",
+            "model": "entry_exit",
+            "schedule": [
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "09:30",
+                "start": "07:30"
+              },
+              {
+                "band": "TBP",
+                "days": [
+                  "weekday"
+                ],
+                "end": "19:30",
+                "start": "17:30"
+              }
+            ]
+          }
+        }
+      ],
+      "sha256": "d65a85ce619692a37fc7d1c5ef5c59a8f6e77b19eb31aa36043c72dc03565ba5",
+      "status": "parsed_pending_review",
+      "url": "https://www.avo.cl/descargas/tarifas_avo1_2026.pdf",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "bcfee65cf6f1bbe46cf2e52a7b1500e1e2b2bc78b48c1ffc0550076f4a44799f": {
+      "approvalRequired": true,
+      "concession": "vespucio-norte",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "bcfee65cf6f1bbe46cf2e52a7b1500e1e2b2bc78b48c1ffc0550076f4a44799f",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
+      "records": [],
+      "sha256": "dc3cddc3c4fc85ecacfed7af235728c239360b640f6b864edbcaf8a9b02979f2",
+      "status": "document_pending_review",
+      "url": "https://www.avn.cl/Content/AVN/pdfs/AVN_Tarifas2026-2.pdf",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-02-01",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "e6d34bce560219f2daf93fff3ff9c22366fabdf9f0cbde9332501c7f42fac6b4": {
+      "approvalRequired": true,
+      "concession": "vespucio-sur",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "e6d34bce560219f2daf93fff3ff9c22366fabdf9f0cbde9332501c7f42fac6b4",
+      "kind": "html",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/TBFP": 53259,
+            "TAG/1/TBP": 106518,
+            "TAG/1/TS": 159778,
+            "TAG/2/TBFP": 106518,
+            "TAG/2/TBP": 213037,
+            "TAG/2/TS": 319555,
+            "TAG/3/TBFP": 159778,
+            "TAG/3/TBP": 319555,
+            "TAG/3/TS": 479333,
+            "TAG/4/TBFP": 53259,
+            "TAG/4/TBP": 106518,
+            "TAG/4/TS": 159778
+          },
+          "id": "vespucio-sur|PO|1.3",
+          "metadata": {
+            "code": "1.3",
+            "direction": "PO",
+            "kmText": "5,30",
+            "name": "2a Transversal - Camino a Melipilla",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 25122,
+            "TAG/1/TBP": 50245,
+            "TAG/1/TS": 75367,
+            "TAG/2/TBFP": 50245,
+            "TAG/2/TBP": 100489,
+            "TAG/2/TS": 150734,
+            "TAG/3/TBFP": 75367,
+            "TAG/3/TBP": 150734,
+            "TAG/3/TS": 226100,
+            "TAG/4/TBFP": 25122,
+            "TAG/4/TBP": 50245,
+            "TAG/4/TS": 75367
+          },
+          "id": "vespucio-sur|PO|2.2",
+          "metadata": {
+            "code": "2.2",
+            "direction": "PO",
+            "kmText": "2,50",
+            "name": "Gral. Velásquez - Ruta 5",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 12059,
+            "TAG/1/TBP": 24117,
+            "TAG/1/TS": 36176,
+            "TAG/2/TBFP": 24117,
+            "TAG/2/TBP": 48235,
+            "TAG/2/TS": 72352,
+            "TAG/3/TBFP": 36176,
+            "TAG/3/TBP": 72352,
+            "TAG/3/TS": 108528,
+            "TAG/4/TBFP": 12059,
+            "TAG/4/TBP": 24117,
+            "TAG/4/TS": 36176
+          },
+          "id": "vespucio-sur|PO|3.4",
+          "metadata": {
+            "code": "3.4",
+            "direction": "PO",
+            "kmText": "1,20",
+            "name": "Ruta 5 - Gran Avenida",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 47230,
+            "TAG/1/TBP": 94460,
+            "TAG/1/TS": 141689,
+            "TAG/2/TBFP": 94460,
+            "TAG/2/TBP": 188919,
+            "TAG/2/TS": 283379,
+            "TAG/3/TBFP": 141689,
+            "TAG/3/TBP": 283379,
+            "TAG/3/TS": 425068,
+            "TAG/4/TBFP": 47230,
+            "TAG/4/TBP": 94460,
+            "TAG/4/TS": 141689
+          },
+          "id": "vespucio-sur|PO|3.2",
+          "metadata": {
+            "code": "3.2",
+            "direction": "PO",
+            "kmText": "4,70",
+            "name": "Gran Avenida - Santa Rosa",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 4522,
+            "TAG/1/TBP": 9044,
+            "TAG/1/TS": 13566,
+            "TAG/2/TBFP": 9044,
+            "TAG/2/TBP": 18088,
+            "TAG/2/TS": 27132,
+            "TAG/3/TBFP": 13566,
+            "TAG/3/TBP": 27132,
+            "TAG/3/TS": 40698,
+            "TAG/4/TBFP": 4522,
+            "TAG/4/TBP": 9044,
+            "TAG/4/TS": 13566
+          },
+          "id": "vespucio-sur|PO|4.3",
+          "metadata": {
+            "code": "4.3",
+            "direction": "PO",
+            "kmText": "0,45",
+            "name": "Coronel - Santa Julia",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 26630,
+            "TAG/1/TBP": 53259,
+            "TAG/1/TS": 79889,
+            "TAG/2/TBFP": 53259,
+            "TAG/2/TBP": 106518,
+            "TAG/2/TS": 159778,
+            "TAG/3/TBFP": 79889,
+            "TAG/3/TBP": 159778,
+            "TAG/3/TS": 239666,
+            "TAG/4/TBFP": 26630,
+            "TAG/4/TBP": 53259,
+            "TAG/4/TS": 79889
+          },
+          "id": "vespucio-sur|PO|4.2",
+          "metadata": {
+            "code": "4.2",
+            "direction": "PO",
+            "kmText": "2,65",
+            "name": "Gnmo. de Alderete - Vicuña Mackena",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 38286,
+            "TAG/1/TBP": 76573,
+            "TAG/1/TS": 114859,
+            "TAG/2/TBFP": 76573,
+            "TAG/2/TBP": 153145,
+            "TAG/2/TS": 229718,
+            "TAG/3/TBFP": 114859,
+            "TAG/3/TBP": 229718,
+            "TAG/3/TS": 344577,
+            "TAG/4/TBFP": 38286,
+            "TAG/4/TBP": 76573,
+            "TAG/4/TS": 114859
+          },
+          "id": "vespucio-sur|PO|5.4",
+          "metadata": {
+            "code": "5.4",
+            "direction": "PO",
+            "kmText": "3,81",
+            "name": "Las Torres - Quilín",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 29041,
+            "TAG/1/TBP": 58083,
+            "TAG/1/TS": 87124,
+            "TAG/2/TBFP": 58083,
+            "TAG/2/TBP": 116165,
+            "TAG/2/TS": 174248,
+            "TAG/3/TBFP": 87124,
+            "TAG/3/TBP": 174248,
+            "TAG/3/TS": 261372,
+            "TAG/4/TBFP": 29041,
+            "TAG/4/TBP": 58083,
+            "TAG/4/TS": 87124
+          },
+          "id": "vespucio-sur|PO|5.2",
+          "metadata": {
+            "code": "5.2",
+            "direction": "PO",
+            "kmText": "2,89",
+            "name": "Quilín - Grecia",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 12159,
+            "TAG/1/TBP": 24318,
+            "TAG/1/TS": 36478,
+            "TAG/2/TBFP": 24318,
+            "TAG/2/TBP": 48637,
+            "TAG/2/TS": 72955,
+            "TAG/3/TBFP": 36478,
+            "TAG/3/TBP": 72955,
+            "TAG/3/TS": 109433,
+            "TAG/4/TBFP": 12159,
+            "TAG/4/TBP": 24318,
+            "TAG/4/TS": 36478
+          },
+          "id": "vespucio-sur|OP|5.1",
+          "metadata": {
+            "code": "5.1",
+            "direction": "OP",
+            "kmText": "1,21",
+            "name": "Grecia - Quilín",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 55168,
+            "TAG/1/TBP": 110337,
+            "TAG/1/TS": 165505,
+            "TAG/2/TBFP": 110337,
+            "TAG/2/TBP": 220674,
+            "TAG/2/TS": 331011,
+            "TAG/3/TBFP": 165505,
+            "TAG/3/TBP": 331011,
+            "TAG/3/TS": 496516,
+            "TAG/4/TBFP": 55168,
+            "TAG/4/TBP": 110337,
+            "TAG/4/TS": 165505
+          },
+          "id": "vespucio-sur|OP|5.3",
+          "metadata": {
+            "code": "5.3",
+            "direction": "OP",
+            "kmText": "5,49",
+            "name": "Quilín - Las Torres",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 31152,
+            "TAG/1/TBP": 62303,
+            "TAG/2/TBFP": 62303,
+            "TAG/2/TBP": 124606,
+            "TAG/3/TBFP": 93455,
+            "TAG/3/TBP": 186910,
+            "TAG/4/TBFP": 31152,
+            "TAG/4/TBP": 62303
+          },
+          "id": "vespucio-sur|OP|4.1",
+          "metadata": {
+            "code": "4.1",
+            "direction": "OP",
+            "kmText": "3,10",
+            "name": "Gnmo. de Alderete - Santa Julia",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 33262,
+            "TAG/1/TBP": 66524,
+            "TAG/1/TS": 99786,
+            "TAG/2/TBFP": 66524,
+            "TAG/2/TBP": 133047,
+            "TAG/2/TS": 199571,
+            "TAG/3/TBFP": 99786,
+            "TAG/3/TBP": 199571,
+            "TAG/3/TS": 299357,
+            "TAG/4/TBFP": 33262,
+            "TAG/4/TBP": 66524,
+            "TAG/4/TS": 99786
+          },
+          "id": "vespucio-sur|OP|3.1",
+          "metadata": {
+            "code": "3.1",
+            "direction": "OP",
+            "kmText": "3,31",
+            "name": "Santa Rosa - Gran Avenida",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 26027,
+            "TAG/1/TBP": 52053,
+            "TAG/1/TS": 78080,
+            "TAG/2/TBFP": 52053,
+            "TAG/2/TBP": 104107,
+            "TAG/2/TS": 156160,
+            "TAG/3/TBFP": 78080,
+            "TAG/3/TBP": 156160,
+            "TAG/3/TS": 234240,
+            "TAG/4/TBFP": 26027,
+            "TAG/4/TBP": 52053,
+            "TAG/4/TS": 78080
+          },
+          "id": "vespucio-sur|OP|3.3",
+          "metadata": {
+            "code": "3.3",
+            "direction": "OP",
+            "kmText": "2,59",
+            "name": "Gran Avenida - Ruta 5",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 25122,
+            "TAG/1/TBP": 50245,
+            "TAG/1/TS": 75367,
+            "TAG/2/TBFP": 50245,
+            "TAG/2/TBP": 100489,
+            "TAG/2/TS": 150734,
+            "TAG/3/TBFP": 75367,
+            "TAG/3/TBP": 150734,
+            "TAG/3/TS": 226100,
+            "TAG/4/TBFP": 25122,
+            "TAG/4/TBP": 50245,
+            "TAG/4/TS": 75367
+          },
+          "id": "vespucio-sur|OP|2.1",
+          "metadata": {
+            "code": "2.1",
+            "direction": "OP",
+            "kmText": "2,50",
+            "name": "Ruta 5 - General Velásquez",
+            "schedule": null
+          }
+        },
+        {
+          "charges": {
+            "TAG/1/TBFP": 53259,
+            "TAG/1/TBP": 106518,
+            "TAG/2/TBFP": 106518,
+            "TAG/2/TBP": 213037,
+            "TAG/3/TBFP": 159778,
+            "TAG/3/TBP": 319555,
+            "TAG/4/TBFP": 53259,
+            "TAG/4/TBP": 106518
+          },
+          "id": "vespucio-sur|OP|1.1",
+          "metadata": {
+            "code": "1.1",
+            "direction": "OP",
+            "kmText": "5,30",
+            "name": "General Velásquez - Ruta 78",
+            "schedule": null
+          }
+        }
+      ],
+      "sha256": "a60445c8e3f5016a1b1ad2300e2d1226d4ee1b4f0090fe59f961412f99319c16",
+      "status": "parsed_pending_review",
+      "url": "https://www.vespuciosur.cl/tarifas/",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "yearLabel": 2026
+    },
+    "e87aff903b266d1bf81b36f3fa96ddc6f678a28c89a5b3e868e1fc4a99301546": {
+      "approvalRequired": true,
+      "concession": "acceso-vial-amb",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "e87aff903b266d1bf81b36f3fa96ddc6f678a28c89a5b3e868e1fc4a99301546",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": null,
+      "records": [
+        {
+          "charges": {
+            "TAG/1/FLAT": 94600,
+            "TAG/2/FLAT": 189200,
+            "TAG/3/FLAT": 283800,
+            "TAG/4/FLAT": 94600
+          },
+          "id": "acceso-vial-amb|TAG",
+          "metadata": {
+            "defaultBand": "FLAT",
+            "schedule": []
+          }
+        }
+      ],
+      "sha256": "43e5c70b7b59f96066b4e6fdcbe27b7cbf23a70154fa229cbc598886fbc99585",
+      "status": "parsed_pending_review",
+      "url": "https://www.accesovialamb.cl/wp-content/uploads/2026/12/AMB_Aviso_Tarifas_2027.pdf",
+      "validity": {
+        "basis": "explicit_start_only",
+        "from": "2027-01-01",
+        "to": null
+      },
+      "yearLabel": 2027
+    },
+    "f500fd07ee037c04589ced7ac0aedbea5ade3d920e068ef3a90e8bd2d7db01be": {
+      "approvalRequired": true,
+      "concession": "vespucio-norte",
+      "firstSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "id": "f500fd07ee037c04589ced7ac0aedbea5ade3d920e068ef3a90e8bd2d7db01be",
+      "kind": "pdf",
+      "lastScanStatus": "retrieved",
+      "lastSeenAtUtc": "2026-12-24T20:05:41.911688+00:00",
+      "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
+      "records": [],
+      "sha256": "9d82b157d5c90bc5431d7bdfdf1a45008422c36f4d1059a9dc8bf7c93b761f4a",
+      "status": "document_pending_review",
+      "url": "https://www.avn.cl/Content/AVN/pdfs/AVN_Tarifas2026.pdf",
+      "validity": {
+        "basis": "explicit",
+        "from": "2026-01-01",
+        "to": "2026-01-31"
+      },
+      "yearLabel": 2026
+    }
+  }
+}

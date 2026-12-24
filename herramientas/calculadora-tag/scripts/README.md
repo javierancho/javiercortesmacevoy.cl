@@ -44,3 +44,21 @@ Fuente oficial: https://concesiones.mop.gob.cl/peajes-y-porticos/
 - `lastCheckedAtUtc`, `lastSuccessfulExtractionAtUtc` (al menos un importe), `lastCompleteExtractionAtUtc` (todas las concesiones sin incidencias) y `lastValueChangeAtUtc` se conservan separadamente. `note`, `notices` y `summary` sirven a la futura interfaz; las notas presentan fecha y hora de Chile. Una reconfirmación no equivale a cambio de monto ni aprobación.
 - Un fallo de infraestructura que no llegue a generar un informe impide actualizar el catálogo; la última versión queda en Git y GitHub Actions indica el fallo.
 - La vigencia efectiva, los conflictos de fuente y los horarios deben conciliarse antes de permitir el cálculo con tarifas retenidas o nuevas. En producción se deberá distinguir expresamente si una estimación emplea un importe anterior y nunca imputar cargos a cero ni asumir una franja eliminada. Mantener el catálogo de candidatos separado del futuro catálogo autorizado.
+
+
+## Fuentes complementarias de concesionarias
+
+`operator_sources.py` consulta ocho páginas de operadores oficiales por HTTPS con lista de dominios permitidos por concesión (también en redirecciones), descubre documentos del año corriente y siguiente por enlace real, conserva HTML/PDF/texto con SHA-256 como evidencia y genera un catálogo independiente de candidatos. Requiere Python 3.12, Poppler y lxml. No necesita API comercial.
+
+    python -m pip install lxml==6.1.1
+    python herramientas/calculadora-tag/scripts/operator_sources.py --report-dir .tag-operator-report --catalog herramientas/calculadora-tag/data/operator-candidates.json
+    python herramientas/calculadora-tag/scripts/operator_comparison.py --mop herramientas/calculadora-tag/data/tariff-candidates.json --operator herramientas/calculadora-tag/data/operator-candidates.json --output herramientas/calculadora-tag/data/source-comparison.json
+
+Los candidatos se guardan por versión y vigencia explícita, no se eliminan si una consulta falla. Las tarifas futuras no sustituyen las vigentes. Si sólo se publica el inicio, el fin se mantiene nulo y esa versión no interviene en la comparación hasta verificarlo. Cuando un índice delimita una edición histórica de alcance más restringido que el PDF, se guarda la intersección de ambas vigencias y las dos declaraciones originales. No se infiere una vigencia a partir del año de archivo.
+
+- Tablas HTML: Costanera Norte, Vespucio Sur, Nororiente, AMB y AVO (por km).
+- PDF con datos estructurados: Autopista Central (dos períodos 2026), AVO (combinaciones), AMB 2026/2027, Nororiente 2027 y Vespucio Sur 2027. Los horarios no extraídos quedan indeterminados; las tarifas no están aprobadas.
+- Vespucio Norte y Túnel San Cristóbal: enlaces y documentos descargados, pero la edición vigente es gráfica, no se publica OCR como tarifa confirmada. El aviso histórico TSC tiene un formato todavía no adaptado. Costanera Norte 2027 también queda para validar identidad de las filas y sentido/eje.
+- Comparación indicativa únicamente para la fecha consultada, entre candidatos MOP y documentos de operador de vigencia explícita recuperados en la última consulta. Se excluyen históricos, futuros, retenidos y de vigencia indeterminada. Se detectan coincidencias, diferencias y datos sólo en una fuente, sin sobrescribir MOP. No declara una aprobación de horarios, categorías o vigencia.
+- El monitor automatizado conserva el catálogo y el informe de comparación en Git; el documento bruto queda como artefacto de revisión durante 30 días. El catálogo MOP continúa persistiendo si falla la consulta complementaria.
+- La página AVO de 2026 tiene una URL específica de año; se deberá verificar su enlace a la nueva publicación cuando el operador cambie esa página. El resto de índices son páginas generales de tarifas.
