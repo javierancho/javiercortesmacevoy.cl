@@ -21,7 +21,7 @@ with sync_playwright() as p:
  page.wait_for_selector(".featured-card")
  assert page.locator(".tool-link").count()==10
  assert page.locator(".featured-card").count()==1
- assert not page.locator("#intereses").count()
+ assert not page.locator("#intereses, a[href='#intereses']").count()
  assert page.locator(".hero-portrait img").evaluate("(img)=>img.complete && img.naturalWidth>0")
  page.screenshot(path=str(output/"home-desktop.png"),full_page=True)
  page.locator("#toolSearch").fill("peajes")
@@ -47,6 +47,8 @@ with sync_playwright() as p:
  assert page.locator("html").get_attribute("lang")=="es"
  page.set_viewport_size({"width":390,"height":844})
  page.wait_for_selector(".featured-card")
+ page.locator(".hero-portrait img").evaluate("(img)=>img.decode()")
+ assert page.locator(".hero-portrait img").evaluate("(img)=>img.complete && img.naturalWidth>0")
  assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth"), "overflow mobile"
  page.screenshot(path=str(output/"home-mobile.png"),full_page=True)
  print("Pruebas: 11 accesos, búsqueda, ES/EN, persistencia, página TAG, retorno, imagen y overflow móvil OK. Errores JS:",errors)
