@@ -37,6 +37,8 @@ jobs:
             tag-monitor-v1-
       - name: Consultar fuentes oficiales
         run: python herramientas/calculadora-tag/scripts/mop_tariffs.py --state-dir .tag-monitor-state --report-dir .tag-monitor-report
+      - name: Verificar informe y controles de ediciones conocidas
+        run: python herramientas/calculadora-tag/scripts/validate_report.py .tag-monitor-report/report.json
       - name: Conservar huellas
         if: always()
         uses: actions/cache/save@v4

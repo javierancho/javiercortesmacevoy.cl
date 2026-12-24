@@ -1,6 +1,6 @@
 # Calculadora de TAG — investigación y desarrollo
 
-Estado: motor inicial en rama de desarrollo; no publicado. No hay aún una base de pórticos ni tarifas de producción.
+Estado: motor y monitor automático de documentos MOP en rama de desarrollo; no publicado. Ocho adaptadores extraen candidatos estructurados, pero aún no hay catálogo tarifario aprobado ni geolocalización validada. Ver scripts/README.md.
 
 ## Objetivo
 

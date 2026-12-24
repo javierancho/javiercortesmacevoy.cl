@@ -2,10 +2,13 @@
 import importlib.util
 import json
 import tempfile
+import sys
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 
 path = Path(__file__).resolve().parents[1] / "scripts" / "mop_tariffs.py"
+sys.path.insert(0, str(path.parent))
 spec = importlib.util.spec_from_file_location("mop", path)
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
@@ -49,7 +52,7 @@ class Tests(unittest.TestCase):
         wrong = FIXTURE.replace("PÓRTICO           MANUAL", "MANUAL            PÓRTICO")
         self.assertEqual(m.candidate_for("acceso-vial-amb", wrong)["status"], "blocked")
         self.assertEqual(m.candidate_for("acceso-vial-amb", FIXTURE.replace("$230", "$230 $240"))["status"], "blocked")
-        self.assertEqual(m.candidate_for("costanera-norte", FIXTURE)["status"], "needs_adapter")
+        self.assertEqual(m.candidate_for("costanera-norte", FIXTURE)["status"], "blocked")
 
     def test_same_url_hash(self):
         with tempfile.TemporaryDirectory() as d:
@@ -62,7 +65,8 @@ class Tests(unittest.TestCase):
             for revision, counts in [(b"first", ["new_source"]*8), (b"first", ["unchanged"]*8),
                                      (b"second", ["changed"]+["unchanged"]*7)]:
                 rev[0] = revision
-                self.assertEqual(m.scan(root/"state", root/"report", fetch, lambda _: FIXTURE), 0)
+                with patch.dict(m.ADAPTERS, {"acceso-vial-amb": m.extract_amb}, clear=True):
+                    self.assertEqual(m.scan(root/"state", root/"report", fetch, lambda _: FIXTURE), 0)
                 r = json.loads((root/"report/report.json").read_text())
                 self.assertEqual(sorted(e["change"] for e in r["documents"]), sorted(counts))
                 self.assertEqual(sum(e["status"] == "parsed_pending_review" for e in r["documents"]), 1)

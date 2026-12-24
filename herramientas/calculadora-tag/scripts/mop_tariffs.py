@@ -186,14 +186,18 @@ def extract_amb(text):
     }
 
 
-ADAPTERS = {"acceso-vial-amb": extract_amb}
+from tariff_adapters import ADAPTERS as COMPLEX_ADAPTERS
+
+ADAPTERS = {"acceso-vial-amb": extract_amb, **COMPLEX_ADAPTERS}
 
 
-def candidate_for(concession, text):
+def candidate_for(concession, text, source_sha=None):
     if concession not in ADAPTERS:
         return {"status": "needs_adapter", "reason": "Formato de tabla aún no implementado", "structured": None}
     try:
-        return {"status": "parsed_pending_review", "structured": ADAPTERS[concession](text)}
+        structured = ADAPTERS[concession](text) if concession == "acceso-vial-amb" else ADAPTERS[concession](text, source_sha)
+        issues = [issue for record in structured.get("records", []) for issue in record.get("issues", [])]
+        return {"status": "partial_pending_review" if issues else "parsed_pending_review", "structured": structured, "reviewIssueCount": len(issues)}
     except (ValueError, TypeError) as error:
         return {"status": "blocked", "reason": str(error), "structured": None}
 
@@ -236,7 +240,7 @@ def scan(state, report, downloader=fetch, extractor=extract_text):
             previous = old.get(doc["key"])
             item["change"] = "new_source" if not previous else ("changed" if previous["sha256"] != sha else "unchanged")
             item["previousSha256"] = previous["sha256"] if previous else None
-            item.update(candidate_for(doc["concession"], layout))
+            item.update(candidate_for(doc["concession"], layout, sha))
             item["approvalRequired"] = True
             proof = report / "evidence" / doc["concession"] / sha
             proof.mkdir(parents=True, exist_ok=True)
@@ -266,7 +270,10 @@ def scan(state, report, downloader=fetch, extractor=extract_text):
         "documents": len(entries),
         "newOrChanged": sum(e.get("change") in ("new_source", "changed") for e in entries),
         "parsedPendingReview": sum(e.get("status") == "parsed_pending_review" for e in entries),
+        "partialPendingReview": sum(e.get("status") == "partial_pending_review" for e in entries),
         "needsAdapter": sum(e.get("status") == "needs_adapter" for e in entries),
+        "structuredRows": sum(len(e["structured"].get("records", [e["structured"]])) for e in entries if e.get("structured")),
+        "reviewIssues": sum(e.get("reviewIssueCount", 0) for e in entries),
         "errors": errors
     }, ensure_ascii=False))
     return 1 if errors else 0

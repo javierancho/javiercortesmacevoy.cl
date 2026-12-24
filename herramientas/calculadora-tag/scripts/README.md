@@ -17,11 +17,16 @@ El workflow se activa en cambios relevantes de la rama de desarrollo y conserva 
 
 ## Estado y límites
 
-- Ocho fuentes urbanas de Santiago; si falta alguna, el informe indica error.
-- Adaptador piloto Acceso Vial AMB: identifica cobros de pórtico de TAG habilitado, separándolos de los manuales. Las fechas de vigencia y el ID físico del pórtico no se deducen del título anual.
-- Las otras siete fuentes se descargan y extraen como texto con estado needs_adapter. No se les imputa ningún monto.
-- Todo candidato requiere validación contra PDF y reglas originales antes de transformarse al esquema del motor.
-- Redirecciones fuera del dominio MOP se rechazan. Las pruebas offline emplean exclusivamente datos de prueba sintéticos.
-- Validar el funcionamiento con una ejecución real de GitHub Actions: la prueba offline comprueba el código, no certifica la interpretación del documento real.
+Se implementaron adaptadores de las ocho concesiones urbanas de Santiago. El informe de la edición 2026 comprobada contiene 139 filas/modelos de cobro: Acceso Vial AMB (1 tabla de tarifa fija), Vespucio Norte (17), Autopista Central (32), Costanera Norte (30), Vespucio Sur (15), Túnel San Cristóbal (2 sentidos), Acceso Nororiente (2 sectores), AVO I (40 combinaciones/áreas). Los valores se conservan en centésimas de pesos. No son 139 pórticos físicos.
+
+- Los formatos de las tablas son específicos; si se cambia la estructura, falta una fila, o un campo deja de ser interpretable, el adaptador bloquea el documento en vez de inventar información.
+- Vespucio Sur: la información de identidad se encuentra en trazos gráficos; el mapeo de filas se verificó visualmente para la huella exacta del PDF 2026. Una huella nueva conserva montos/horarios como candidatos sin identidad hasta volver a validar las filas.
+- AVO I: incluye tarifas por km, combinaciones de pórtico de entrada/salida y cobro de área 2. Requiere un modelo de cálculo específico para no duplicar el cobro.
+- Acceso Nororiente: valores normal/punta por sector; no hay horarios en el documento, por lo que quedan como parciales hasta conseguir fuente oficial adicional.
+- Autopista Central: PA32 tiene intervalos TBP/TS superpuestos y PA37 presenta horario TBP sin valor de esa franja en la edición 2026. Costanera Norte: P9 sentido OP presenta intervalo de saturación de sábado sin importe TS explícito. Estas filas se marcan sin aplicar precedencias ni estimar valores.
+- Túnel San Cristóbal separa columnas de usuarios TAG de las de infractores; Acceso Vial AMB separa cobro TAG y manual.
+- La aprobación de todas las tarifas exige verificar vigencia, categorías, mapeo físico y reglas. Una fecha de edición no se presume vigencia anual.
+- El validador realiza comprobaciones de importes, horarios y filas para las huellas oficiales conocidas; un PDF nuevo exige una nueva revisión. Las pruebas unitarias offline son sintéticas.
+- El monitor sólo accede a HTTPS en concesiones.mop.gob.cl, incluyendo redirecciones válidas. No realiza escritura en main.
 
 Fuente oficial: https://concesiones.mop.gob.cl/peajes-y-porticos/
