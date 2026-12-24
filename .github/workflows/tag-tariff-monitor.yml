@@ -1,0 +1,54 @@
+name: Monitor de tarifas TAG del MOP
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 6 * * *'
+  push:
+    branches:
+      - feature/calculadora-tag
+    paths:
+      - '.github/workflows/tag-tariff-monitor.yml'
+      - 'herramientas/calculadora-tag/scripts/**'
+      - 'herramientas/calculadora-tag/tests/**'
+permissions:
+  contents: read
+concurrency:
+  group: tag-tariff-monitor
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar extractor PDF
+        run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+      - name: Probar extractor
+        run: python -m unittest discover -s herramientas/calculadora-tag/tests -p 'test_*.py' -v
+      - name: Recuperar huellas anteriores
+        uses: actions/cache/restore@v4
+        with:
+          path: .tag-monitor-state
+          key: tag-monitor-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tag-monitor-v1-
+      - name: Consultar fuentes oficiales
+        run: python herramientas/calculadora-tag/scripts/mop_tariffs.py --state-dir .tag-monitor-state --report-dir .tag-monitor-report
+      - name: Conservar huellas
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .tag-monitor-state
+          key: tag-monitor-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Adjuntar informe de revisión
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tag-mop-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tag-monitor-report
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
