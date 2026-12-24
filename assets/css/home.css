@@ -46,27 +46,29 @@ button,input{font:inherit}
 .search-wrap input::placeholder{color:#6c7b8e}
 .search-symbol{position:absolute;left:14px;top:13px;width:13px;height:13px;border:1.7px solid #65778d;border-radius:50%;pointer-events:none}
 .search-symbol::after{content:"";width:6px;height:1.7px;background:#65778d;position:absolute;right:-4px;bottom:-2px;transform:rotate(45deg)}
-.featured-host:empty{display:none}
-.featured-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;overflow:hidden;background:#153551;border:1px solid #153551;border-radius:14px;color:#fff;padding:23px 26px;margin-bottom:16px}
-.featured-card::after{content:"";height:100%;width:4px;position:absolute;left:0;top:0;background:#7aa9ff}
-.feature-meta{display:flex;align-items:center;gap:11px;margin-bottom:7px}
-.feature-category{font-size:12px;font-weight:700;color:#c4d7ef}
-.feature-status{font-size:11px;font-weight:650;border:1px solid #5c7793;background:#284a69;border-radius:5px;padding:3px 7px;color:#ecf3ff}
-.featured-card h3{margin:0 0 5px;font-size:23px;letter-spacing:-.025em;line-height:1.2}
-.featured-card p{font-size:14px;color:#d6e2f1;margin:0;max-width:680px}
-.feature-action{background:#fff;color:#153551;white-space:nowrap;padding-inline:18px}
-.feature-action:hover{background:#dce9ff}
-.tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
-.tool-group{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;padding:16px}
-.tool-title{display:flex;align-items:center;gap:9px;margin:0 0 9px;padding-bottom:10px;border-bottom:1px solid #e8edf4}
-.tool-title h3{font-size:16px;line-height:1.3;letter-spacing:-.02em;margin:0}
-.tool-marker{width:8px;height:8px;border-radius:50%;background:#507cae;flex-shrink:0}
-.tool-marker.sc{background:#30785d}.tool-marker.fin{background:#7657a6}.tool-marker.other{background:#ad7338}.tool-marker.mobility{background:#4172be}
-.tool-list{display:flex;flex-direction:column}
-.tool-link{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 5px;font-size:13px;font-weight:600;line-height:1.35;border-bottom:1px solid #eef1f6;min-height:40px;color:#2e455d;border-radius:4px}
-.tool-link:last-child{border-bottom:0}
-.tool-link:hover{background:#f1f6fe;color:#1a56bc}
-.tool-arrow{color:#54769f;font-size:17px;line-height:1}
+/* Catálogo: filtros reales y tarjetas de igual jerarquía. */
+.tool-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.category-filter{appearance:none;background:#fff;border:1px solid #d5dfea;border-radius:999px;color:#52667d;font-size:13px;font-weight:650;line-height:1.2;padding:9px 15px;cursor:pointer;transition:background .15s,color .15s,border .15s}
+.category-filter:hover{border-color:#93b1dc;color:var(--blue)}
+.category-filter[aria-pressed=true]{color:#fff;background:var(--navy);border-color:var(--navy);box-shadow:0 3px 8px rgba(21,53,81,.13)}
+.tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:stretch}
+.tool-card{--app-color:#2563b4;--app-soft:#eaf2fc;position:relative;display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:15px;padding:18px 20px 19px;min-width:0;min-height:175px;transition:border-color .18s,box-shadow .18s,transform .18s;overflow-wrap:anywhere}
+.tool-card.radio{--app-color:#2561b8;--app-soft:#eaf2ff}
+.tool-card.sc{--app-color:#23734f;--app-soft:#e7f5ec}
+.tool-card.fin{--app-color:#7043b3;--app-soft:#f2eafc}
+.tool-card.mobility{--app-color:#087f7a;--app-soft:#e1f5f1}
+.tool-card.other{--app-color:#a16223;--app-soft:#fbf0e1}
+.tool-card:hover{border-color:#9fb7db;box-shadow:0 9px 24px rgba(21,53,81,.085);transform:translateY(-2px)}
+.app-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px}
+.app-icon{height:44px;width:44px;display:grid;place-items:center;border-radius:12px;background:var(--app-soft);color:var(--app-color)}
+.app-icon svg{width:25px;height:25px}
+.app-arrow{height:28px;width:28px;display:grid;place-items:center;border-radius:7px;color:#73869b;transition:color .15s,background .15s}
+.app-arrow svg{height:16px;width:16px}
+.tool-card:hover .app-arrow{color:var(--app-color);background:var(--app-soft)}
+.app-category{font-size:11px;font-weight:700;line-height:1.2;color:var(--app-color);margin-bottom:5px}
+.app-title{font-size:17px;line-height:1.3;letter-spacing:-.023em;margin:0 0 5px;color:var(--ink);font-weight:730}
+.app-description{font-size:13px;line-height:1.48;color:var(--muted);margin:0}
+.app-status{display:inline-block;border:1px solid #d6e0eb;background:#f2f5f8;color:#596c7f;border-radius:5px;font-size:10px;line-height:1.2;font-weight:650;padding:4px 7px;margin-top:10px}
 .empty-state{padding:24px;background:white;border:1px solid var(--border);border-radius:14px;color:var(--muted)}
 .about-section{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;padding:26px 0 30px;margin-top:24px;border-top:1px solid var(--border);align-items:start}
 .about-section h2{font-size:20px;line-height:1.35;margin-bottom:7px}
@@ -101,13 +103,19 @@ button,input{font:inherit}
   .section-heading{align-items:stretch;flex-direction:column;gap:12px;margin-bottom:13px}
   .section-heading h2{font-size:24px}
   .search-wrap{width:100%}
-  .featured-card{grid-template-columns:1fr;gap:15px;padding:18px;margin-bottom:12px}
-  .featured-card h3{font-size:21px}
-  .featured-card p{font-size:13px;line-height:1.6}
-  .feature-action{justify-self:start}
+  .tool-filters{gap:6px;margin-bottom:14px}
+  .category-filter{font-size:12px;padding:8px 10px}
   .tools-grid{gap:10px}
-  .tool-group{padding:12px}.tool-title{gap:6px;margin-bottom:7px}.tool-title h3{font-size:14px}
-  .tool-link{font-size:12px;padding:9px 2px;gap:3px;min-height:40px}
+  .tool-card{padding:13px 12px;min-height:164px;border-radius:12px}
+  .app-top{margin-bottom:9px}
+  .app-icon{width:38px;height:38px;border-radius:10px}
+  .app-icon svg{width:22px;height:22px}
+  .app-arrow{width:20px;height:20px}
+  .app-arrow svg{width:14px;height:14px}
+  .app-title{font-size:14px;line-height:1.33;margin-bottom:5px}
+  .app-category{font-size:10px}
+  .app-description{font-size:12px;line-height:1.5}
+  .app-status{font-size:10px;margin-top:8px}
   .about-section{grid-template-columns:1fr;gap:18px;margin-top:20px;padding:20px 0}
   .contact-card{padding-left:0;border-left:0;border-top:1px solid var(--border);padding-top:16px}
 }
