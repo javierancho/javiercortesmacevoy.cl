@@ -1,0 +1,27 @@
+name: Obtener geografía TAG del MOP
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/calculadora-tag]
+    paths:
+      - '.github/workflows/tag-geography.yml'
+      - 'herramientas/calculadora-tag/scripts/mop_geography.py'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Consultar puntos de cobro DGC
+        run: python herramientas/calculadora-tag/scripts/mop_geography.py --report-dir tag-geography-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tag-geography-review
+          path: tag-geography-review/
+          retention-days: 30
+          if-no-files-found: error
