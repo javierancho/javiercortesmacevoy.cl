@@ -9,6 +9,29 @@
 
 const SITE_TOOLS = [
   {
+    categoryKey: "cat_mobility",
+    categoryEs: "Movilidad",
+    categoryEn: "Mobility",
+    iconClass: "mobility",
+    tools: [
+      {
+        key: "tool_tag",
+        titleEs: "Calculadora de TAG y peajes",
+        titleEn: "TAG and Toll Calculator",
+        descriptionEs: "Planifica tus viajes y compara el costo de los peajes según el recorrido y la hora de salida.",
+        descriptionEn: "Plan your trips and compare toll costs by route and departure time.",
+        statusEs: "En desarrollo",
+        statusEn: "In development",
+        actionEs: "Ver proyecto",
+        actionEn: "View project",
+        featured: true,
+        url: "herramientas/calculadora-tag/",
+        analyticsTool: "Calculadora de TAG y peajes",
+        analyticsEvent: "acceso_herramienta"
+      }
+    ]
+  },
+  {
     categoryKey: "cat_radio",
     categoryEs: "Comunicaciones",
     categoryEn: "Communications",
@@ -109,3 +132,4 @@ const SITE_TOOLS = [
     ]
   }
 ];
+

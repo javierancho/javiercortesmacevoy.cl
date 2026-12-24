@@ -1,0 +1,41 @@
+name: Verificar portada JCM
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/calculadora-tag]
+    paths:
+      - index.html
+      - assets/css/home.css
+      - assets/js/home.js
+      - herramientas/tools-data.js
+      - herramientas/tools-render.js
+      - herramientas/calculadora-tag/index.html
+      - tests/home-preview.py
+      - .github/workflows/home-preview.yml
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar navegador de pruebas
+        run: |
+          python -m pip install playwright
+          if ! command -v google-chrome && ! command -v google-chrome-stable; then
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Probar navegación, interfaces responsive e idiomas
+        run: python tests/home-preview.py
+      - name: Adjuntar vistas previas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portada-jcm-preview
+          path: home-preview-artifacts/
+          retention-days: 14
+          if-no-files-found: warn

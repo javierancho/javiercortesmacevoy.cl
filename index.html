@@ -62,795 +62,87 @@
 }
 </script>
   
-  <style>
-    :root {
-      --bg: #f5f7fa;
-      --card: #ffffff;
-      --text: #1f2933;
-      --muted: #5f6c7b;
-      --primary: #0f2f4f;
-      --accent: #2563eb;
-      --line: #d9e2ec;
-      --soft: #edf4ff;
-      --green: #16a34a;
-      --purple: #6d28d9;
-      --orange: #f97316;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    .container {
-      width: min(1100px, 92%);
-      margin: 0 auto;
-    }
-
-    header {
-      padding: 24px 0;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .brand {
-      font-weight: 800;
-      color: var(--primary);
-      letter-spacing: 0.2px;
-      font-size: 18px;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--muted);
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .nav-links a:hover { color: var(--accent); }
-
-    .language-switch {
-      display: inline-flex;
-      align-items: center;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 4px;
-      box-shadow: 0 6px 18px rgba(15, 47, 79, 0.05);
-    }
-
-    .language-switch button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 7px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-weight: 800;
-      font-size: 13px;
-      transition: all 0.2s ease;
-    }
-
-    .language-switch button.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    main { padding-bottom: 20px; }
-
-    .hero { padding: 58px 0 18px; }
-
-    .hero-card {
-      background: linear-gradient(135deg, #ffffff 0%, #edf4ff 100%);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      padding: 52px;
-      box-shadow: 0 20px 60px rgba(15, 47, 79, 0.08);
-    }
-
-    .hero-content {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 42px;
-    }
-
-    .hero-text { flex: 1; }
-
-    .hero-image {
-      width: 320px;
-      flex-shrink: 0;
-    }
-
-    .hero-image img {
-      width: 100%;
-      display: block;
-      border-radius: 24px;
-      box-shadow: 0 16px 42px rgba(15, 47, 79, 0.16);
-    }
-
-    .eyebrow {
-      color: var(--accent);
-      font-weight: 800;
-      text-transform: uppercase;
-      font-size: 13px;
-      letter-spacing: 1.4px;
-      margin-bottom: 16px;
-    }
-
-    h1 {
-      font-size: clamp(38px, 6vw, 64px);
-      line-height: 1.05;
-      margin: 0;
-      color: var(--primary);
-    }
-
-    .subtitle {
-      font-size: 22px;
-      color: var(--muted);
-      margin: 22px 0 28px;
-      max-width: 760px;
-    }
-
-    .summary {
-      font-size: 18px;
-      max-width: 760px;
-      margin-bottom: 0;
-    }
-
-    section { padding: 34px 0; }
-
-    .tools-section { padding: 10px 0 26px; }
-
-    .panel {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 30px;
-      box-shadow: 0 18px 45px rgba(15, 47, 79, 0.07);
-    }
-
-    .tools-heading,
-    .interest-heading {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .tools-heading::before,
-    .tools-heading::after,
-    .interest-heading::after {
-      content: "";
-      height: 1px;
-      background: var(--line);
-      flex: 1;
-    }
-
-    .tools-heading span,
-    .interest-heading span {
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .interest-heading { justify-content: flex-start; }
-
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 22px;
-    }
-
-    .tool-group {
-      border-left: 1px solid var(--line);
-      padding-left: 22px;
-    }
-
-    .tool-group:first-child {
-      border-left: none;
-      padding-left: 0;
-    }
-
-    .tool-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .tool-title h3 {
-      margin: 0;
-      color: var(--primary);
-      font-size: 20px;
-    }
-
-    .tool-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 16px;
-    }
-
-    .tool-icon.radio { background: var(--accent); }
-    .tool-icon.sc { background: var(--green); }
-    .tool-icon.fin { background: var(--purple); }
-    .tool-icon.other { background: var(--orange); }
-
-    .tool-list {
-      display: grid;
-      gap: 10px;
-    }
-
-    .tool-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 15px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #ffffff;
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 14px;
-      box-shadow: 0 8px 18px rgba(15, 47, 79, 0.04);
-      transition: all 0.2s ease;
-    }
-
-    .tool-link:hover {
-      color: var(--accent);
-      border-color: #b8cdf8;
-      background: #f8fbff;
-      transform: translateY(-1px);
-    }
-
-    .tool-link span:last-child {
-      color: var(--accent);
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .section-title {
-      font-size: 28px;
-      color: var(--primary);
-      margin-bottom: 14px;
-    }
-
-    .text-block {
-      max-width: 850px;
-      font-size: 17px;
-      text-align: justify;
-    }
-
-    .interests-section { padding-top: 24px; }
-
-    .interests-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 0;
-    }
-
-    .interest-card {
-      min-height: 205px;
-      padding: 8px 18px 0;
-      text-align: center;
-      border-left: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      text-decoration: none;
-      color: var(--primary);
-      position: relative;
-    }
-
-    .interest-card:first-child { border-left: none; }
-
-    .interest-card h3 {
-      font-size: 15px;
-      line-height: 1.15;
-      margin: 0 0 14px;
-      min-height: 36px;
-      color: var(--primary);
-    }
-
-    .mini-door {
-      width: 96px;
-      height: 118px;
-      border: 1px solid #cfd9e6;
-      border-radius: 10px 10px 4px 4px;
-      background: linear-gradient(180deg, #ffffff 0%, #edf3f8 100%);
-      box-shadow: 0 12px 24px rgba(15, 47, 79, 0.10);
-      position: relative;
-      overflow: hidden;
-      transition: all 0.2s ease;
-    }
-
-    .mini-door::before {
-      content: "";
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      bottom: 16px;
-      border: 1px solid #d7e0ea;
-      border-radius: 6px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(226,235,244,0.75));
-    }
-
-    .mini-door::after {
-      content: "";
-      position: absolute;
-      top: 12px;
-      bottom: 16px;
-      left: 50%;
-      width: 1px;
-      background: #d7e0ea;
-    }
-
-    .door-handle {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #b08d45;
-      position: absolute;
-      right: 18px;
-      top: 60px;
-      z-index: 2;
-      box-shadow: 0 0 0 2px rgba(255,255,255,0.7);
-    }
-
-    .lock-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      position: absolute;
-      right: 18px;
-      top: 52px;
-      box-shadow: 0 6px 14px rgba(15, 47, 79, 0.25);
-      z-index: 3;
-    }
-
-    .plant {
-      position: absolute;
-      left: 18px;
-      bottom: 24px;
-      width: 22px;
-      height: 34px;
-      z-index: 2;
-    }
-
-    .plant::before {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 7px;
-      width: 10px;
-      height: 8px;
-      background: #d6dee8;
-      border: 1px solid #c1ccd8;
-      border-radius: 2px;
-    }
-
-    .plant::after {
-      content: "";
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      width: 7px;
-      height: 22px;
-      background: #54a365;
-      border-radius: 8px 8px 0 0;
-      box-shadow:
-        -8px 7px 0 -2px #6fbd7a,
-        8px 9px 0 -2px #6fbd7a,
-        -5px 1px 0 -2px #5daa6a,
-        5px 3px 0 -2px #5daa6a;
-    }
-
-    .interest-card.available .mini-door { border-color: #b8cdf8; }
-
-    .interest-card.available:hover .mini-door {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 30px rgba(15, 47, 79, 0.14);
-    }
-
-    .interest-card.locked {
-      cursor: default;
-      opacity: 0.92;
-    }
-
-    .project-button-wrap {
-      margin-top: 22px;
-      text-align: center;
-    }
-
-    .project-button {
-      display: inline-block;
-      padding: 13px 24px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 800;
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
-    }
-
-    .project-button:hover { background: var(--primary); }
-
-    footer {
-      margin-top: 40px;
-      padding: 30px 0;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    @media (max-width: 1050px) {
-      .interests-grid {
-        grid-template-columns: repeat(3, 1fr);
-        row-gap: 24px;
-      }
-
-      .interest-card:nth-child(4) { border-left: none; }
-    }
-
-    @media (max-width: 950px) {
-      .tools-grid { grid-template-columns: repeat(2, 1fr); }
-
-      .tool-group:nth-child(3) {
-        border-left: none;
-        padding-left: 0;
-      }
-    }
-
-    @media (max-width: 850px) {
-      nav {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .nav-links { gap: 14px; }
-
-      .hero { padding-top: 42px; }
-
-      .hero-card { padding: 34px; }
-
-      .hero-content {
-        flex-direction: column-reverse;
-        align-items: flex-start;
-      }
-
-      .hero-image {
-        width: 100%;
-        max-width: 320px;
-      }
-    }
-
-    @media (max-width: 620px) {
-      .panel { padding: 24px; }
-
-      .tools-grid { grid-template-columns: 1fr; }
-
-      .tool-group {
-        border-left: none;
-        padding-left: 0;
-        border-top: 1px solid var(--line);
-        padding-top: 20px;
-      }
-
-      .tool-group:first-child {
-        border-top: none;
-        padding-top: 0;
-      }
-
-      .interests-grid { grid-template-columns: repeat(2, 1fr); }
-
-      .interest-card,
-      .interest-card:nth-child(4) { border-left: none; }
-    }
-  </style>
+  <meta name="description" content="Herramientas, proyectos y perfil personal de Javier Cortés Mac Evoy.">
+  <link rel="stylesheet" href="assets/css/home.css">
 </head>
-
 <body>
-  <header>
-    <div class="container">
-      <nav>
-        <div class="brand">Javier Cortés Mac Evoy</div>
-
-        <div class="nav-links">
-          <a href="#sobre-mi" data-i18n="nav_about">Sobre mí</a>
-          <a href="#herramientas" data-i18n="nav_tools">Herramientas</a>
-          <a href="#intereses" data-i18n="nav_interests">Intereses</a>
-          <a href="proyectos/" data-i18n="nav_projects">Proyectos</a>
-          <a href="#contacto" data-i18n="nav_contact">Contacto</a>
-
-          <div class="language-switch" aria-label="Selector de idioma">
-            <button id="langEs" type="button" class="active" onclick="setLanguage('es')">ES</button>
-            <button id="langEn" type="button" onclick="setLanguage('en')">EN</button>
-          </div>
-        </div>
+  <a class="skip-link" href="#contenido" data-i18n="skip">Ir al contenido</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Javier Cortés Mac Evoy, inicio">
+        <span class="brand-mark" aria-hidden="true">JC</span>
+        <span>Javier Cortés Mac Evoy</span>
+      </a>
+      <nav class="navigation" aria-label="Navegación principal" data-i18n-aria="nav_label">
+        <a href="#herramientas" data-i18n="nav_tools">Herramientas</a>
+        <a href="#sobre-mi" data-i18n="nav_about">Sobre mí</a>
+        <a href="proyectos/" data-i18n="nav_projects">Proyectos</a>
+        <a href="#contacto" data-i18n="nav_contact">Contacto</a>
       </nav>
+      <div class="language-switch" role="group" aria-label="Idioma" data-i18n-aria="language">
+        <button id="langEs" type="button" aria-pressed="true">ES</button>
+        <button id="langEn" type="button" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="container">
-        <div class="hero-card">
-          <div class="hero-content">
-            <div class="hero-text">
-              <div class="eyebrow" data-i18n="hero_eyebrow">Página personal</div>
-
-              <h1 data-i18n="hero_title">Hola, soy Javier.</h1>
-
-              <p class="subtitle" data-i18n="hero_subtitle">
-                Un espacio para compartir proyectos, aprendizajes, intereses y algo de mi historia.
-              </p>
-
-              <p class="summary" data-i18n="hero_summary">
-                Papá de Catalina y Cristobal, Químico Farmacéutico, Ingeniero Civil Industrial, Radioaficionado CA3SWT.
-                Me interesan la tecnología, el aprendizaje continuo y los proyectos que permiten
-                transformar ideas en algo tangible.
-              </p>
-            </div>
-
-            <div class="hero-image">
-              <img src="assets/img/Javier.jpeg" alt="Javier Cortés Mac Evoy">
-            </div>
-          </div>
+  <main id="contenido" class="shell">
+    <section class="hero" aria-labelledby="intro-title">
+      <div class="hero-copy">
+        <p class="intro-kicker" data-i18n="hero_eyebrow">Página personal</p>
+        <h1 id="intro-title" data-i18n="hero_title">Hola, soy Javier.</h1>
+        <p class="hero-subtitle" data-i18n="hero_subtitle">Comparto herramientas, proyectos y tecnología aplicada para resolver problemas cotidianos.</p>
+        <p class="hero-summary" data-i18n="hero_summary">Químico Farmacéutico, Ingeniero Civil Industrial y radioaficionado CA3SWT. Papá de Catalina y Cristóbal.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#herramientas" data-i18n="hero_tools">Explorar herramientas</a>
+          <a class="button button-quiet" href="proyectos/" data-i18n="hero_projects">Ver proyectos <span aria-hidden="true">↗</span></a>
         </div>
+      </div>
+      <div class="hero-portrait">
+        <img src="assets/img/Javier.jpeg" alt="Javier Cortés Mac Evoy" width="260" height="216" decoding="async" fetchpriority="high">
       </div>
     </section>
 
-    <section id="herramientas" class="tools-section">
-      <div class="container">
-        <div class="panel">
-          <div class="tools-heading">
-            <span data-i18n="tools_heading">Herramientas</span>
-          </div>
-
-<div id="toolsGrid" class="tools-grid" aria-live="polite">
-  <!-- Las herramientas se cargan desde herramientas/tools-data.js -->
-</div>
-</div>
-</div>
-</section>
-
-    <section id="sobre-mi">
-      <div class="container">
-        <h2 class="section-title" data-i18n="about_title">Sobre mí</h2>
-
-        <div class="text-block">
-          <p data-i18n="about_p1">
-            Esta página busca reunir distintas partes de mi vida sin convertirlas en una copia
-            de LinkedIn. Aquí quiero compartir proyectos, intereses, aprendizajes y algunas ideas
-            que normalmente no aparecen en una presentación profesional.
-          </p>
-
-          <p data-i18n="about_p2">
-            Me gusta aprender, probar herramientas nuevas y entender cómo funcionan las cosas.
-            Con el tiempo he descubierto que muchas de mis motivaciones se conectan entre sí:
-            la curiosidad, la resolución de problemas, la tecnología, la naturaleza, la familia
-            y las ganas de seguir construyendo algo propio.
-          </p>
+    <section id="herramientas" class="tools-section" aria-labelledby="tools-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="tools-heading" data-i18n="tools_heading">Herramientas</h2>
+          <p data-i18n="tools_subheading">Calculadoras y utilidades agrupadas por área.</p>
+        </div>
+        <div class="search-wrap">
+          <label class="visually-hidden" for="toolSearch" data-i18n="search_label">Buscar herramienta</label>
+          <span class="search-symbol" aria-hidden="true"></span>
+          <input type="search" id="toolSearch" autocomplete="off" placeholder="Buscar herramienta" data-i18n-placeholder="search_label">
         </div>
       </div>
+      <div id="featuredTool" class="featured-host"></div>
+      <div id="toolsGrid" class="tools-grid"></div>
+      <p id="toolResults" class="visually-hidden" role="status"></p>
+      <p id="noTools" class="empty-state" hidden data-i18n="no_tools">No se encontraron herramientas. Prueba con otro término.</p>
+      <noscript><p>Habilita JavaScript para acceder al catálogo de herramientas.</p></noscript>
     </section>
 
-    <section id="intereses" class="interests-section">
-      <div class="container">
-        <div class="panel">
-          <div class="interest-heading">
-            <span data-i18n="interests_title">Áreas de interés</span>
-          </div>
-
-          <div class="interests-grid">
-            <a class="interest-card locked" href="#intereses">
-              <h3 data-i18n="interest_family">Familia y paternidad</h3>
-              <div class="mini-door"><span class="door-handle"></span><span class="plant"></span></div>
-              <span class="lock-badge">⌂</span>
-            </a>
-
-            <a class="interest-card locked" href="#intereses">
-              <h3 data-i18n="interest_radio">Radioafición</h3>
-              <div class="mini-door"><span class="door-handle"></span><span class="plant"></span></div>
-              <span class="lock-badge">⌂</span>
-            </a>
-
-            <a class="interest-card locked" href="#intereses">
-              <h3 data-i18n="interest_nature">Naturaleza</h3>
-              <div class="mini-door"><span class="door-handle"></span><span class="plant"></span></div>
-              <span class="lock-badge">⌂</span>
-            </a>
-
-            <a class="interest-card locked" href="#intereses">
-              <h3 data-i18n="interest_trekking">Trekking</h3>
-              <div class="mini-door"><span class="door-handle"></span><span class="plant"></span></div>
-              <span class="lock-badge">⌂</span>
-            </a>
-
-            <a class="interest-card locked" href="#intereses">
-              <h3 data-i18n="interest_offroad">Jeepeo</h3>
-              <div class="mini-door"><span class="door-handle"></span><span class="plant"></span></div>
-              <span class="lock-badge">⌂</span>
-            </a>
-
-            <a class="interest-card locked" href="#intereses">
-              <h3 data-i18n="interest_tech">Tecnología y proyectos</h3>
-              <div class="mini-door"><span class="door-handle"></span><span class="plant"></span></div>
-              <span class="lock-badge">⌂</span>
-            </a>
-          </div>
-
-          <div class="project-button-wrap">
-            <a class="project-button" href="proyectos/" data-i18n="projects_button">Ver todos los proyectos</a>
-          </div>
-        </div>
+    <section id="sobre-mi" class="about-section" aria-labelledby="about-heading">
+      <div class="about-copy">
+        <h2 id="about-heading" data-i18n="about_title">Sobre mí</h2>
+        <p data-i18n="about_p1">Combino mi experiencia profesional en compras y abastecimiento con la curiosidad por los datos, la tecnología y el aprendizaje continuo. Este sitio reúne proyectos que desarrollo por interés personal.</p>
       </div>
-    </section>
-
-    <section id="contacto">
-      <div class="container">
-        <h2 class="section-title" data-i18n="contact_title">Contacto</h2>
-        <p>
-          <span data-i18n="contact_text">También puedes encontrar mi perfil profesional en</span>
-          <a href="https://www.linkedin.com/in/javiercortesmacevoy/" target="_blank">LinkedIn</a>.
-        </p>
+      <div id="contacto" class="contact-card" aria-labelledby="contact-heading">
+        <h2 id="contact-heading" data-i18n="contact_title">Contacto</h2>
+        <p data-i18n="contact_text">Encuentra mi perfil profesional en LinkedIn.</p>
+        <a class="button button-outline" href="https://www.linkedin.com/in/javiercortesmacevoy/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container" data-i18n="footer_text">
-      © 2026 Javier Cortés Mac Evoy · Página personal y proyectos
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span data-i18n="footer_text">© 2026 Javier Cortés Mac Evoy</span>
+      <a href="proyectos/" data-i18n="nav_projects">Proyectos</a>
     </div>
   </footer>
-
-  <script src="herramientas/tools-data.js"></script>
-  <script src="herramientas/tools-render.js"></script>
-
-  <script>
-    const translations = {
-      es: {
-        nav_about: "Sobre mí",
-        nav_tools: "Herramientas",
-        nav_interests: "Intereses",
-        nav_projects: "Proyectos",
-        nav_contact: "Contacto",
-        hero_eyebrow: "Página personal",
-        hero_title: "Hola, soy Javier.",
-        hero_subtitle: "Un espacio para compartir proyectos, aprendizajes, intereses y algo de mi historia.",
-        hero_summary: "Papá de Catalina y Cristobal, Químico Farmacéutico, Ingeniero Civil Industrial, Radioaficionado CA3SWT. Me interesan la tecnología, el aprendizaje continuo y los proyectos que permiten transformar ideas en algo tangible.",
-        tools_heading: "Herramientas",
-        cat_radio: "Comunicaciones",
-        cat_supplychain: "Inventarios",
-        cat_finance: "Finanzas",
-        cat_other: "Otros",
-        tool_antennas: "Calculadora de Antenas",
-        tool_earthquakes: "Monitor de Sismos",
-        tool_radio_global: "Radio Global",
-        tool_rop: "Punto de Reorden (ROP)",
-        tool_cashflow: "Flujo Caja PYME",
-        tool_installments: "Simulador de Cuotas",
-        tool_sale_price: "Cálculo Precio Venta",
-        tool_codes: "Generador de Códigos",
-        tool_steganography: "Esteganografía",
-        tool_random: "Azar",
-        about_title: "Sobre mí",
-        about_p1: "Esta página busca reunir distintas partes de mi vida sin convertirlas en una copia de LinkedIn. Aquí quiero compartir proyectos, intereses, aprendizajes y algunas ideas que normalmente no aparecen en una presentación profesional.",
-        about_p2: "Me gusta aprender, probar herramientas nuevas y entender cómo funcionan las cosas. Con el tiempo he descubierto que muchas de mis motivaciones se conectan entre sí: la curiosidad, la resolución de problemas, la tecnología, la naturaleza, la familia y las ganas de seguir construyendo algo propio.",
-        interests_title: "Áreas de interés",
-        interest_family: "Familia y paternidad",
-        interest_radio: "Radioafición",
-        interest_nature: "Naturaleza",
-        interest_trekking: "Trekking",
-        interest_offroad: "Jeepeo",
-        interest_tech: "Tecnología y proyectos",
-        projects_button: "Ver todos los proyectos",
-        contact_title: "Contacto",
-        contact_text: "También puedes encontrar mi perfil profesional en",
-        footer_text: "© 2026 Javier Cortés Mac Evoy · Página personal y proyectos"
-      },
-      en: {
-        nav_about: "About me",
-        nav_tools: "Tools",
-        nav_interests: "Interests",
-        nav_projects: "Projects",
-        nav_contact: "Contact",
-        hero_eyebrow: "Personal page",
-        hero_title: "Hi, I’m Javier.",
-        hero_subtitle: "A space to share projects, learning, interests, and part of my story.",
-        hero_summary: "Father of Catalina and Cristóbal, Pharmacist, Industrial Civil Engineer, and Amateur Radio Operator (CA3SWT). I am passionate about technology, continuous learning, and projects that turn ideas into something tangible.",
-        tools_heading: "Tools",
-        cat_radio: "Communications",
-        cat_supplychain: "Stock",
-        cat_finance: "Finance",
-        cat_other: "Other",
-        tool_antennas: "Antenna Calculator",
-        tool_earthquakes: "Earthquake Monitor",
-        tool_radio_global: "Global Radio",
-        tool_rop: "Reorder Point (ROP)",
-        tool_cashflow: "SME Cash Flow",
-        tool_installments: "Installment Simulator",
-        tool_sale_price: "Sale Price Calculator",
-        tool_codes: "Code Generator",
-        tool_steganography: "Steganography",
-        tool_random: "Random",
-        about_title: "About me",
-        about_p1: "This page brings together different parts of my life without turning it into a copy of LinkedIn. Here I share projects, interests, learning, and ideas that usually do not appear in a professional profile.",
-        about_p2: "I enjoy learning, testing new tools, and understanding how things work. Over time, I have found that many of my motivations are connected: curiosity, problem solving, technology, nature, family, and the desire to keep building something of my own.",
-        interests_title: "Areas of interest",
-        interest_family: "Family and fatherhood",
-        interest_radio: "Amateur Radio",
-        interest_nature: "Nature",
-        interest_trekking: "Trekking",
-        interest_offroad: "Off-road driving",
-        interest_tech: "Technology and projects",
-        projects_button: "View all projects",
-        contact_title: "Contact",
-        contact_text: "You can also find my professional profile on",
-        footer_text: "© 2026 Javier Cortés Mac Evoy · Personal page and projects"
-      }
-    };
-
-    function setLanguage(lang) {
-      const dictionary = translations[lang] || translations.es;
-
-      document.documentElement.lang = lang;
-      localStorage.setItem("siteLanguage", lang);
-
-      document.querySelectorAll("[data-i18n]").forEach(function (element) {
-        const key = element.getAttribute("data-i18n");
-        if (dictionary[key]) {
-          element.textContent = dictionary[key];
-        }
-      });
-
-      document.getElementById("langEs").classList.toggle("active", lang === "es");
-      document.getElementById("langEn").classList.toggle("active", lang === "en");
-    }
-
-    const savedLanguage = localStorage.getItem("siteLanguage") || "es";
-    setLanguage(savedLanguage);
-  </script>
+  <script defer src="herramientas/tools-data.js"></script>
+  <script defer src="herramientas/tools-render.js"></script>
+  <script defer src="assets/js/home.js"></script>
 </body>
 </html>

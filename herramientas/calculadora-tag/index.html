@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Calculadora de TAG y peajes | Javier Cortés Mac Evoy</title>
+  <link rel="stylesheet" href="../../assets/css/home.css">
+  <style>
+    .project-page{max-width:850px;margin:44px auto 70px}.project-page .surface{background:white;border:1px solid var(--border);border-radius:18px;padding:30px;margin-top:16px}.project-page h1{font-size:clamp(32px,5vw,45px);line-height:1.08;letter-spacing:-.04em;margin:14px 0}.project-page h2{font-size:21px;margin:0 0 10px}.project-page p{color:var(--muted)}.project-page .status{display:inline-block;padding:5px 9px;border-radius:6px;background:#eaf1fd;color:var(--navy);font-size:13px;font-weight:700}.project-page ul{padding-left:20px;line-height:1.8}.project-page .back{color:var(--blue);font-weight:700;font-size:14px}.project-page .data-note{font-size:14px;padding:12px 14px;border-left:3px solid #d6a04f;background:#faf6ed;color:#634a23}.project-page .language-switch{margin-left:auto;display:inline-flex}.project-header{display:flex;align-items:center;gap:14px}.project-page .sources{font-size:14px}.project-page .sources a{color:var(--blue);text-decoration:underline}@media(max-width:700px){.project-page{margin:22px auto 40px}.project-page .surface{padding:20px}}
+  </style>
+</head>
+<body>
+  <main class="shell project-page">
+    <div class="project-header">
+      <a class="back" href="../../" data-l="back">← Volver a herramientas</a>
+      <div class="language-switch" role="group" aria-label="Idioma">
+        <button type="button" id="langEs" aria-pressed="true">ES</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <article class="surface">
+      <span class="status" data-l="status">En desarrollo</span>
+      <h1 data-l="title">Calculadora de TAG y peajes</h1>
+      <p data-l="intro">Herramienta para planificar viajes, seleccionar los pórticos del recorrido y comparar el costo estimado según la fecha y la hora de salida.</p>
+      <h2 data-l="features">Funciones previstas</h2>
+      <ul>
+        <li data-l="one">Selección de origen, destino y pórticos atravesados.</li>
+        <li data-l="two">Estimación desglosada por pórtico y concesión.</li>
+        <li data-l="three">Comparación de horarios de salida y posibles ahorros.</li>
+      </ul>
+      <p class="data-note" data-l="pending">El cálculo todavía no está habilitado. La base tarifaria está en revisión y faltan las coordenadas y las reglas necesarias para estimar recorridos reales.</p>
+      <p class="sources"><a href="https://concesiones.mop.gob.cl/peajes-y-porticos/" target="_blank" rel="noopener noreferrer" data-l="source">Consultar la publicación oficial del MOP</a></p>
+    </article>
+  </main>
+  <script>
+    const labels={
+      es:{back:"← Volver a herramientas",status:"En desarrollo",title:"Calculadora de TAG y peajes",intro:"Herramienta para planificar viajes, seleccionar los pórticos del recorrido y comparar el costo estimado según la fecha y la hora de salida.",features:"Funciones previstas",one:"Selección de origen, destino y pórticos atravesados.",two:"Estimación desglosada por pórtico y concesión.",three:"Comparación de horarios de salida y posibles ahorros.",pending:"El cálculo todavía no está habilitado. La base tarifaria está en revisión y faltan las coordenadas y las reglas necesarias para estimar recorridos reales.",source:"Consultar la publicación oficial del MOP"},
+      en:{back:"← Back to tools",status:"In development",title:"TAG and Toll Calculator",intro:"A tool for planning trips, selecting toll gantries and comparing estimated costs by date and departure time.",features:"Planned features",one:"Choose an origin, destination and the gantries used.",two:"Estimated cost by gantry and concession.",three:"Compare departure times and potential savings.",pending:"Calculation is not enabled yet. The toll database is under review; verified locations and rules are still needed to estimate real trips.",source:"View the official MOP publication"}
+    };
+    function lang(v){const l=v==="en"?"en":"es";document.documentElement.lang=l;try{localStorage.setItem("siteLanguage",l)}catch(_){};document.querySelectorAll("[data-l]").forEach(e=>e.textContent=labels[l][e.dataset.l]);document.getElementById("langEs").setAttribute("aria-pressed",l==="es");document.getElementById("langEn").setAttribute("aria-pressed",l==="en")}
+    document.getElementById("langEs").onclick=()=>lang("es");document.getElementById("langEn").onclick=()=>lang("en");let current="es";try{current=localStorage.getItem("siteLanguage")}catch(_){}lang(current);
+  </script>
+</body>
+</html>
