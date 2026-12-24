@@ -242,9 +242,9 @@
       "status": "difference"
     }
   ],
-  "mopCheckedAtUtc": "2026-12-24T20:47:38.210935+00:00",
+  "mopCheckedAtUtc": "2026-12-24T20:49:14.309451+00:00",
   "note": "Comparación indicativa, no aprobación: se contrasta la edición MOP del año con documentos de operador de vigencia explícita. Las tarifas futuras, retenidas y de vigencia indeterminada quedan fuera.",
-  "operatorCheckedAtUtc": "2026-12-24T20:48:25.850150+00:00",
+  "operatorCheckedAtUtc": "2026-12-24T20:49:40.609859+00:00",
   "operatorOnly": [
     {
       "charge": "TAG/1/TS",
