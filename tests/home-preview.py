@@ -25,6 +25,7 @@ with sync_playwright() as p:
     assert page.locator(".tool-card .app-icon svg").count()==11
     assert page.locator(".tool-card .app-description").count()==11
     assert not page.locator(".featured-card, #featuredTool, #intereses, a[href='#intereses']").count()
+    assert not page.locator(".hero-actions, a[href*='proyectos']").count()
     assert page.locator(".tool-card.mobility").count()==1
     assert page.locator(".tool-card.mobility .app-status").inner_text()=="En desarrollo"
     assert page.locator("#toolFilters button").count()==6
