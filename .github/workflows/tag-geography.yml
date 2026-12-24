@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/tag-geography.yml'
       - 'herramientas/calculadora-tag/scripts/mop_geography.py'
+      - 'herramientas/calculadora-tag/scripts/osm_geography.py'
 permissions:
   contents: read
 jobs:
@@ -19,6 +20,9 @@ jobs:
           python-version: '3.12'
       - name: Consultar puntos de cobro DGC
         run: python herramientas/calculadora-tag/scripts/mop_geography.py --report-dir tag-geography-review
+      - name: Consultar ubicaciones complementarias OSM
+        continue-on-error: true
+        run: python herramientas/calculadora-tag/scripts/osm_geography.py --report-dir tag-geography-review
       - uses: actions/upload-artifact@v4
         with:
           name: tag-geography-review
