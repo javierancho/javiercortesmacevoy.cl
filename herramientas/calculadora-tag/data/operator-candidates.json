@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "lastCheckedAtUtc": "2026-12-24T20:49:40.609859+00:00",
+  "lastCheckedAtUtc": "2026-12-24T20:50:52.093957+00:00",
   "publicationStatus": "NOT_APPROVED",
   "schemaVersion": 1,
   "summary": {
@@ -18,7 +18,7 @@
       "id": "0378a412ebcf2dc6bc2fdec4c73a3927049c9c45e6e373f721a5b8d8209cb67b",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
       "records": [],
       "sha256": "6eeda7713013187be822fe8b52c1103fb0b62ba1a215895977bb7ef223f69114",
@@ -34,7 +34,7 @@
       "id": "0dce61c3a36ba990dc842f1a4c1481192ae6ae7fe41ac04639af9e40dd271331",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -407,7 +407,7 @@
       "id": "0e603304e9902fd0a08e1f9f3b7bfb2744baad89e8dc53c90a4970077c51ac36",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -1114,7 +1114,7 @@
       "id": "0fe474655e4fbf91a63d7d242996326303fe06cf4f20b66d7676792447a3070c",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF con formato aún no validado; documento conservado para revisión",
       "records": [],
       "sha256": "77645002970e17328e49ba40055daf431988575a09cee9c33de7e4b835da3e1e",
@@ -1134,7 +1134,7 @@
       "id": "343999d09f2a5587605df14ee04c238755f1d4503fe9ea16daa081da841df516",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
       "records": [],
       "sha256": "882d9e4de88e9202f0d94943983c668bae174534a7ca8bee7ffeb99dcb697858",
@@ -1150,7 +1150,7 @@
       "id": "396ea0c9cfdfb9f78a6998243fcbe4e1b1d6f1a5473a0b523eb5168faab201a2",
       "kind": "html",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -1188,7 +1188,7 @@
           }
         }
       ],
-      "sha256": "66793bb259fd5c0425295c5c0cddfb608ee91a05d505e3fcf8e82f055c5d2e8c",
+      "sha256": "05bab9145d2295c20550d464db1350bfcadd8649b1fe11074db0c243b435d7f9",
       "status": "parsed_pending_review",
       "url": "https://www.avo.cl/contenido/95/tarifas-2026",
       "validity": {
@@ -1205,7 +1205,7 @@
       "id": "4a3eb289dea0abab7db445cb1bdd274a9e4661bb2613f20ac1d02039ca60c49d",
       "kind": "html",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -1239,7 +1239,7 @@
       "id": "4b90121faa4eed8b79bf699c5643dda7bed0cd75a91385d57b994c30066a2516",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF con formato aún no validado; documento conservado para revisión",
       "records": [],
       "sha256": "9eb264fee091e1b6b04e9aba000ac6749fac8a7b6e8c7544b1497c9bcfa10837",
@@ -1259,7 +1259,7 @@
       "id": "62bb721f18e16368008532d649b5f2b2d10984dda98cc26349251746b93a4a74",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
       "records": [],
       "sha256": "07018c1788dd9b878950f22f15a0e09e8afa0493bf9264da6297f147ae5060bb",
@@ -1275,7 +1275,7 @@
       "id": "91198bc8716c1e6b0162d731fb26debd6e02c5dbc08b0e9c2b5bd35bc9cb629e",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -1980,7 +1980,7 @@
       "id": "9ba0b725d2df17c5b22897cbd3499baf99d4847417c4c2145c0453ede3546aaf",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
       "records": [],
       "sha256": "bc17b08892bfee5b8b3dada4207648a12873ed33a40d221491e1e17b82ecd896",
@@ -1996,7 +1996,7 @@
       "id": "9e5dd6fd06a3c6075edb1ce96790ec1567d85dd8bdf681752581a366d2d63c74",
       "kind": "html",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -2751,7 +2751,7 @@
       "id": "a2cccff1bc50e370a54f886bc63450669e5af0db4542c1fb7760d7e9f2567835",
       "kind": "html",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -2826,7 +2826,7 @@
       "id": "a72fbe78000c45fe211140beb8155299a3cc7b215485fbe3342c0b1f7c8cb840",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -2881,7 +2881,7 @@
       "id": "b4b8fb44c761ae6762a2f9dcae6afd31e1da809a799df2c0bc619d76cff5267b",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
       "records": [],
       "sha256": "1ad17d1adf2a438c94c1e6006586cd706bec8d7424f1a540986ad75f4c9bb239",
@@ -2901,7 +2901,7 @@
       "id": "bc419bf7346103c06fc119c3ea8a1f4ae62ff885a7c5268b953cde83cc65f3e4",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -2935,7 +2935,7 @@
       "id": "bca843a9d8f7352606d0c9f9e355b0cb27a58cf9707ab95b8b714baa3606cf4a",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -4476,7 +4476,7 @@
       "id": "bcfee65cf6f1bbe46cf2e52a7b1500e1e2b2bc78b48c1ffc0550076f4a44799f",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
       "records": [],
       "sha256": "dc3cddc3c4fc85ecacfed7af235728c239360b640f6b864edbcaf8a9b02979f2",
@@ -4496,7 +4496,7 @@
       "id": "e6d34bce560219f2daf93fff3ff9c22366fabdf9f0cbde9332501c7f42fac6b4",
       "kind": "html",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -4869,7 +4869,7 @@
       "id": "e87aff903b266d1bf81b36f3fa96ddc6f678a28c89a5b3e868e1fc4a99301546",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": null,
       "records": [
         {
@@ -4903,7 +4903,7 @@
       "id": "f500fd07ee037c04589ced7ac0aedbea5ade3d920e068ef3a90e8bd2d7db01be",
       "kind": "pdf",
       "lastScanStatus": "retrieved",
-      "lastSeenAtUtc": "2026-12-24T20:49:40.609859+00:00",
+      "lastSeenAtUtc": "2026-12-24T20:50:52.093957+00:00",
       "reason": "PDF gráfico o texto insuficiente; requiere OCR/revisión",
       "records": [],
       "sha256": "9d82b157d5c90bc5431d7bdfdf1a45008422c36f4d1059a9dc8bf7c93b761f4a",
