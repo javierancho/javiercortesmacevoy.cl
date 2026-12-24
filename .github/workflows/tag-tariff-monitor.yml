@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tag-tariff-monitor
+  group: tag-tariff-monitor-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   scan:
@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -36,8 +39,12 @@ jobs:
           restore-keys: |
             tag-monitor-v1-
       - name: Consultar fuentes oficiales
+        id: scan
+        continue-on-error: true
         run: python herramientas/calculadora-tag/scripts/mop_tariffs.py --state-dir .tag-monitor-state --report-dir .tag-monitor-report
-      - name: Verificar informe y controles de ediciones conocidas
+      - name: Verificar informe completo y controles de ediciones conocidas
+        id: full_validation
+        continue-on-error: true
         run: python herramientas/calculadora-tag/scripts/validate_report.py .tag-monitor-report/report.json
       - name: Conservar huellas
         if: always()
@@ -54,3 +61,51 @@ jobs:
           include-hidden-files: true
           retention-days: 30
           if-no-files-found: error
+  persist:
+    needs: scan
+    # Al fusionar esta funcionalidad, la rama por defecto podrá almacenar
+    # candidatos automáticamente. Sólo se escribe el archivo de datos.
+    if: github.ref_type == 'branch' && (github.ref_name == 'feature/calculadora-tag' || github.ref_name == github.event.repository.default_branch)
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: tag-mop-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tag-monitor-report
+      - name: Consolidar candidatos conservando importes anteriores
+        run: |
+          python herramientas/calculadora-tag/scripts/tariff_catalog.py \
+            --report .tag-monitor-report/report.json \
+            --catalog herramientas/calculadora-tag/data/tariff-candidates.json
+      - name: Guardar base de datos y avisos en Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- herramientas/calculadora-tag/data/tariff-candidates.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "TAG: actualizar catálogo de candidatos y avisos"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+      - name: Adjuntar catálogo persistente
+        uses: actions/upload-artifact@v4
+        with:
+          name: tag-mop-catalog-${{ github.run_id }}-${{ github.run_attempt }}
+          path: herramientas/calculadora-tag/data/tariff-candidates.json
+          retention-days: 30
+      - name: Alertar si la extracción fue incompleta
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          db = json.loads(Path("herramientas/calculadora-tag/data/tariff-candidates.json").read_text())
+          if db["scanErrors"] or db["summary"]["chargesRetained"] or db["summary"]["chargesUnavailable"] or db["notices"]:
+              print("::warning::Extracción parcial o con observaciones: revisar los avisos del catálogo versionado.")
+          PY

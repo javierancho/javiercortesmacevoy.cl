@@ -13,7 +13,7 @@ Python 3.10+ y Poppler (pdftotext); sin dependencias de Python externas.
 
 ## Automatización
 
-El workflow se activa en cambios relevantes de la rama de desarrollo y conserva el informe como artefacto descargable por 30 días. Una vez integrado a la rama por defecto se ejecutará diariamente a las 06:15 UTC y estará disponible para ejecución manual. No escribe en main, ni tiene permiso de escritura, ni publica tarifas.
+El workflow se activa en cambios relevantes de la rama de desarrollo y conserva el informe como artefacto descargable por 30 días. Una vez integrado a la rama por defecto se ejecutará diariamente a las 06:15 UTC y estará disponible para ejecución manual. El trabajo de consulta tiene permiso de sólo lectura. Un segundo trabajo con permiso de escritura consolida exclusivamente el catálogo y hace un commit no forzado en la rama de desarrollo; una vez que se integre el workflow en la rama por defecto, también podrá actualizar allí el archivo de candidatos. No publica tarifas aprobadas. Si falla una concesión, el informe parcial se conserva y se actualizan las otras; una imposibilidad de guardar en Git no se declara exitosa.
 
 ## Estado y límites
 
@@ -22,11 +22,25 @@ Se implementaron adaptadores de las ocho concesiones urbanas de Santiago. El inf
 - Los formatos de las tablas son específicos; si se cambia la estructura, falta una fila, o un campo deja de ser interpretable, el adaptador bloquea el documento en vez de inventar información.
 - Vespucio Sur: la información de identidad se encuentra en trazos gráficos; el mapeo de filas se verificó visualmente para la huella exacta del PDF 2026. Una huella nueva conserva montos/horarios como candidatos sin identidad hasta volver a validar las filas.
 - AVO I: incluye tarifas por km, combinaciones de pórtico de entrada/salida y cobro de área 2. Requiere un modelo de cálculo específico para no duplicar el cobro.
-- Acceso Nororiente: valores normal/punta por sector; no hay horarios en el documento, por lo que quedan como parciales hasta conseguir fuente oficial adicional.
+- Acceso Nororiente: valores normal/punta por sector; no hay horarios en el documento y la edición MOP 2026 presenta una discrepancia de los sectores Oriente/Poniente con la publicación de la concesionaria. Se conserva la extracción original como candidato con revisión obligatoria, sin corregir por inferencia.
 - Autopista Central: PA32 tiene intervalos TBP/TS superpuestos y PA37 presenta horario TBP sin valor de esa franja en la edición 2026. Costanera Norte: P9 sentido OP presenta intervalo de saturación de sábado sin importe TS explícito. Estas filas se marcan sin aplicar precedencias ni estimar valores.
 - Túnel San Cristóbal separa columnas de usuarios TAG de las de infractores; Acceso Vial AMB separa cobro TAG y manual.
 - La aprobación de todas las tarifas exige verificar vigencia, categorías, mapeo físico y reglas. Una fecha de edición no se presume vigencia anual.
 - El validador realiza comprobaciones de importes, horarios y filas para las huellas oficiales conocidas; un PDF nuevo exige una nueva revisión. Las pruebas unitarias offline son sintéticas.
-- El monitor sólo accede a HTTPS en concesiones.mop.gob.cl, incluyendo redirecciones válidas. No realiza escritura en main.
+- El monitor sólo accede a HTTPS en concesiones.mop.gob.cl, incluyendo redirecciones válidas. No modifica main durante el desarrollo.
 
 Fuente oficial: https://concesiones.mop.gob.cl/peajes-y-porticos/
+
+## Base persistente y continuidad de servicio
+
+`../data/tariff-candidates.json` es un catálogo JSON versionado en Git, independiente de la caché y de la caducidad de los artefactos. Contiene los importes extraídos y su procedencia, horarios y estado de revisión; **no es aún una lista de tarifas aprobadas para calcular viajes**. No necesita servidor ni base SQL. El historial de Git permite recuperar versiones anteriores.
+
+    python herramientas/calculadora-tag/scripts/tariff_catalog.py --report .tag-monitor-report/report.json --catalog herramientas/calculadora-tag/data/tariff-candidates.json
+
+- La clave se construye con concesión, eje, sentido, código/sector o combinación entrada-salida, más modalidad de cobro, categoría vehicular y franja. No usa el nombre ni el orden de fila. AVO conserva además dos registros independientes de tarifas por km; no representan pórticos adicionales.
+- Cada importe positivo tiene fuente con URL, SHA-256 y año del documento, fecha de última confirmación y fecha de último cambio de valor. Los importes mantienen las centésimas de CLP.
+- Un importe nuevo recuperado sustituye al anterior; al reconfirmar el mismo valor avanza la fecha de confirmación, no la de cambio. Un dato ausente, n/a, inválido o cero no pisa un importe existente: se marca `retained`, conserva su monto y fecha originales y se genera una nota por registro/franjas y fecha. No equivale a validar que la tarifa antigua sigue vigente, o que una franja eliminada sigue aplicando.
+- Si una tarifa requerida nunca se extrajo, queda en `unavailable`, sin importe; nunca se asigna cero. Si un documento completo está bloqueado, es ambiguo, es de una edición inferior o no se puede descargar, se mantienen todos sus registros previos. Una fila sin identidad fiable no puede actualizar otra por posición.
+- `lastCheckedAtUtc`, `lastSuccessfulExtractionAtUtc` (al menos un importe), `lastCompleteExtractionAtUtc` (todas las concesiones sin incidencias) y `lastValueChangeAtUtc` se conservan separadamente. `note`, `notices` y `summary` sirven a la futura interfaz; las notas presentan fecha y hora de Chile. Una reconfirmación no equivale a cambio de monto ni aprobación.
+- Un fallo de infraestructura que no llegue a generar un informe impide actualizar el catálogo; la última versión queda en Git y GitHub Actions indica el fallo.
+- La vigencia efectiva, los conflictos de fuente y los horarios deben conciliarse antes de permitir el cálculo con tarifas retenidas o nuevas. En producción se deberá distinguir expresamente si una estimación emplea un importe anterior y nunca imputar cargos a cero ni asumir una franja eliminada. Mantener el catálogo de candidatos separado del futuro catálogo autorizado.
