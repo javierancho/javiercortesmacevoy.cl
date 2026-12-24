@@ -1,5 +1,7 @@
 from pathlib import Path
 import shutil
+import os
+from urllib.parse import urlparse
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
@@ -14,14 +16,32 @@ port=server.server_address[1]
 errors=[]
 with sync_playwright() as p:
     executable=shutil.which("google-chrome") or shutil.which("google-chrome-stable")
-    browser=p.chromium.launch(headless=True,executable_path=executable,args=["--no-sandbox"])
+    browser_name=os.environ.get("BROWSER","chromium")
+    browser=p.firefox.launch(headless=True) if browser_name=="firefox" else p.chromium.launch(headless=True,executable_path=executable,args=["--no-sandbox"])
     page=browser.new_page(viewport={"width":1440,"height":1060},device_scale_factor=1)
-    page.route("**/*",lambda route:route.continue_() if route.request.url.startswith(f"http://127.0.0.1:{port}/") else route.abort())
+    # Una URL antigua sin versión podría contener JavaScript o CSS previo.
+    resources={"/assets/css/home.css","/assets/js/home.js","/herramientas/tools-data.js","/herramientas/tools-render.js"}
+    loaded=set()
+    def route_request(route):
+        url=urlparse(route.request.url)
+        if not route.request.url.startswith(f"http://127.0.0.1:{port}/"):
+            route.abort()
+        elif url.path in resources and not url.query.startswith("v="):
+            route.fulfill(status=410,body="Recurso antiguo sin versión")
+        else:
+            if url.path in resources:
+                loaded.add(url.path)
+            route.continue_()
+    page.route("**/*",route_request)
     page.on("pageerror",lambda err:errors.append(str(err)))
     page.goto(f"http://127.0.0.1:{port}/")
     page.wait_for_selector(".tool-card")
     cards=page.locator(".tool-card")
     assert cards.count()==11
+    assert loaded==resources
+    assert page.locator("#toolsGrid").evaluate("(el)=>getComputedStyle(el).gridTemplateColumns.split(' ').length")==3
+    assert cards.first.evaluate("(el)=>getComputedStyle(el).display")=="flex"
+    assert cards.first.evaluate("(el)=>getComputedStyle(el).backgroundColor")=="rgb(255, 255, 255)"
     assert page.locator(".tool-card .app-icon svg").count()==11
     assert page.locator(".tool-card .app-description").count()==11
     assert not page.locator(".featured-card, #featuredTool, #intereses, a[href='#intereses']").count()
@@ -79,6 +99,7 @@ with sync_playwright() as p:
     page.locator("[data-category=cat_radio]").click()
     assert cards.count()==3
     assert page.locator("#toolResults").inner_text()=="3 herramientas encontradas"
+    print("Navegador:",browser_name)
     print("Pruebas: 11 tarjetas sin destacados, iconos, filtros, búsqueda combinada, ES/EN, persistencia de idioma, acceso TAG, navegación, imagen y 4 anchos de pantalla. Errores JS:",errors)
     assert not errors
     browser.close()

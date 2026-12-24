@@ -16,6 +16,11 @@ permissions:
   contents: read
 jobs:
   preview:
+    name: Catálogo en ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -26,16 +31,20 @@ jobs:
       - name: Preparar navegador de pruebas
         run: |
           python -m pip install playwright
-          if ! command -v google-chrome && ! command -v google-chrome-stable; then
+          if [ "${{ matrix.browser }}" = "firefox" ]; then
+            python -m playwright install --with-deps firefox
+          elif ! command -v google-chrome && ! command -v google-chrome-stable; then
             python -m playwright install --with-deps chromium
           fi
       - name: Probar navegación, interfaces responsive e idiomas
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: python tests/home-preview.py
       - name: Adjuntar vistas previas
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: portada-jcm-preview
+          name: portada-jcm-preview-${{ matrix.browser }}
           path: home-preview-artifacts/
           retention-days: 14
           if-no-files-found: warn
