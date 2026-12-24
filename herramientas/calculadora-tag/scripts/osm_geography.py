@@ -9,7 +9,7 @@ from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 from mop_geography import BBOX
 
-ENDPOINT = "https://overpass-api.de/api/interpreter"
+ENDPOINT = "https://overpass.private.coffee/api/interpreter"
 SOUTH, WEST, NORTH, EAST = BBOX[1], BBOX[0], BBOX[3], BBOX[2]
 QUERY = f'''[out:json][timeout:45];
 (
@@ -53,11 +53,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--report-dir", type=Path, required=True)
     args = ap.parse_args()
-    req = Request(ENDPOINT, data=urlencode({"data": QUERY}).encode(), headers={
+    req = Request(ENDPOINT + "?" + urlencode({"data": QUERY}), headers={
         "User-Agent": "JCM-TAG-geodata/1.0 (bounded data review)", "Accept": "application/json"})
     with urlopen(req, timeout=80) as response:
         p = urlparse(response.geturl())
-        if p.scheme != "https" or p.hostname != "overpass-api.de":
+        if p.scheme != "https" or p.hostname != "overpass.private.coffee":
             raise ValueError("Redirección fuera del servicio")
         raw = response.read(10_000_001)
         if len(raw) > 10_000_000:

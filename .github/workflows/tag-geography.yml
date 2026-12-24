@@ -7,6 +7,7 @@ on:
       - '.github/workflows/tag-geography.yml'
       - 'herramientas/calculadora-tag/scripts/mop_geography.py'
       - 'herramientas/calculadora-tag/scripts/osm_geography.py'
+      - 'herramientas/calculadora-tag/scripts/operator_geography.py'
 permissions:
   contents: read
 jobs:
@@ -21,8 +22,14 @@ jobs:
       - name: Consultar puntos de cobro DGC
         run: python herramientas/calculadora-tag/scripts/mop_geography.py --report-dir tag-geography-review
       - name: Consultar ubicaciones complementarias OSM
+        run: |
+          if ! python herramientas/calculadora-tag/scripts/osm_geography.py --report-dir tag-geography-review; then
+            echo '::warning::No se obtuvo la fuente complementaria OSM; no se reemplaza ningún dato anterior.'
+            printf '%s\n' 'OSM unavailable; keep previous data.' > tag-geography-review/osm-unavailable.txt
+          fi
+      - name: Revisar mapas públicos de concesionarias
         continue-on-error: true
-        run: python herramientas/calculadora-tag/scripts/osm_geography.py --report-dir tag-geography-review
+        run: python herramientas/calculadora-tag/scripts/operator_geography.py --report-dir tag-geography-review/operator-maps
       - uses: actions/upload-artifact@v4
         with:
           name: tag-geography-review
