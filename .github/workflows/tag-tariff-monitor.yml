@@ -72,8 +72,9 @@ jobs:
         with:
           name: tag-operator-review-${{ github.run_id }}-${{ github.run_attempt }}
           path: .tag-operator-report
+          include-hidden-files: true
           retention-days: 30
-          if-no-files-found: warn
+          if-no-files-found: error
   persist:
     needs: scan
     # Al fusionar esta funcionalidad, la rama por defecto podrá almacenar
@@ -107,12 +108,16 @@ jobs:
           name: tag-operator-review-${{ github.run_id }}-${{ github.run_attempt }}
           path: .tag-operator-report
       - name: Consolidar fuentes complementarias y contrastar con MOP
+        id: operator_merge
         if: steps.operator_report.outcome == 'success'
         continue-on-error: true
         run: |
           python -m pip install lxml==6.1.1
           python herramientas/calculadora-tag/scripts/operator_sources.py --merge-report .tag-operator-report/report.json --catalog herramientas/calculadora-tag/data/operator-candidates.json
           python herramientas/calculadora-tag/scripts/operator_comparison.py --mop herramientas/calculadora-tag/data/tariff-candidates.json --operator herramientas/calculadora-tag/data/operator-candidates.json --output herramientas/calculadora-tag/data/source-comparison.json
+      - name: Avisar si falta consolidación complementaria
+        if: steps.operator_report.outcome != 'success' || steps.operator_merge.outcome != 'success'
+        run: echo "::warning::No se pudo consolidar el informe complementario; se conserva el catálogo previo."
       - name: Guardar base de datos y avisos en Git
         run: |
           git config user.name "github-actions[bot]"
