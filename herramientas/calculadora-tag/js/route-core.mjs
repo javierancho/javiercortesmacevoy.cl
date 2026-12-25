@@ -37,14 +37,16 @@ export function matchCandidates(coords, points, radius=MAX_CANDIDATE_DISTANCE) {
     if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon))continue;
     let best=null;
     for(const s of segments){
-      // Only Santiago–Lampa has an explicit geographic direction hint.
+      // Direction hints apply only to mapped corridors.
       // Suppress a crossing candidate on an opposite or transverse segment.
-      const north=s.v[1]/s.len;
+      const north=s.v[1]/s.len,east=s.v[0]/s.len;
       if(p.directionHint==="northbound" && north<0.2)continue;
       if(p.directionHint==="southbound" && north>-0.2)continue;
+      if(p.directionHint==="eastbound" && east<0.2)continue;
+      if(p.directionHint==="westbound" && east>-0.2)continue;
       const u=xy([p.lon,p.lat],s.a), f=Math.max(0,Math.min(1,(u[0]*s.v[0]+u[1]*s.v[1])/(s.len*s.len)));
       const d=Math.hypot(u[0]-f*s.v[0],u[1]-f*s.v[1]);
-      if(d<=radius && (!best || d<best.offsetMeters)) best={point:p,offsetMeters:d,alongMeters:s.along+f*s.len};
+      if(d<=radius && (!best || d<best.offsetMeters)) best={point:p,offsetMeters:d,alongMeters:s.along+f*s.len,geometryMeters:along};
     }
     if(best)found.push(best);
   }
