@@ -81,16 +81,17 @@ function nationalBand(period,pass,holidays,bearing){
  const spans=longWeekends(holidays);
  if(period.mode==="nogales"){
   const h=new Set(holidays);
-  const prev=new Date(d-oneDay).toISOString().slice(0,10),next=new Date(d+oneDay).toISOString().slice(0,10);
+  const next=new Date(d+oneDay).toISOString().slice(0,10);
   const extension=day==="thursday"&&h.has(next)&&m>=1020||day==="friday"&&h.has(pass.date)&&m>600&&m<1080||day==="sunday"&&h.has(next)&&m>600&&m<1080||day==="monday"&&h.has(pass.date)&&m>=780;
   return extension||day==="friday"&&m>=1020||day==="saturday"&&m>600&&m<1080||day==="sunday"&&m>=780?"PUNTA":"NORMAL";
  }
  if(period.mode==="coastal_seasonal"){
   if(!Number.isFinite(bearing)||Math.abs(Math.sin(bearing*Math.PI/180))<.45)return null;
   const west=Math.sin(bearing*Math.PI/180)<0,summer=pass.date.slice(5)>="12-20"||pass.date.slice(5)<="03-05";
+  const long=spans.find(([a,b])=>d>=a-oneDay&&d<=b);
+  if(long){const [a,b]=long;return west&&(d===a-oneDay&&m>=1080&&m<1320||d===a&&m>=660&&m<840)||!west&&d===b&&m>=1020&&m<1260?"PUNTA":"NORMAL";}
   if(summer&&(west&&(day==="friday"&&m>=1080&&m<1320||day==="saturday"&&m>=660&&m<840)||!west&&day==="sunday"&&m>=1020&&m<1260))return "PUNTA";
   if(!summer&&!west&&day==="sunday"&&m>=1020&&m<1140)return "PUNTA";
-  if(spans.some(([a,b])=>west&&(d===a-oneDay&&m>=1080&&m<1320||d===a&&m>=660&&m<840)||!west&&d===b&&m>=1020&&m<(summer?1260:1140)))return "PUNTA";
   return "NORMAL";
  }
  return null;
@@ -144,7 +145,9 @@ export function ambiguousCandidates(candidates){
  for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
   const a=candidates[i],b=candidates[j];if(b.alongMeters-a.alongMeters>95)break;
   if(a.point.concession!==b.point.concession)continue;
-  const p=a.point,q=b.point,dist=Math.hypot((p.lat-q.lat)*111195,(p.lon-q.lon)*111195*Math.cos(p.lat*Math.PI/180));
+  const p=a.point,q=b.point;if((p.national||q.national)&&p.chargeGroup!==q.chargeGroup)continue;
+  if((p.national||q.national)&&!p.chargeGroup&&p.name!==q.name)continue;
+  const dist=Math.hypot((p.lat-q.lat)*111195,(p.lon-q.lon)*111195*Math.cos(p.lat*Math.PI/180));
   if(dist>95)continue;
   const da=p.tariffRecordId?.split("|").find(x=>["NS","SN","OP","PO","ES-K","K-ES"].includes(x)),db=q.tariffRecordId?.split("|").find(x=>["NS","SN","OP","PO","ES-K","K-ES"].includes(x));
   // Record direction is the penultimate component for regular gantries; prefer it to axis.
@@ -160,8 +163,9 @@ export const MAX_PRICED_OFFSET = 25;
 export function quoteCandidate(data,candidate,pass,category,isAmbiguous=false,scenario="auto"){
  const q=quotePass(data,candidate.point,pass,category,scenario,candidate.travelBearing);
  const p=candidate.point, lateral=p.national&&/lateral/i.test(p.tollType??""), ramp=/ramp|exit/i.test(candidate.stepType??"");
+ const mainline=/ruta\s*5(?:\s*(?:sur|norte))?|panamericana|autopista/i.test(candidate.roadName??"");
  const maxOffset=p.national&&!lateral&&/troncal/i.test(p.tollType??"")?45:MAX_PRICED_OFFSET;
- const crossing=p.referenceOnly||lateral&&!ramp&&candidate.offsetMeters>12?"uncertainLocation":isAmbiguous?"ambiguous":candidate.crossingEvidence==="avo_operator_access"?"probable":(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>maxOffset)?"uncertainLocation":"probable";
+ const crossing=p.referenceOnly||lateral&&!ramp&&(mainline||candidate.offsetMeters>12)?"uncertainLocation":isAmbiguous?"ambiguous":candidate.crossingEvidence==="avo_operator_access"?"probable":(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>maxOffset)?"uncertainLocation":"probable";
  return {...q,crossing};
 }
 
