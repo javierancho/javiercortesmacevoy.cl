@@ -83,6 +83,9 @@ with sync_playwright() as pw:
     page.fill("#departureTime","12:30")
     page.click("#simulate")
     page.wait_for_function("document.getElementById('routeDistance').textContent.includes('km')")
+    assert page.locator("#routeDuration").inner_text()=="6 min"
+    assert page.locator("#outboundMetric").is_hidden()
+    assert page.locator("#returnMetric").is_hidden()
     assert int(page.locator("#selectedCount").inner_text())>0
     page.wait_for_function("document.getElementById('tagCost').textContent.includes('$')")
     page.fill("#departureDate","2027-01-04")
@@ -97,6 +100,7 @@ with sync_playwright() as pw:
     page.click("#shareResult")
     summary=page.evaluate("window.__shared.text")
     assert "Solo ida" in summary and "Combustible: $299" in summary and "Distancia: 2,3 km" in summary
+    assert "Duración estimada: 6 min" in summary
     assert summary.endswith("https://javiercortesmacevoy.cl/herramientas/calculadora-tag/")
     assert "No constituye información oficial" in summary
     page.click("#copyResult")
@@ -159,6 +163,15 @@ with sync_playwright() as pw:
     page.locator('label:has(input[name=tripMode][value=round])').click()
     page.wait_for_function("document.getElementById('tagCost').textContent==='$3.703'")
     assert page.locator("#returnFields").is_visible()
+    def expected_duration(seconds):
+        minutes=int(seconds/60+0.5)
+        return f"{minutes//60} h {minutes%60} min" if minutes>=60 else f"{minutes} min"
+    outbound_seconds=active_fixture["routes"][0]["duration"]
+    return_seconds=reverse_fixture["routes"][0]["duration"]
+    assert page.locator("#outboundDuration").inner_text()==expected_duration(outbound_seconds)
+    assert page.locator("#returnDuration").inner_text()==expected_duration(return_seconds)
+    assert page.locator("#routeDuration").inner_text()==expected_duration(outbound_seconds+return_seconds)
+    assert page.locator("#tripDurationHint").is_visible()
     assert page.locator("#returnSelectedRoute li").count()==1
     assert "P202" in page.locator("#returnSelectedRoute").inner_text()
     assert "P211" in page.locator("#returnSelectedRoute").inner_text()
@@ -181,6 +194,9 @@ with sync_playwright() as pw:
     summary=page.evaluate("window.__shared.text")
     assert "Ida y vuelta" in summary and "TAG y peajes: $3.703" in summary
     assert page.locator("#totalCost").inner_text() in summary
+    assert "Tiempo de ida: "+expected_duration(outbound_seconds) in summary
+    assert "Tiempo de regreso: "+expected_duration(return_seconds) in summary
+    assert "Tiempo total de viaje: "+expected_duration(outbound_seconds+return_seconds) in summary
     before=len(route_calls)
     page.click('#tariffModes button[data-mode=peak]')
     assert page.locator("#tagCost").inner_text()=="$7.405"
@@ -204,6 +220,9 @@ with sync_playwright() as pw:
     assert page.locator("#tagCost").inner_text()=="$1.536"
     assert not page.locator("#returnFields").is_visible()
     assert not page.locator("#legBreakdown").is_visible()
+    assert page.locator("#outboundMetric").is_hidden()
+    assert page.locator("#returnMetric").is_hidden()
+    assert page.locator("#routeDuration").inner_text()==expected_duration(outbound_seconds)
     # Route API failure on return leaves outbound totals explicitly partial.
     reverse_failure=True
     page.locator('label:has(input[name=tripMode][value=round])').click()
@@ -213,9 +232,14 @@ with sync_playwright() as pw:
     page.click("#shareResult")
     summary=page.evaluate("window.__shared.text")
     assert "parcial" in summary.lower() and "Solo se incluye la ida" in summary
+    assert page.locator("#returnDuration").inner_text()=="—"
+    assert page.locator("#routeDuration").inner_text()=="—"
+    assert "Tiempo total de viaje: Sin calcular" in summary
     page.click("#langEn")
     page.click("#shareResult")
     assert "Round trip" in page.evaluate("window.__shared.text")
+    assert "Total travel time: Not calculated" in page.evaluate("window.__shared.text")
+    assert page.locator("#routeDurationLabel").inner_text()=="Total travel time"
     assert page.locator("#simulate").inner_text()=="Simulate route"
     page.click("#clearRoute")
     assert page.locator("#routeDistance").inner_text()=="—"
