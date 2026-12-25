@@ -213,10 +213,10 @@ with sync_playwright() as pw:
             map_page.set_viewport_size({"width":width,"height":900})
             if map_page.locator(".inventory").get_attribute("open") is None:
                 map_page.locator(".inventory > summary").click()
-            clicked=map_page.locator("#portalRows tr").first
+            clicked=map_page.locator("#portalRows tr").nth(0 if width==1440 else 1)
             title=clicked.locator("td strong").inner_text()
             clicked.locator(".locate").click()
-            map_page.wait_for_function("document.querySelector('.leaflet-popup-content')?.textContent.includes("+json.dumps(title)+")")
+            map_page.wait_for_function("(() => {const nodes=document.querySelectorAll('.leaflet-popup-content strong');return nodes.length===1 && nodes[0].textContent==="+json.dumps(title)+";})()")
             map_page.wait_for_function("(() => {const b=document.querySelector('#tagMap').getBoundingClientRect();return b.top>=0 && b.bottom<=innerHeight;})()")
             assert map_page.locator(".leaflet-popup-content strong").inner_text()==title
         map_page.close()
