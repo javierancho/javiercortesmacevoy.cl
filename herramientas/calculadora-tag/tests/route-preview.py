@@ -215,6 +215,7 @@ with sync_playwright() as pw:
     for width in [320,390,768,1440]:
         page.set_viewport_size({"width":width,"height":900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
+        assert page.locator(".choice-buttons").evaluate("""el=>{const b=el.getBoundingClientRect();return [...el.querySelectorAll('span')].every(s=>{const r=s.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right+.5&&r.top>=b.top&&r.bottom<=b.bottom+.5})}"""),width
     # Switch back without refetch: one-way charges and miles only.
     page.locator('label:has(input[name=tripMode][value=one])').click()
     assert page.locator("#tagCost").inner_text()=="$1.536"
@@ -236,6 +237,9 @@ with sync_playwright() as pw:
     assert page.locator("#routeDuration").inner_text()=="—"
     assert "Tiempo total de viaje: Sin calcular" in summary
     page.click("#langEn")
+    for width in [320,390,1440]:
+        page.set_viewport_size({"width":width,"height":900})
+        assert page.locator(".choice-buttons").evaluate("""el=>{const b=el.getBoundingClientRect();return [...el.querySelectorAll('span')].every(s=>{const r=s.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right+.5&&r.top>=b.top&&r.bottom<=b.bottom+.5})}"""),width
     page.click("#shareResult")
     assert "Round trip" in page.evaluate("window.__shared.text")
     assert "Total travel time: Not calculated" in page.evaluate("window.__shared.text")
