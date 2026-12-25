@@ -12,7 +12,10 @@ def geo(route):
     features=[{"type":"Feature","geometry":{"type":"Point","coordinates":c},"properties":{"name":"Resultado","city":"Santiago","country":"Chile","countrycode":"CL"}}]
     if "ambiguo" in q: features.append({"type":"Feature","geometry":{"type":"Point","coordinates":[c[0]-.001,c[1]-.001]},"properties":{"name":"Otra dirección","country":"Chile","countrycode":"CL"}})
     route.fulfill(json={"features":features})
+active_fixture=None
 def osrm(route):
+    if active_fixture:
+        return route.fulfill(json=active_fixture)
     route.fulfill(json={"code":"Ok","routes":[{"geometry":{"type":"LineString","coordinates":coords},"distance":2300,"duration":360}]})
 with sync_playwright() as pw:
     browser=getattr(pw,os.environ.get("BROWSER","chromium")).launch(**({"executable_path":os.environ["BROWSER_EXECUTABLE"]} if os.environ.get("BROWSER_EXECUTABLE") else {}))
@@ -58,6 +61,20 @@ with sync_playwright() as pw:
     for width in [320,390,768,1440]:
         page.set_viewport_size({"width":width,"height":900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
+    # AVO I: exercise real OSRM geometry and its official pair and area 2.
+    active_fixture=json.loads((Path(__file__).parent/"fixtures/avo-route.json").read_text())
+    page.click("#clearRoute")
+    page.fill("#originInput","origen AVO")
+    page.fill("#destinationInput","destino AVO")
+    page.fill("#departureDate","2026-12-25")
+    page.fill("#departureTime","11:28")
+    page.click("#simulate")
+    page.wait_for_function("document.getElementById('tagCost').textContent==='$1.536'")
+    assert "2/2" in page.locator("#tagCoverage").inner_text()
+    checks=page.locator("#selectedRoute input[type=checkbox]")
+    assert checks.count()==2
+    checks.first.uncheck()
+    assert page.locator("#tagCost").inner_text()=="$267"
     page.click("#langEn")
     assert page.locator("#simulate").inner_text()=="Simulate route"
     page.click("#clearRoute")

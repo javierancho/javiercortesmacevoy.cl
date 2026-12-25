@@ -39,7 +39,7 @@ export function matchCandidates(coords, points, radius=MAX_CANDIDATE_DISTANCE, s
     const start=along, ss=[];
     for(let i=1;i<step.coords.length;i++){
       const a=step.coords[i-1], b=step.coords[i], v=xy(b,a), len=Math.hypot(...v);
-      if(len>0){ss.push({a,v,len,along,roadName:step.name,stepStart:start});along+=len;}
+      if(len>0){ss.push({a,v,len,along,roadName:step.name,stepType:step.type,stepStart:start});along+=len;}
     }
     for(const seg of ss)segments.push({...seg,stepEnd:along});
   }
@@ -52,10 +52,11 @@ export function matchCandidates(coords, points, radius=MAX_CANDIDATE_DISTANCE, s
       if(alignment!==null&&alignment<0.30)continue;
       const u=xy([p.lon,p.lat],s.a), f=Math.max(0,Math.min(1,(u[0]*s.v[0]+u[1]*s.v[1])/(s.len*s.len)));
       const d=Math.hypot(u[0]-f*s.v[0],u[1]-f*s.v[1]),at=s.along+f*s.len;
-      if(d<=radius && (!best || d<best.offsetMeters)) best={point:p,offsetMeters:d,alongMeters:at,geometryMeters:along,alignment,roadName:s.roadName,stepStart:s.stepStart,stepEnd:s.stepEnd};
+      if(d<=radius && (!best || d<best.offsetMeters)) best={point:p,offsetMeters:d,alongMeters:at,geometryMeters:along,alignment,roadName:s.roadName,stepType:s.stepType,stepStart:s.stepStart,stepEnd:s.stepEnd};
     }
     // The three Costanera lateral gantries charge entry/exit, not the mainline.
     if(best&&p.concession==="costanera-norte"&&["EP","EV","SB"].includes(p.code)&&/autopista costanera norte/i.test(best.roadName)&&Math.min(best.alongMeters-best.stepStart,best.stepEnd-best.alongMeters)>150)continue;
+    if(best&&isAvoRoad(best.roadName)&&p.concession&&p.concession!=="avo-i")continue;
     if(best)found.push(best);
   }
   // P8 gantries are alternative locations for the same priced sector. Choose
@@ -71,6 +72,43 @@ export function matchCandidates(coords, points, radius=MAX_CANDIDATE_DISTANCE, s
   return filtered.sort((a,b)=>a.alongMeters-b.alongMeters || a.point.id.localeCompare(b.point.id));
 }
 export const isAvoRoad=name=>/autopista (am[eé]rico )?vespucio oriente|\bAVO(?: I| 1)?\b/i.test(name??"");
+// AVO area 1 charges a published entry/exit pair, not every nearby marker.
+// Use the named motorway step and the adjacent on/off-ramp. Only a unique
+// physically plausible pair is priced; the area 2 fixed toll is independent.
+export function matchAvoCandidates(route,matrix){
+ const steps=route?.steps??[],runs=[];let along=0,active=null;
+ for(const step of steps){
+  const start=along;for(let i=1;i<step.coords.length;i++)along+=distance(step.coords[i-1],step.coords[i]);
+  if(isAvoRoad(step.name)){if(!active){active={start,end:along};runs.push(active);}else active.end=along;}else active=null;
+ }
+ if(!runs.length)return {candidates:[],unresolved:false};
+ if(!matrix?.locations||!matrix?.records)return {candidates:[],unresolved:true};
+ const locations=Object.values(matrix.locations).map(p=>({...p,id:p.code}));
+ const hits=matchCandidates(route.coords,locations,45,steps);
+ const matches=[];let unresolved=false;
+ const make=(hit,key,record,name,code,offset=hit.offsetMeters)=>({...hit,offsetMeters:offset,crossingEvidence:"avo_operator_access",point:{...hit.point,id:key+"@"+Math.round(hit.alongMeters),code,name,direction:record.metadata.direction??"—",concession:"avo-i",source:"operator",matrixRecordId:key}});
+ for(const run of runs){
+  const entries=hits.filter(h=>h.alongMeters>=run.start-600&&h.alongMeters<=run.start+180);
+  const exits=hits.filter(h=>h.alongMeters>=run.end-180&&h.alongMeters<=run.end+600);
+  let pairs=[];
+  for(const [key,record] of Object.entries(matrix.records)){
+   const m=record.metadata;
+   if(m.model!=="entry_exit")continue;
+   const a=entries.find(h=>h.point.code===m.entryCode),b=exits.find(h=>h.point.code===m.exitCode);
+   if(a&&b&&b.alongMeters>a.alongMeters+100)pairs.push({key,record,a,b});
+  }
+  if(pairs.some(x=>x.a.stepType==="on ramp"))pairs=pairs.filter(x=>x.a.stepType==="on ramp");
+  if(pairs.some(x=>x.b.stepType==="off ramp"))pairs=pairs.filter(x=>x.b.stepType==="off ramp");
+  if(pairs.length===1){
+   const {key,record,a,b}=pairs[0],m=record.metadata;
+   matches.push(make(a,key,record,m.entryName+" → "+m.exitName,m.entryCode+" → "+m.exitCode,Math.max(a.offsetMeters,b.offsetMeters)));
+  }else unresolved=true;
+  const p110=hits.find(h=>h.point.code==="P110"&&h.alongMeters>=run.start&&h.alongMeters<=run.end&&isAvoRoad(h.roadName)&&h.offsetMeters<=25);
+  const key="avo-i|2|area_fixed|P110",fixed=matrix.records[key];
+  if(p110&&fixed)matches.push(make(p110,key,fixed,"La Pirámide","P110"));
+ }
+ return {candidates:matches,unresolved};
+}
 export function civilDuration(departDate,departTime,arriveDate,arriveTime) {
   if(!departDate && !departTime && !arriveDate && !arriveTime)return {state:'empty'};
   if(!!departDate!==!!departTime || !!arriveDate!==!!arriveTime || (!departDate&&arriveDate))return {state:'incomplete'};

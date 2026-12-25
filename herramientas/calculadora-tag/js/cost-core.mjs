@@ -78,7 +78,7 @@ function interurbanBand(period,pass,holidays){
 }
 export function quotePass(data,point,pass,category){
  if(!data)return {state:"noData"};
- const entry=data.points[point.id];
+ const entry=data.points[point.id]??data.matrixRecords?.["avo-i"]?.records?.[point.matrixRecordId];
  if(!entry)return {state:"unlinked"};
  if(!pass)return {state:"noDate"};
  let period=entry.periods.find(p=>p.from<=pass.date&&pass.date<=p.to);
@@ -123,6 +123,6 @@ export function ambiguousCandidates(candidates){
 export const MAX_PRICED_OFFSET = 25;
 export function quoteCandidate(data,candidate,pass,category,isAmbiguous=false){
  const q=quotePass(data,candidate.point,pass,category);
- const crossing=isAmbiguous?"ambiguous":(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>MAX_PRICED_OFFSET)?"uncertainLocation":"probable";
+ const crossing=isAmbiguous?"ambiguous":candidate.crossingEvidence==="avo_operator_access"?"probable":(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>MAX_PRICED_OFFSET)?"uncertainLocation":"probable";
  return {...q,crossing};
 }

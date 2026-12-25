@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {parsePlaces,parseRoute,matchCandidates,civilDuration,googleMapsUrl} from "../js/route-core.mjs";
+import {parsePlaces,parseRoute,matchCandidates,matchAvoCandidates,civilDuration,googleMapsUrl} from "../js/route-core.mjs";
 test("filters geocoder to Chile, deduplicates and creates a readable label",()=>{
  const feature=(lon,countrycode)=>({geometry:{coordinates:[lon,-33.45]},properties:{name:"Plaza",city:"Santiago",country:"Chile",countrycode}});
  const p=parsePlaces({features:[feature(-70.66,"CL"),feature(-70.66,"CL"),feature(-70.67,"AR")]});
@@ -53,3 +53,6 @@ test("actual providencia-Lampa route: all eight crossings have rates, correct di
 test("actual El Salto-Recoleta route: opposite gantry not billed",()=>{assert.deepEqual(actual("el-salto-recoleta").map(x=>x.code),["P15","P13"]);});
 test("actual Costanera mainline: P8 alternative and unnecessary lateral ramps excluded, holiday rates priced",()=>{const c=actual("vitacura-pudahuel");assert.equal(c.filter(x=>x.code.startsWith("P8.")).length,1);assert.ok(c.every(x=>!["EP","EV","SB"].includes(x.code)&&x.q.state==="priced"&&x.q.crossing==="probable"));});
 test("actual Vespucio Sur route: five correctly oriented gates priced",()=>{const c=actual("la-florida-maipu");assert.equal(c.length,5);assert.ok(c.every(x=>x.q.state==="priced"&&x.q.crossing==="probable"));});
+
+test("actual AVO route resolves entry/exit and La Piramide area 2 separately",()=>{const r=parseRoute(JSON.parse(readFileSync(new URL("./fixtures/avo-route.json",import.meta.url))));const a=matchAvoCandidates(r,prices.matrixRecords["avo-i"]);assert.equal(a.unresolved,false);assert.deepEqual(a.candidates.map(x=>x.point.code),["P101 → P109","P110"]);assert.deepEqual(a.candidates.map(c=>quoteCandidate(prices,c,{date:"2026-12-25",time:"11:28",day:"friday"},"1").amountHundredths),[126900,26700]);});
+test("actual reverse AVO route uses Viaducto on-ramp, not the nearby mainline entry",()=>{const r=parseRoute(JSON.parse(readFileSync(new URL("./fixtures/avo-reverse.json",import.meta.url))));const a=matchAvoCandidates(r,prices.matrixRecords["avo-i"]);assert.equal(a.unresolved,false);assert.deepEqual(a.candidates.map(x=>x.point.code),["P202 → P211"]);assert.equal(quoteCandidate(prices,a.candidates[0],{date:"2026-12-25",time:"11:28",day:"friday"},"1").amountHundredths,216700);assert.equal(matchAvoCandidates(r,null).unresolved,true);assert.equal(actual("avo-reverse").length,0);});
