@@ -15,7 +15,7 @@ export function parsePlaces(data) {
     const p = f.properties ?? {}, c = f.geometry?.coordinates;
     if (!coordOK(c) || String(p.countrycode ?? '').toUpperCase() !== 'CL') continue;
     const street = [p.street,p.housenumber].filter(Boolean).join(' ');
-    const label = [...new Set([p.name,street,p.district,p.city,p.county,p.state,p.country].filter(Boolean))].join(', ');
+    const label = [...new Set([p.name,street,p.district,p.city,p.county,p.state,p.postcode,p.country].filter(Boolean))].join(', ');
     const key = c.slice(0,2).map(n=>n.toFixed(5)).join(',');
     if (!label || seen.has(key)) continue;
     seen.add(key); out.push({label, coordinates:c.slice(0,2)});

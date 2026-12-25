@@ -1,6 +1,8 @@
-import {parsePlaces,parseRoute,matchCandidates,matchAvoCandidates,civilDuration,returnDeparture,googleMapsUrl} from "./route-core.mjs?v=20261225-03";
+import {parsePlaces,parseRoute,matchCandidates,matchAvoCandidates,civilDuration,returnDeparture,googleMapsUrl} from "./route-core.mjs?v=20261225-08";
 import {fuelCost,passTime,quoteCandidate,directionHint,ambiguousCandidates} from "./cost-core.mjs?v=20261225-03";
 import {mapPointKey,portalNumbering,avoMapPoints,mapState} from "./portal-labels.mjs?v=20261225-07";
+import {interpretLocation,searchQueries,recoverPlusCode,postalArea} from "./location-core.mjs?v=20261225-08";
+import {offsetRoutePixels,routeArrows} from "./route-visuals.mjs?v=20261225-08";
 const $=id=>document.getElementById(id);
 const messages={
 es:{
@@ -26,10 +28,13 @@ Object.assign(messages.es,{shareResult:"Compartir resultado",copyResult:"Copiar 
 Object.assign(messages.en,{shareResult:"Share result",copyResult:"Copy summary",shareTitle:"Trip estimate",shareCopied:"Summary copied.",shareManual:"Copy the summary manually.",shareDisclaimer:"Experimental and educational estimate. Not official information.",shareTag:"TAG and tolls",shareDistance:"Distance",shareHypothetical:"Hypothetical scenario"});
 Object.assign(messages.es,{mapIncluded:"Incluidos en la estimación",mapReview:"Cruces detectados no incluidos",mapNumberHint:"Los números identifican ubicaciones, no el orden de paso. Acerca el mapa o usa «Ver en mapa» en el listado. Las líneas finas conectan las etiquetas desplazadas con su ubicación real.",viewOnMap:"Ver en mapa",viewInList:"Ver en listado",mapPointNumber:"Punto del mapa",mapNotOnRoute:"No detectado en esta ruta",mapPassIncluded:"Incluido",mapPassExcluded:"No incluido"});
 Object.assign(messages.en,{mapIncluded:"Included in the estimate",mapReview:"Detected crossings not included",mapNumberHint:"Numbers identify locations, not traversal order. Zoom in or use “View on map” in the list. Thin lines connect displaced labels to their real locations.",viewOnMap:"View on map",viewInList:"View in list",mapPointNumber:"Map point",mapNotOnRoute:"Not detected on this route",mapPassIncluded:"Included",mapPassExcluded:"Not included"});
+Object.assign(messages.es,{planHint:"Escribe una dirección, lugar, código postal, Plus Code o coordenadas GPS. También puedes elegir un punto en el mapa.",locationFormats:"Formatos: dirección o lugar, 7500000, -33.45, -70.66, Plus Code completo o corto + comuna, enlace largo de Google Maps. El código postal puede indicar solo un área aproximada.",originPlaceholder:"Dirección, código o coordenadas",destinationPlaceholder:"Dirección, código o coordenadas",privacy:"Prueba de uso ocasional: las búsquedas de texto y códigos postales se consultan en Photon; la base comunal aproximada es de GeoNames. Las coordenadas y Plus Codes completos se interpretan localmente; al simular, se envían las coordenadas a OSRM. No se guardan en este sitio ni se utiliza tráfico en vivo.",none:"No encontramos esa ubicación. Prueba sin el código postal de la dirección, con la comuna, coordenadas, Plus Code o elige un punto en el mapa.",invalidCoordinates:"Coordenadas no válidas. Usa latitud, longitud; por ejemplo -33.45, -70.66.",invalidPlus:"El Plus Code no es válido. Revisa sus caracteres.",shortPlusNeedsLocality:"El Plus Code es corto. Agrega la comuna o ciudad de referencia (ej.: H8XX+XX, Providencia) o usa el código completo.",shortLink:"El enlace es abreviado. Ábrelo en Google Maps y copia las coordenadas, el Plus Code o el enlace largo de un lugar.",unsupportedLink:"No se pudo identificar una ubicación en ese enlace. Copia las coordenadas o el Plus Code del lugar.",coordinatesLabel:"Coordenadas GPS",approxMapCenter:"Centro aproximado del mapa: confirma la ubicación",plusLabel:"Plus Code",postalExact:"Área del código postal (aproximada)",postalApprox:"Referencia comunal aproximada — no corresponde a un domicilio exacto",postalNotFound:"Código postal no encontrado. Usa la comuna, dirección, Plus Code o coordenadas.",pickOnMap:"Elegir en mapa",cancel:"Cancelar",pickOrigin:"Haz clic en el mapa para fijar el origen.",pickDestination:"Haz clic en el mapa para fijar el destino.",pickedLocation:"Punto elegido en mapa",routeOverlapHint:"Las líneas se separan visualmente cuando hay dos trayectos; las flechas indican el sentido. El cálculo utiliza la geometría original.",mapHint:"Cada trayecto muestra su color y sentido."});
+Object.assign(messages.en,{planHint:"Enter an address, place, postal code, Plus Code or GPS coordinates. You can also choose a point on the map.",locationFormats:"Formats: address or place, 7500000, -33.45, -70.66, full Plus Code or short code + municipality, long Google Maps place link. Postal codes may identify only an approximate area.",originPlaceholder:"Address, code or coordinates",destinationPlaceholder:"Address, code or coordinates",privacy:"Occasional-use trial: text and postal searches use Photon; approximate municipal data is from GeoNames. GPS coordinates and full Plus Codes are interpreted locally; simulation sends coordinates to OSRM. This site stores no locations and uses no live traffic.",none:"Location not found. Try the address without its postal code, municipality, coordinates, Plus Code or select a point on the map.",invalidCoordinates:"Invalid coordinates. Use latitude, longitude; for example -33.45, -70.66.",invalidPlus:"Invalid Plus Code. Check its characters.",shortPlusNeedsLocality:"A short Plus Code requires a reference municipality or city (e.g. H8XX+XX, Providencia), or use the full code.",shortLink:"This is a shortened link. Open it in Google Maps and copy the coordinates, Plus Code or long place link.",unsupportedLink:"No location could be identified in that link. Copy the place coordinates or Plus Code.",coordinatesLabel:"GPS coordinates",approxMapCenter:"Approximate map center: confirm the location",plusLabel:"Plus Code",postalExact:"Postal code area (approximate)",postalApprox:"Approximate municipal reference — not an exact address",postalNotFound:"Postal code not found. Use the municipality, address, Plus Code or coordinates.",pickOnMap:"Choose on map",cancel:"Cancel",pickOrigin:"Click the map to set the origin.",pickDestination:"Click the map to set the destination.",pickedLocation:"Point selected on map",routeOverlapHint:"Lines are visually separated when two journeys are shown; arrows indicate direction. Calculations use the original geometry.",mapHint:"Each journey shows its color and direction."});
 let language="es";try{language=localStorage.getItem("siteLanguage")==="en"?"en":"es"}catch{}
 const t=k=>messages[language][k]??k;
 const el=(name,cls,txt)=>{const e=document.createElement(name);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
 const address={origin:{query:"",results:[],choice:null,status:""},destination:{query:"",results:[],choice:null,status:""}};
+let pickMode=null,postalDataPromise=null;
 let tariffs=null,tariffFailed=false;
 let catalog=null,points=[],names=new Map(),route=null,returnRoute=null,returnRouteFailed=false,candidates=[],legMatches={},avoUnresolved=false,tariffMode="auto",map=null,markers=null,lines=null,tileError=false,loadFailed=false,busy=false,statusKey="",lastCall=0,markIndex=new Map();
 const cache=new Map(),crossingOverrides=new Map();
@@ -48,8 +53,8 @@ function normalize(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]
 function visible(){const q=normalize($("portalSearch").value).trim().split(/\s+/).filter(Boolean),c=$("concessionFilter").value;return points.filter(p=>(c==="all"||p.concession===c)&&q.every(x=>normalize(title(p)+" "+names.get(p.concession)+" "+direction(p)).includes(x)));}
 const isRound=()=>document.querySelector('input[name="tripMode"]:checked')?.value==="round";
 function updateStatus(k){statusKey=k;$("routeStatus").textContent=k?t(k):"";$("routeStatus").classList.toggle("error",["routeError","chooseBoth","lookupFailed","dateWarning","dateIncomplete","returnIncomplete","returnInvalid","returnRouteError"].includes(k));}
-function setBusy(v){busy=v;for(const id of ["simulate","originInput","destinationInput","originSearch","destinationSearch","originChoice","destinationChoice","clearRoute"])$(id).disabled=v;document.querySelectorAll('input[name="tripMode"]').forEach(e=>e.disabled=v);$("simulate").textContent=t(v?"busy":"simulate");updateShareAvailability();}
-function updateGoogle(){const o=$("originInput").value.trim(),d=$("destinationInput").value.trim(),a=$("googleLink");a.hidden=!(o&&d);if(!a.hidden)a.href=googleMapsUrl(o,d,isRound());}
+function setBusy(v){busy=v;for(const id of ["simulate","originInput","destinationInput","originSearch","destinationSearch","originChoice","destinationChoice","clearRoute"])$(id).disabled=v;document.querySelectorAll('input[name="tripMode"]').forEach(e=>e.disabled=v);$("simulate").textContent=t(v?"busy":"simulate");updateShareAvailability();updatePickControls();}
+function updateGoogle(){const googleValue=key=>{const p=chosen(key);return p?p.coordinates.slice().reverse().join(",") : $(key+"Input").value.trim();};const o=googleValue("origin"),d=googleValue("destination"),a=$("googleLink");a.hidden=!(o&&d);if(!a.hidden)a.href=googleMapsUrl(o,d,isRound());}
 function setLanguage(v){language=v==="en"?"en":"es";document.documentElement.lang=language;try{localStorage.setItem("siteLanguage",language)}catch{}document.querySelectorAll("[data-l]").forEach(e=>e.textContent=t(e.dataset.l));document.querySelectorAll("[data-lp]").forEach(e=>e.placeholder=t(e.dataset.lp));$("langEs").setAttribute("aria-pressed",String(language==="es"));$("langEn").setAttribute("aria-pressed",String(language==="en"));for(const key of Object.keys(address))renderAddress(key);setBusy(busy);updateStatus(statusKey);render();}
 function renderAddress(key){
  const a=address[key],s=$(key+"Choice");s.replaceChildren();s.hidden=!a.results.length;
@@ -58,30 +63,90 @@ function renderAddress(key){
 }
 function chosen(key){const a=address[key];return a.choice===null?null:a.results[a.choice]??null;}
 function invalidate(){route=null;returnRoute=null;returnRouteFailed=false;candidates=[];legMatches={};avoUnresolved=false;crossingOverrides.clear();updateStatus("");render();}
-function edit(key){const a=address[key];a.query="";a.results=[];a.choice=null;a.status="";renderAddress(key);updateGoogle();invalidate();}
+function edit(key){cancelMapPick();const a=address[key];a.query="";a.results=[];a.choice=null;a.status="";renderAddress(key);updateGoogle();invalidate();}
 async function request(url){
  // Explicit requests only; at most one every 1.1 sec per browser tab.
  const delay=Math.max(0,1100-(Date.now()-lastCall));if(delay)await new Promise(r=>setTimeout(r,delay));lastCall=Date.now();
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
  try{const r=await fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"strict-origin-when-cross-origin"});if(!r.ok)throw Error("HTTP "+r.status);return await r.json();}finally{clearTimeout(timeout);}
 }
+function coordinatesText(c){return c.slice().reverse().map(v=>Number(v.toFixed(6))).join(", ");}
+async function photonSearch(q){
+ for(const query of searchQueries(q).slice(0,2)){
+  const url=new URL("https://photon.komoot.io/api/");
+  url.search=new URLSearchParams({q:query+", Chile",limit:"8",countrycode:"CL",lat:"-33.45",lon:"-70.65",lang:"default"});
+  const results=parsePlaces(await request(url));if(results.length)return results;
+ }
+ return [];
+}
+async function localPostal(code){
+ if(!postalDataPromise)postalDataPromise=fetch("data/chile-postal-areas.json?v=20261225-08").then(r=>{if(!r.ok)throw Error("postal data");return r.json()}).catch(()=>{postalDataPromise=null;return null});
+ return postalArea(await postalDataPromise,code);
+}
+async function resolvePostal(spec){
+ let exact=[];
+ // A code ending in 0000 identifies a municipality; use its local approximate reference first.
+ const local=await localPostal(spec.code);
+ if(!local||!spec.code.endsWith("0000")){
+  try{
+   const url=new URL("https://photon.komoot.io/structured");
+   url.search=new URLSearchParams({postcode:spec.code,countrycode:"CL",limit:"8"});
+   const d=await request(url);
+   exact=parsePlaces({features:(d.features??[]).filter(f=>String(f.properties?.postcode??f.properties?.name??"")===spec.code)});
+  }catch(e){if(!local)throw e;}
+ }
+ if(exact.length)return exact.map(p=>({...p,label:spec.code+" · "+p.label+" · "+t("postalExact"),requiresConfirmation:true}));
+ return local?[{coordinates:local.coordinates,label:spec.code+" · "+local.name+", "+local.region+" · "+t("postalApprox"),requiresConfirmation:true}]:[];
+}
+async function resolveLocation(spec){
+ if(spec.kind==="coordinates")return [{coordinates:spec.coordinates,label:t(spec.approximate?"approxMapCenter":"coordinatesLabel")+" · "+coordinatesText(spec.coordinates),requiresConfirmation:!!spec.approximate}];
+ if(spec.kind==="plusFull")return [{coordinates:spec.coordinates,label:t("plusLabel")+" "+spec.code+" · "+coordinatesText(spec.coordinates),requiresConfirmation:!!spec.approximate}];
+ if(spec.kind==="postal")return resolvePostal(spec);
+ if(spec.kind==="plusShort"){
+  const places=await photonSearch(spec.locality),seen=new Set(),out=[];
+  for(const p of places){const recovered=recoverPlusCode(spec.code,p.coordinates[1],p.coordinates[0]);if(!recovered)continue;const key=coordinatesText(recovered.coordinates);if(seen.has(key))continue;seen.add(key);out.push({coordinates:recovered.coordinates,label:t("plusLabel")+" "+spec.code+" · "+p.label+" · "+key,requiresConfirmation:true});}
+  return out;
+ }
+ if(spec.kind==="text")return photonSearch(spec.query.slice(0,220));
+ return [];
+}
 async function lookup(key){
  const a=address[key],q=$(key+"Input").value.trim();
  if(q.length<3){a.status="addressRequired";renderAddress(key);return false;}
  if(a.query===q&&a.results.length){return true;}
  a.query=q;a.results=[];a.choice=null;a.status="searching";renderAddress(key);
+ const spec=interpretLocation(q);
+ if(["invalidCoordinates","invalidPlus","shortPlusNeedsLocality","shortLink","unsupportedLink"].includes(spec.kind)){a.status=spec.kind;renderAddress(key);return false;}
  try{
-  const cacheKey=normalize(q);let results=cache.get(cacheKey);
-  if(!results){const url=new URL("https://photon.komoot.io/api/");url.search=new URLSearchParams({q:q+", Chile",limit:"8",lat:"-33.45",lon:"-70.65",lang:"default"});results=parsePlaces(await request(url));if(cache.size>=20)cache.delete(cache.keys().next().value);if(results.length)cache.set(cacheKey,results);}
-  a.results=results;a.choice=results.length===1?0:null;a.status=results.length===0?"none":results.length>1?"choose":"";renderAddress(key);render();return results.length>0;
+  const cacheKey=language+"|"+q;let results=cache.get(cacheKey);
+  if(!results){results=await resolveLocation(spec);if(cache.size>=20)cache.delete(cache.keys().next().value);if(results.length)cache.set(cacheKey,results);}
+  a.results=results;a.choice=results.length===1&&!results[0].requiresConfirmation?0:null;a.status=results.length===0?(spec.kind==="postal"?"postalNotFound":"none"):a.choice===null?"choose":"";renderAddress(key);updateGoogle();render();return results.length>0;
  }catch(e){a.status="addressError";renderAddress(key);return false;}
 }
-async function explicitLookup(key){if(busy)return;setBusy(true);try{invalidate();await lookup(key);}finally{setBusy(false);}}
+function updatePickControls(){
+ for(const key of ["origin","destination"])$(key+"Pick").disabled=busy||!map;
+ $("mapPickBar").hidden=!pickMode;
+ $("mapPickStatus").textContent=pickMode?t(pickMode==="origin"?"pickOrigin":"pickDestination"):"";
+ $("tagMap").classList.toggle("picking-location",!!pickMode);
+}
+function cancelMapPick(){pickMode=null;updatePickControls();}
+function startMapPick(key){
+ if(!map||busy)return;pickMode=key;map.closePopup();updatePickControls();
+ $("tagMap").scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+}
+function selectMapPoint(event){
+ if(!pickMode||busy)return;
+ const key=pickMode,c=[Number(event.latlng.lng.toFixed(6)),Number(event.latlng.lat.toFixed(6))],q=coordinatesText(c);
+ cancelMapPick();$(key+"Input").value=q;
+ Object.assign(address[key],{query:q,results:[{coordinates:c,label:t("pickedLocation")+" · "+q}],choice:0,status:""});
+ renderAddress(key);updateGoogle();invalidate();fit();$(key+"Input").focus({preventScroll:true});$(key+"Input").scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+}
+async function explicitLookup(key){if(busy)return;cancelMapPick();setBusy(true);try{invalidate();await lookup(key);}finally{setBusy(false);}}
 function readTime(){return civilDuration($("departureDate").value,$("departureTime").value,$("arrivalDate").value,$("arrivalTime").value);}
 function readReturnTime(){return returnDeparture($("departureDate").value,$("departureTime").value,$("arrivalDate").value,$("arrivalTime").value,route?.duration,$("returnDate").value,$("returnTime").value);}
 function updateTime(){
  const d=readTime();$("timeHint").textContent=d.state==="invalid"?t("dateWarning"):d.state==="incomplete"?t("dateIncomplete"):d.state==="valid"?t("timeMinutes")+fmt(d.minutes)+t("timeUnit")+" · "+t("dateOptional"):d.state==="departure"?t("dateDeparture"):t("dateOptional");
- $("returnFields").hidden=!isRound();$("returnLegend").hidden=!isRound()||!returnRoute;
+ $("returnFields").hidden=!isRound();$("routeLegend").hidden=!route;$("returnLegend").hidden=!isRound()||!returnRoute;$("routeOverlapHint").hidden=!isRound()||!returnRoute;
  const back=readReturnTime();$("returnTimeHint").textContent=back.state==="incomplete"?t("returnIncomplete"):back.state==="invalid"?t("returnInvalid"):back.state==="valid"&&back.automatic?t("returnEstimated")+back.date+" "+back.time:t("returnDefault");
 }
 async function getRoute(a,b){
@@ -89,7 +154,7 @@ async function getRoute(a,b){
  return parseRoute(await request("https://router.project-osrm.org/route/v1/driving/"+path+"?overview=full&geometries=geojson&steps=true&alternatives=false"));
 }
 async function simulate(event){
- event.preventDefault();if(busy)return;
+ event.preventDefault();if(busy)return;cancelMapPick();
  const time=readTime();if(["invalid","incomplete"].includes(time.state)){updateStatus(time.state==="invalid"?"dateWarning":"dateIncomplete");return;}
  if(isRound()){
   const back=readReturnTime();if(["invalid","incomplete"].includes(back.state)){updateStatus(back.state==="invalid"?"returnInvalid":"returnIncomplete");return;}
@@ -98,7 +163,7 @@ async function simulate(event){
  try{
   for(const key of ["origin","destination"])if(!chosen(key))await lookup(key);
   const o=chosen("origin"),d=chosen("destination");
-  if(!o||!d){updateStatus(Object.values(address).some(a=>["none","addressError","addressRequired"].includes(a.status))?"lookupFailed":"chooseBoth");return;}
+  if(!o||!d){updateStatus(Object.values(address).some(a=>["none","addressError","addressRequired","invalidCoordinates","invalidPlus","shortPlusNeedsLocality","shortLink","unsupportedLink","postalNotFound"].includes(a.status))?"lookupFailed":"chooseBoth");return;}
   updateStatus("routing");
   route=await getRoute(o,d);
   if(isRound()){
@@ -335,8 +400,26 @@ function renderMarkers(){
   marker.bindPopup(()=>popup(p));markIndex.set(key,{marker,p});
  }
 }
-function renderLine(){if(!map||!lines)return;lines.clearLayers();for(const [key,type,label] of [["origin","endpoint-a","A"],["destination","endpoint-b","B"]]){const p=chosen(key);if(p)L.marker([p.coordinates[1],p.coordinates[0]],{icon:markerIcon(type,label,29),interactive:false,zIndexOffset:500}).addTo(lines);}
- if(route)L.polyline(route.coords.map(c=>[c[1],c[0]]),{color:"#245fca",weight:5,opacity:.9,interactive:false}).addTo(lines);if(isRound()&&returnRoute)L.polyline(returnRoute.coords.map(c=>[c[1],c[0]]),{color:"#d97706",weight:4,dashArray:"8 8",opacity:.9,interactive:false}).addTo(lines);}
+function renderLine(){
+ if(!map||!lines)return;lines.clearLayers();
+ const hasReturn=!!(isRound()&&returnRoute),zoom=map.getZoom(),journeys=[];
+ for(const [leg,r,color] of [["outbound",route,"#1558bd"],["return",hasReturn?returnRoute:null,"#cc6415"]]){
+  if(!r)continue;
+  const projected=r.coords.map(c=>{const p=map.project([c[1],c[0]],zoom);return [p.x,p.y]});
+  // Each leg is offset to its right in screen space, separating opposite directions.
+  const shifted=offsetRoutePixels(projected,hasReturn?6:0);
+  const ll=shifted.map(p=>map.unproject(L.point(...p),zoom));
+  journeys.push({leg,color,ll,shifted});
+ }
+ for(const j of journeys)L.polyline(j.ll,{pane:"travelRoutes",className:"trip-halo",color:"#fff",weight:10,opacity:.95,interactive:false,lineCap:"round",lineJoin:"round"}).addTo(lines);
+ for(const j of journeys)L.polyline(j.ll,{pane:"travelRoutes",className:"trip-stroke trip-"+j.leg,color:j.color,weight:6,opacity:1,interactive:false,lineCap:"round",lineJoin:"round",...(j.leg==="return"?{dashArray:"12 8"}:{})}).addTo(lines);
+ for(const j of journeys)for(const arrow of routeArrows(j.shifted)){
+  const glyph=el("span","trip-direction "+j.leg);glyph.style.transform="rotate("+arrow.angle+"deg)";
+  const icon=L.divIcon({className:"trip-arrow-icon",html:glyph,iconSize:[17,17],iconAnchor:[8.5,8.5]});
+  L.marker(map.unproject(L.point(...arrow.point),zoom),{pane:"travelDirections",icon,interactive:false,keyboard:false}).addTo(lines);
+ }
+ for(const [key,type,label] of [["origin","endpoint-a","A"],["destination","endpoint-b","B"]]){const p=chosen(key);if(p)L.marker([p.coordinates[1],p.coordinates[0]],{icon:markerIcon(type,label,29),interactive:false,zIndexOffset:500}).addTo(lines);}
+}
 function locate(p,preferredKey){
  if(!map)return;
  map.setView([p.lat,p.lon],16,{animate:false});
@@ -351,13 +434,14 @@ function render(){renderRoute();renderRows();renderLine();renderMapStatus();upda
 function initMap(){
  if(!window.L){$("mapFallback").textContent=t("mapUnavailable");$("fitMap").disabled=true;render();return;}
  $("mapFallback").remove();map=L.map("tagMap",{scrollWheelZoom:false}).setView([-33.45,-70.65],11);
+ map.createPane("travelRoutes").style.zIndex="390";map.createPane("travelDirections").style.zIndex="430";map.on("click",selectMapPoint);
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).on("tileerror",()=>{tileError=true;renderMapStatus()}).on("load",()=>renderMapStatus()).addTo(map);
- markers=L.layerGroup().addTo(map);lines=L.layerGroup().addTo(map);map.on("zoomend",renderMarkers);render();fit();
+ markers=L.layerGroup().addTo(map);lines=L.layerGroup().addTo(map);map.on("zoomend",()=>{renderMarkers();renderLine();});updatePickControls();render();fit();
 }
 async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.publicationStatus!=="GEOGRAPHIC_CANDIDATES"||!Array.isArray(d.points)||d.points.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||p.approvedForCalculation!==false)||new Set(d.points.map(p=>p.id)).size!==d.points.length)throw Error("invalid data");catalog=d;points=d.points.map(p=>({...p,directionHint:directionHint(p)}));pointNumbers=portalNumbering(points,tariffs?.matrixRecords?.["avo-i"]);names=new Map(d.coverage.map(c=>[c.id,c.name]));for(const c of d.coverage){const option=el("option","",c.name);option.value=c.id;$("concessionFilter").append(option)}if(route)recomputeCandidates();render();fit()}catch(e){loadFailed=true;render();console.warn("Geographic catalogue unavailable",e);}}
 async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;pointNumbers=portalNumbering(points,tariffs?.matrixRecords?.["avo-i"]);if(route)recomputeCandidates();render();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
-for(const key of ["origin","destination"]){$(key+"Input").addEventListener("input",()=>edit(key));$(key+"Search").onclick=()=>explicitLookup(key);$(key+"Choice").onchange=()=>{const a=address[key],v=$(key+"Choice").value;a.choice=v===""?null:Number(v);a.status="";renderAddress(key);invalidate();fit();};}
-$("tripForm").addEventListener("submit",simulate);
+for(const key of ["origin","destination"]){$(key+"Input").addEventListener("input",()=>edit(key));$(key+"Search").onclick=()=>explicitLookup(key);$(key+"Pick").onclick=()=>startMapPick(key);$(key+"Choice").onchange=()=>{const a=address[key],v=$(key+"Choice").value;a.choice=v===""?null:Number(v);a.status="";renderAddress(key);updateGoogle();invalidate();fit();};}
+$("tripForm").addEventListener("submit",simulate);$("cancelPick").onclick=cancelMapPick;
 $("shareResult").onclick=shareResult;$("copyResult").onclick=()=>{const summary=resultSummary();if(summary){clearShareFeedback();copyResult(summary);}};
 $("clearRoute").onclick=()=>{if(busy)return;for(const key of ["origin","destination"]){$(key+"Input").value="";edit(key);}for(const id of ["arrivalDate","arrivalTime","returnDate","returnTime","fuelPrice","fuelEfficiency"])$(id).value="";$("vehicleCategory").value="1";document.querySelector('input[name="tripMode"][value="one"]').checked=true;tariffMode="auto";defaultDeparture();cache.clear();invalidate();fit();};
 $("langEs").onclick=()=>setLanguage("es");$("langEn").onclick=()=>setLanguage("en");$("fitMap").onclick=fit;$("portalSearch").addEventListener("input",renderRows);$("concessionFilter").addEventListener("change",renderRows);for(const id of ["departureDate","departureTime","arrivalDate","arrivalTime","returnDate","returnTime"])$(id).addEventListener("input",()=>{updateTime();renderRoute();});
