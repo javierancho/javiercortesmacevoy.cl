@@ -5,34 +5,50 @@
 <meta name="robots" content="noindex"><title>Calculadora de TAG y peajes | Javier Cortés Mac Evoy</title>
 <link rel="stylesheet" href="../../assets/css/home.css?v=20261224-02">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-<link rel="stylesheet" href="css/map.css?v=20261224-01">
+<link rel="stylesheet" href="css/map.css?v=20261224-03">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-<script type="module" src="js/map-app.mjs?v=20261224-02"></script>
+<script type="module" src="js/map-app.mjs?v=20261224-03"></script>
 </head>
 <body>
 <main class="shell tag-page">
 <header class="tag-header"><a class="back" href="../../" data-l="back">← Volver a herramientas</a><div class="language-switch" role="group" aria-label="Idioma"><button type="button" id="langEs" aria-pressed="true">ES</button><button type="button" id="langEn" aria-pressed="false">EN</button></div></header>
-<section class="tag-intro"><div><span class="tag-status" data-l="status">Versión beta</span><h1 data-l="title">Calculadora de TAG y peajes</h1><p data-l="intro">Prepara tu recorrido seleccionando los puntos de cobro que atravesarás.</p></div><div class="tag-stat"><strong id="pointCount">—</strong><span data-l="locations">ubicaciones disponibles</span></div></section>
-<p class="tag-notice" data-l="notice">Versión de revisión geográfica. Se puede preparar un recorrido, pero los costos todavía no se calculan: las identidades y tarifas necesitan validación.</p>
-<div class="tag-layout">
-<section class="tag-card"><div class="card-heading"><div><h2 data-l="map">Mapa de pórticos y peajes</h2><p data-l="mapHint">Usa los botones para indicar origen, destino y puntos de cobro.</p></div><button class="secondary" type="button" id="fitMap" data-l="fit">Ver todos</button></div>
-<div class="map-toolbar" role="group" aria-label="Modo de selección"><button type="button" class="mode" id="modePortal" aria-pressed="true" data-l="portals">Puntos de cobro</button><button type="button" class="mode" id="modeOrigin" aria-pressed="false" data-l="markOrigin">Marcar origen</button><button type="button" class="mode" id="modeDestination" aria-pressed="false" data-l="markDestination">Marcar destino</button></div>
-<div id="tagMap" class="tag-map" role="region" aria-label="Mapa interactivo"><p id="mapFallback" data-l="loading">Cargando mapa…</p></div>
-<p class="small" id="mapStatus" aria-live="polite"></p><div class="legend"><span><i class="dot mop"></i>DGC–MOP</span><span><i class="dot operator"></i><span data-l="operator">Concesionaria</span></span><span><i class="dot osm"></i>OSM</span><span><i class="dot chosen"></i><span data-l="selected">Seleccionado</span></span></div>
-<p class="source"><a href="https://rest-sit.mop.gob.cl/arcgis/rest/services/CCOP/INFRA_DGC/MapServer/3" target="_blank" rel="noopener">DGC–MOP</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://web.costaneranorte.cl/autopista/mapa/" target="_blank" rel="noopener">Costanera Norte</a> · <a href="https://www.vespuciosur.cl/autopista/mapa/" target="_blank" rel="noopener">Vespucio Sur</a></p>
-</section>
-<aside class="tag-card"><div class="card-heading"><h2 data-l="route">Mi recorrido</h2><button class="text-btn" type="button" id="clearRoute" data-l="clear">Limpiar</button></div>
-<div class="route-box"><div class="endpoint"><b class="endpoint-tag origin">A</b><div><strong data-l="origin">Origen</strong><p id="originValue">Sin seleccionar</p></div></div><ol id="selectedRoute" class="route-list"></ol><p id="routeEmpty" class="small" data-l="emptyRoute">Agrega los puntos en el orden en que los cruzarás.</p><div class="endpoint"><b class="endpoint-tag destination">B</b><div><strong data-l="destination">Destino</strong><p id="destinationValue">Sin seleccionar</p></div></div></div>
-<p class="count-line"><strong id="selectedCount">0</strong> <span data-l="crossings">pasadas seleccionadas</span></p>
-<p class="small" data-l="routeNote">La línea es esquemática; no representa una ruta vial ni un itinerario sugerido.</p>
-<div class="time-form"><label for="departure" data-l="departure">Fecha y hora de salida</label><input id="departure" type="datetime-local"><label for="arrival" data-l="arrival">Fecha y hora de llegada</label><input id="arrival" type="datetime-local"><p class="small" id="timeHint" aria-live="polite"></p></div>
-<button class="primary" type="button" id="calcButton" disabled data-l="pending">Calcular costo (pendiente)</button></aside>
+<section class="tag-intro"><div><span class="tag-status" data-l="status">Versión beta</span><h1 data-l="title">Calculadora de TAG y peajes</h1><p data-l="intro">Ingresa el origen y destino para simular tu recorrido.</p></div><div class="tag-stat"><strong id="pointCount">—</strong><span data-l="locations">ubicaciones disponibles</span></div></section>
+<section class="tag-card planner">
+<div class="card-heading"><div><h2 data-l="plan">Planifica tu viaje</h2><p data-l="planHint">Escribe la calle, número y comuna, o un lugar conocido de Chile.</p></div><button type="button" class="text-btn" id="clearRoute" data-l="clear">Limpiar</button></div>
+<form id="tripForm">
+<div class="address-grid">
+<div class="address-field"><label for="originInput" data-l="origin">Dirección de inicio</label><div class="address-control"><input id="originInput" type="text" maxlength="220" autocomplete="off" placeholder="Ej.: Plaza de Armas, Santiago" data-lp="originPlaceholder" required><button type="button" id="originSearch" class="secondary" data-l="searchAddress">Buscar</button></div><select id="originChoice" hidden aria-label="Coincidencias de origen"></select><p id="originStatus" class="small search-status" aria-live="polite"></p></div>
+<div class="address-field"><label for="destinationInput" data-l="destination">Dirección de destino</label><div class="address-control"><input id="destinationInput" type="text" maxlength="220" autocomplete="off" placeholder="Ej.: Aeropuerto de Santiago, Pudahuel" data-lp="destinationPlaceholder" required><button type="button" id="destinationSearch" class="secondary" data-l="searchAddress">Buscar</button></div><select id="destinationChoice" hidden aria-label="Coincidencias de destino"></select><p id="destinationStatus" class="small search-status" aria-live="polite"></p></div>
 </div>
-<section class="tag-card inventory"><div class="card-heading"><div><h2 data-l="inventory">Catálogo de ubicaciones</h2><p id="coverage"></p></div><span id="lastCheck" class="small"></span></div>
-<div class="filters"><div><label for="portalSearch" data-l="search">Buscar punto de cobro</label><input id="portalSearch" type="search" placeholder="Código, autopista o tramo" data-lp="placeholder"></div><div><label for="concessionFilter" data-l="concession">Concesión</label><select id="concessionFilter"><option value="all" data-l="all">Todas</option></select></div></div>
+<div class="schedule-grid">
+<fieldset><legend data-l="departure">Salida</legend><div class="date-grid"><div><label for="departureDate" data-l="date">Fecha</label><input id="departureDate" type="date"></div><div><label for="departureTime" data-l="time">Hora</label><input id="departureTime" type="time"></div></div></fieldset>
+<fieldset><legend data-l="arrival">Llegada (opcional)</legend><div class="date-grid"><div><label for="arrivalDate" data-l="date">Fecha</label><input id="arrivalDate" type="date"></div><div><label for="arrivalTime" data-l="time">Hora</label><input id="arrivalTime" type="time"></div></div></fieldset>
+</div>
+<p id="timeHint" class="small" aria-live="polite"></p>
+<div class="planner-actions"><button type="submit" id="simulate" class="primary" data-l="simulate">Simular ruta</button><a id="googleLink" class="external-route" target="_blank" rel="noopener noreferrer" hidden data-l="openGoogle">Comparar en Google Maps</a></div>
+<p id="routeStatus" role="status" class="result-status"></p>
+<p class="small provider-note"><span data-l="privacy">Prueba de uso ocasional: al buscar, las direcciones se envían a Photon; al simular, las coordenadas se envían a OSRM. No se guardan en este sitio. No hay tráfico en tiempo real.</span> <a href="https://github.com/komoot/photon#demo-server" target="_blank" rel="noopener noreferrer">Photon</a> · <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">OSRM/FOSSGIS</a></p>
+</form>
+</section>
+<div class="tag-layout">
+<section class="tag-card"><div class="card-heading"><div><h2 data-l="map">Mapa del recorrido</h2><p data-l="mapHint">La ruta vial se dibujará automáticamente al simular.</p></div><button class="secondary" type="button" id="fitMap" data-l="fit">Centrar mapa</button></div>
+<div id="tagMap" class="tag-map" role="region" aria-label="Mapa interactivo"><p id="mapFallback" data-l="loading">Cargando mapa…</p></div>
+<p class="small" id="mapStatus" aria-live="polite"></p><div class="legend"><span><i class="dot chosen"></i><span data-l="selected">Pórtico cercano a la ruta</span></span><span><i class="dot other-portal"></i><span data-l="other">Otros pórticos</span></span></div>
+<p class="source"><a href="https://rest-sit.mop.gob.cl/arcgis/rest/services/CCOP/INFRA_DGC/MapServer/3" target="_blank" rel="noopener">DGC–MOP</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" data-l="fixMap">Corregir mapa</a> · <a href="https://web.costaneranorte.cl/autopista/mapa/" target="_blank" rel="noopener">Costanera Norte</a> · <a href="https://www.vespuciosur.cl/autopista/mapa/" target="_blank" rel="noopener">Vespucio Sur</a></p>
+</section>
+<aside class="tag-card"><div class="card-heading"><h2 data-l="route">Resultados de la simulación</h2></div>
+<div class="route-metrics"><div><span data-l="distance">Distancia</span><strong id="routeDistance">—</strong></div><div><span data-l="duration">Duración estimada</span><strong id="routeDuration">—</strong></div></div>
+<div class="route-box"><div class="endpoint"><b class="endpoint-tag origin">A</b><div><strong data-l="originShort">Origen</strong><p id="originValue">Sin definir</p></div></div><ol id="selectedRoute" class="route-list"></ol><p id="routeEmpty" class="small" data-l="emptyRoute">Simula una ruta para identificar pórticos cercanos.</p><div class="endpoint"><b class="endpoint-tag destination">B</b><div><strong data-l="destinationShort">Destino</strong><p id="destinationValue">Sin definir</p></div></div></div>
+<p class="count-line"><strong id="selectedCount">—</strong> <span data-l="crossings">coincidencias geográficas</span></p>
+<p class="small" data-l="routeNote">Los pórticos a 45 m o menos del trayecto son candidatos, no cruces confirmados. Pueden existir coincidencias en vías paralelas, duplicados por sentido o pórticos faltantes.</p>
+<button class="primary" type="button" id="calcButton" disabled data-l="pending">Calcular costo (pendiente)</button>
+<p class="small" data-l="costNote">Las tarifas y los sentidos de circulación aún requieren validación.</p></aside>
+</div>
+<details class="tag-card inventory"><summary data-l="inventory">Catálogo y cobertura de pórticos</summary><div class="card-heading catalogue-heading"><div><p id="coverage"></p></div><span id="lastCheck" class="small"></span></div>
+<div class="filters"><div><label for="portalSearch" data-l="search">Buscar pórtico</label><input id="portalSearch" type="search" placeholder="Código, autopista o tramo" data-lp="placeholder"></div><div><label for="concessionFilter" data-l="concession">Concesión</label><select id="concessionFilter"><option value="all" data-l="all">Todas</option></select></div></div>
 <p id="dataStatus" class="small" aria-live="polite" data-l="loadingData">Cargando datos geográficos…</p>
 <div class="table-wrap"><table><thead><tr><th data-l="point">Punto / tramo</th><th data-l="concession">Concesión</th><th data-l="direction">Sentido</th><th data-l="match">Vínculo tarifario</th><th><span class="visually-hidden" data-l="actions">Acciones</span></th></tr></thead><tbody id="portalRows"></tbody></table></div>
-<details><summary data-l="coverageTitle">Cobertura por concesión y datos pendientes</summary><ul id="coverageList"></ul><p data-l="coverageNote" class="small">Las asociaciones son candidatas, no constituyen una validación del cobro. Sin ubicación o identidad confirmadas, no se estima una tarifa.</p></details>
-</section>
+<details><summary data-l="coverageTitle">Cobertura por concesión y datos pendientes</summary><ul id="coverageList"></ul><p data-l="coverageNote" class="small">Las asociaciones no constituyen una validación del cobro.</p></details>
+</details>
 </main>
 </body></html>
