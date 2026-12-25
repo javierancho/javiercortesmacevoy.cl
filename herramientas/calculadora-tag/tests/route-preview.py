@@ -49,6 +49,31 @@ with sync_playwright() as pw:
     assert page.locator("#departureTime").get_attribute("type")=="time"
     assert page.locator("#arrivalDate").get_attribute("type")=="date"
     assert page.locator("#arrivalTime").get_attribute("type")=="time"
+    # Location formats are handled before making a geocoding request.
+    page.fill("#originInput","-33.45, -70.66")
+    page.click("#originSearch")
+    page.wait_for_function("document.querySelector('#originStatus').textContent.includes('Coordenadas GPS')")
+    page.fill("#destinationInput","https://www.google.com/maps/place/Foo/@-33.4,-70.6,15z/data=!3d-33.45!4d-70.66")
+    page.click("#destinationSearch")
+    page.wait_for_function("document.querySelector('#destinationStatus').textContent.includes('-33.45, -70.66')")
+    page.fill("#originInput","7500000")
+    page.click("#originSearch")
+    page.wait_for_function("document.querySelector('#originChoice').options.length===2")
+    assert page.locator("#originChoice").input_value()==""
+    assert "Providencia" in page.locator("#originChoice option").last.text_content()
+    assert "aproximada" in page.locator("#originChoice option").last.text_content()
+    page.select_option("#originChoice","0")
+    page.fill("#destinationInput","56RM0000+")
+    page.click("#destinationSearch")
+    page.wait_for_function("document.querySelector('#destinationChoice').options.length===2")
+    assert "Plus Code" in page.locator("#destinationChoice option").last.text_content()
+    page.fill("#destinationInput","9G8F+6W")
+    page.click("#destinationSearch")
+    page.wait_for_function("document.querySelector('#destinationStatus').textContent.includes('comuna')")
+    page.fill("#destinationInput","https://maps.app.goo.gl/abc")
+    page.click("#destinationSearch")
+    page.wait_for_function("document.querySelector('#destinationStatus').textContent.includes('abreviado')")
+    page.click("#clearRoute")
     page.fill("#originInput","origen ambiguo")
     page.fill("#destinationInput","destino")
     page.click("#simulate")
@@ -294,6 +319,26 @@ with sync_playwright() as pw:
         num=map_page.locator("#returnSelectedRoute .route-num").first.inner_text()
         map_page.wait_for_function("(() => {const n=document.querySelector('.leaflet-popup-content .map-popup-number');return n?.textContent==="+json.dumps(num)+";})()")
         assert map_page.locator(".leaflet-popup-content .map-popup-number").inner_text()==num
+        # Distinct route lines, directional arrows and exact endpoint selection by map click.
+        map_page.wait_for_function("document.querySelector('.trip-stroke.trip-outbound') && document.querySelector('.trip-stroke.trip-return')")
+        assert map_page.locator(".outbound-swatch").is_visible()
+        assert map_page.locator(".return-swatch").is_visible()
+        assert map_page.locator(".trip-stroke.trip-outbound").get_attribute("stroke")=="#1558bd"
+        assert map_page.locator(".trip-stroke.trip-return").get_attribute("stroke")=="#cc6415"
+        assert map_page.locator(".trip-direction.outbound").count()>0
+        assert map_page.locator(".trip-direction.return").count()>0
+        map_page.click("#originPick")
+        assert map_page.locator("#mapPickBar").is_visible()
+        map_page.click("#cancelPick")
+        assert not map_page.locator("#mapPickBar").is_visible()
+        map_page.click("#destinationPick")
+        # Click a bare part of the map (tiles are disabled in this fixture).
+        pos=map_page.locator("#tagMap").evaluate("""el=>{const b=el.getBoundingClientRect();for(let y=85;y<b.height-40;y+=27)for(let x=75;x<b.width-40;x+=27){const hit=document.elementFromPoint(b.left+x,b.top+y);if(hit&&el.contains(hit)&&!hit.closest('.leaflet-marker-icon,.leaflet-popup,.leaflet-control'))return {x,y};}return null;}""")
+        assert pos
+        map_page.locator("#tagMap").click(position=pos,force=True)
+        map_page.wait_for_function("document.querySelector('#destinationStatus').textContent.includes('Punto elegido en mapa')")
+        assert not map_page.locator("#mapPickBar").is_visible()
+        assert "," in map_page.locator("#destinationInput").input_value()
         map_page.close()
     if temp_assets:temp_assets.cleanup()
     browser.close()
