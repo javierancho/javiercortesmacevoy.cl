@@ -5,14 +5,15 @@
 <meta name="robots" content="noindex"><title>Calculadora de TAG y peajes | Javier Cortés Mac Evoy</title>
 <link rel="stylesheet" href="../../assets/css/home.css?v=20261224-02">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-<link rel="stylesheet" href="css/map.css?v=20261225-03">
+<link rel="stylesheet" href="css/map.css?v=20261225-04">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-<script type="module" src="js/map-app.mjs?v=20261225-03"></script>
+<script type="module" src="js/map-app.mjs?v=20261225-04"></script>
 </head>
 <body>
 <main class="shell tag-page">
 <header class="tag-header"><a class="back" href="../../" data-l="back">← Volver a herramientas</a><div class="language-switch" role="group" aria-label="Idioma"><button type="button" id="langEs" aria-pressed="true">ES</button><button type="button" id="langEn" aria-pressed="false">EN</button></div></header>
 <section class="tag-intro"><div><span class="tag-status" data-l="status">Versión beta</span><h1 data-l="title">Calculadora de TAG y peajes</h1><p data-l="intro">Ingresa el origen y destino para simular tu recorrido.</p></div><div class="tag-stat"><strong id="pointCount">—</strong><span data-l="locations">ubicaciones disponibles</span></div></section>
+<aside class="experimental-note" aria-labelledby="experimentalHeading"><strong id="experimentalHeading" data-l="experimentalHeading">Uso exclusivamente experimental y educativo</strong><p><span data-l="experimentalText">Esta herramienta es un desarrollo independiente y no constituye una fuente oficial de información. Las rutas, tarifas y costos calculados son estimaciones orientativas y pueden diferir de los cobros reales. Para confirmar los valores vigentes, consulta los tarifarios del MOP y de las respectivas concesionarias.</span> <a href="https://concesiones.mop.gob.cl/peajes-y-porticos/" target="_blank" rel="noopener noreferrer" data-l="officialTariffs">Ver tarifarios oficiales del MOP</a>.</p></aside>
 <section class="tag-card planner">
 <div class="card-heading"><div><h2 data-l="plan">Planifica tu viaje</h2><p data-l="planHint">Escribe la calle, número y comuna, o un lugar conocido de Chile.</p></div><button type="button" class="text-btn" id="clearRoute" data-l="clear">Limpiar</button></div>
 <form id="tripForm">
