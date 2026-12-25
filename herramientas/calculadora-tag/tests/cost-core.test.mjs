@@ -104,3 +104,18 @@ test("published AVO matrix has 39 route pairs, one fixed charge and two per-km r
  assert.equal(records.filter(r=>r.metadata.model==="entry_exit").length,39);assert.equal(records.filter(r=>r.metadata.model==="area_fixed").length,1);
  for(const r of records)for(const period of r.periods)assert.equal(Object.keys(period.charges).length,8);
 });
+
+test("manual scenarios use only published bands and keep real tariff provenance",()=>{
+ const p15=geo.points.find(p=>p.concession==="vespucio-norte"&&p.code==="P15"),p14=geo.points.find(p=>p.concession==="vespucio-norte"&&p.code==="P14");
+ const q=(p,mode,date="2026-12-25")=>quotePass(data,p,pass(date,"11:28"),"1",mode);
+ assert.deepEqual(["low","peak","high"].map(m=>q(p15,m).amountHundredths),[14068,28137,42205]);
+ assert.deepEqual(["low","peak","high"].map(m=>q(p15,m).band),["TBFP","TBP","TS"]);
+ assert.deepEqual(["low","peak","high"].map(m=>q(p14,m).amountHundredths),[48335,96670,96670]);
+ assert.equal(q(p14,"high").band,"TBP");
+ assert.deepEqual(["low","peak","high"].map(m=>q(north[0],m,"2027-01-04").amountHundredths),[19000,38000,38000]);
+ const flat=geo.points.find(p=>Object.values(data.points[p.id].periods[0].charges).length===4&&data.points[p.id].periods[0].charges["TAG/1/FLAT"]);
+ assert.ok(flat);assert.ok(["low","peak","high"].every(m=>q(flat,m).band==="FLAT"));
+ assert.equal(q(p15,"high","2027-01-04").historical,true);
+ assert.equal(q(p15,"high","2028-01-04").state,"expired");
+ assert.equal(q(p15,"auto").amountHundredths,14068);
+});
