@@ -1,5 +1,5 @@
-import {parsePlaces,parseRoute,matchCandidates,matchAvoCandidates,civilDuration,googleMapsUrl} from "./route-core.mjs?v=20261225-02";
-import {fuelCost,passTime,quoteCandidate,directionHint,ambiguousCandidates} from "./cost-core.mjs?v=20261225-02";
+import {parsePlaces,parseRoute,matchCandidates,matchAvoCandidates,civilDuration,returnDeparture,googleMapsUrl} from "./route-core.mjs?v=20261225-03";
+import {fuelCost,passTime,quoteCandidate,directionHint,ambiguousCandidates} from "./cost-core.mjs?v=20261225-03";
 const $=id=>document.getElementById(id);
 const messages={
 es:{
@@ -17,12 +17,14 @@ Object.assign(messages.es,{historical:"Tarifa histórica (2027 sin confirmar)",h
 Object.assign(messages.en,{historical:"Historical tariff (2027 unconfirmed)",historicalTotal:"Estimate with historical rates",historicPartial:"Partial subtotal with historical rates",historicalShort:"historical",confirmed:"valid",historyNote:"Includes earlier tariffs not confirmed for 2027. Check validity dates for each toll point.",annual:"2027 annual tariffs",january:"valid on January 1",tariffLinked:"Rate in database",tariffAnnual:"valid through December 2027",tariffJanuary:"valid through January 2027 only",tariffPending:"2027 pending",tariffFile:"Download tariff database (JSON)",geographyWarning:"Tariffs do not establish that a toll point was crossed.",previousVerified:"Last verification",conditionalDiscount:"One lateral toll may be free within 12 hours of the main toll; not deducted."});
 Object.assign(messages.es,{avoMatrix:"39 pares entrada/salida, 1 cobro fijo y 2 tarifas por km (2026)",avoUnresolved:"AVO I: no fue posible identificar inequívocamente una combinación de entrada/salida; ese tramo no se incluye. Consulta su tarifario oficial.",rateAvailable:"con tarifa disponible",rateMissing:"sin tarifa",crossingReview:"cruces por revisar",includedCount:"sumados",crossingIncluded:"Incluido en la estimación",crossingExcluded:"No incluido en la estimación",includeToll:"Incluir en el viaje",excludeToll:"Excluir del viaje",reviewHint:"Verifica solo los cruces señalados para revisión. Puedes corregir la selección; las tarifas siempre se muestran.",costPartial:"Excluye cruces no confirmados o datos faltantes",routeNote:"Los sentidos se estiman según el trazado y la dirección local de la autopista. Los cobros próximos pero dudosos quedan visibles para revisión; puedes incluirlos o excluirlos.",costNote:"Estimación con TAG habilitado, sin descuentos ni recargos. La tarifa y la detección del cruce se evalúan por separado.",allExcluded:"No hay cruces incluidos: revisa los pórticos detectados.",historicalAvailable:"sin confirmación anual",crossingProbable:"Cruce probable por el trazado",crossingManual:"Selección manual",routeEstimate:"Total de cruces incluidos y combustible"});
 Object.assign(messages.en,{avoMatrix:"39 entry/exit pairs, 1 fixed toll and 2 per-km rates (2026)",avoUnresolved:"AVO I: an entry/exit pair could not be uniquely identified; that section is not included. Consult the official rates.",rateAvailable:"with a rate available",rateMissing:"without rate",crossingReview:"crossings to review",includedCount:"included",crossingIncluded:"Included in the estimate",crossingExcluded:"Not included in the estimate",includeToll:"Include in trip",excludeToll:"Exclude from trip",reviewHint:"Review only flagged crossings. You can correct the selection; tariffs are always displayed.",costPartial:"Excludes unconfirmed crossings or missing data",routeNote:"Travel direction is estimated from the route and local motorway bearing. Nearby uncertain toll points remain visible for review; you can include or exclude them.",costNote:"Estimate with enabled TAG, without discounts or surcharges. Rates and crossing detection are evaluated separately.",allExcluded:"No crossings included: review the detected toll points.",historicalAvailable:"annual tariff unconfirmed",crossingProbable:"Probable crossing along route",crossingManual:"Manual selection",routeEstimate:"Included crossings and fuel"});
+Object.assign(messages.es,{tripType:"Tipo de viaje",oneWay:"Solo ida",roundTrip:"Ida y vuelta",outboundLeg:"Ida",returnLeg:"Vuelta",returnDestination:"Regreso al origen",returnDeparture:"Salida de regreso (opcional)",returnDefault:"Si no indicas fecha y hora, se considera regreso inmediato al llegar al destino.",returnEstimated:"Regreso inmediato estimado: ",returnIncomplete:"Completa fecha y hora de regreso o deja ambos campos vacíos.",returnInvalid:"El regreso no puede comenzar antes de la llegada al destino.",returnRouteError:"No se pudo calcular la ruta de regreso. Solo se incluye la ida.",returnNoCrossings:"Sin coincidencias en la vuelta; no implica que esté libre de peajes.",outboundNoCrossings:"Sin coincidencias en la ida; no implica que esté libre de peajes.",tariffScenario:"Escenario de tarifas TAG",tariffAuto:"Automática",tariffLow:"Baja",tariffPeak:"Media / punta",tariffHigh:"Alta / saturación",tariffAutoHint:"Aplica la tarifa según fecha, hora y sentido de cada cruce.",tariffScenarioHint:"Simulación hipotética, no necesariamente aplicable a la hora indicada. Si no existe esa franja, se usa la tarifa publicada equivalente (o la máxima en alta).",tariffModeLabel:"Escenario",legPartial:"parcial",legNoRoute:"Sin ruta calculada",legDriveTime:"tiempo de conducción",legNoRate:"sin valor de TAG",legTotal:"Subtotal",returnTimeRequired:"El regreso aún no tiene una fecha y hora válidas."});
+Object.assign(messages.en,{tripType:"Trip type",oneWay:"One way",roundTrip:"Round trip",outboundLeg:"Outbound",returnLeg:"Return",returnDestination:"Back to origin",returnDeparture:"Return departure (optional)",returnDefault:"If left blank, the return is assumed to start immediately on arrival.",returnEstimated:"Estimated immediate return: ",returnIncomplete:"Enter both return date and time or leave both blank.",returnInvalid:"Return departure cannot be before arrival at the destination.",returnRouteError:"Return routing failed. Only the outbound leg is included.",returnNoCrossings:"No return matches; this does not establish a toll-free trip.",outboundNoCrossings:"No outbound matches; this does not establish a toll-free trip.",tariffScenario:"TAG tariff scenario",tariffAuto:"Automatic",tariffLow:"Low",tariffPeak:"Medium / peak",tariffHigh:"High / saturation",tariffAutoHint:"Uses the rate for each crossing date, time and direction.",tariffScenarioHint:"Hypothetical scenario, not necessarily applicable at the entered time. If that band is unavailable, the equivalent published rate (or highest rate in high mode) is used.",tariffModeLabel:"Scenario",legPartial:"partial",legNoRoute:"Route unavailable",legDriveTime:"driving time",legNoRate:"no TAG amount",legTotal:"Subtotal",returnTimeRequired:"Return departure date/time is not valid yet."});
 let language="es";try{language=localStorage.getItem("siteLanguage")==="en"?"en":"es"}catch{}
 const t=k=>messages[language][k]??k;
 const el=(name,cls,txt)=>{const e=document.createElement(name);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
 const address={origin:{query:"",results:[],choice:null,status:""},destination:{query:"",results:[],choice:null,status:""}};
 let tariffs=null,tariffFailed=false;
-let catalog=null,points=[],names=new Map(),route=null,candidates=[],avoUnresolved=false,map=null,markers=null,lines=null,tileError=false,loadFailed=false,busy=false,statusKey="",lastCall=0,markIndex=new Map();
+let catalog=null,points=[],names=new Map(),route=null,returnRoute=null,returnRouteFailed=false,candidates=[],legMatches={},avoUnresolved=false,tariffMode="auto",map=null,markers=null,lines=null,tileError=false,loadFailed=false,busy=false,statusKey="",lastCall=0,markIndex=new Map();
 const cache=new Map(),crossingOverrides=new Map();
 const fmt=(n,d=0)=>n.toLocaleString(language==="es"?"es-CL":"en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
 const money=n=>"$"+fmt(Math.round(n));
@@ -35,9 +37,10 @@ function sourceName(p){return p.source==="mop"?t("sourceMop"):p.source==="osm"?t
 function direction(p){return (p.direction||"—")+(p.matchMethod==="osm_code_and_name_direction_from_tariff"?" · "+t("estimatedDirection"):"");}
 function normalize(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
 function visible(){const q=normalize($("portalSearch").value).trim().split(/\s+/).filter(Boolean),c=$("concessionFilter").value;return points.filter(p=>(c==="all"||p.concession===c)&&q.every(x=>normalize(title(p)+" "+names.get(p.concession)+" "+direction(p)).includes(x)));}
-function updateStatus(k){statusKey=k;$("routeStatus").textContent=k?t(k):"";$("routeStatus").classList.toggle("error",["routeError","chooseBoth","lookupFailed","dateWarning","dateIncomplete"].includes(k));}
-function setBusy(v){busy=v;for(const id of ["simulate","originInput","destinationInput","originSearch","destinationSearch","originChoice","destinationChoice","clearRoute"])$(id).disabled=v;$("simulate").textContent=t(v?"busy":"simulate");}
-function updateGoogle(){const o=$("originInput").value.trim(),d=$("destinationInput").value.trim(),a=$("googleLink");a.hidden=!(o&&d);if(!a.hidden)a.href=googleMapsUrl(o,d);}
+const isRound=()=>document.querySelector('input[name="tripMode"]:checked')?.value==="round";
+function updateStatus(k){statusKey=k;$("routeStatus").textContent=k?t(k):"";$("routeStatus").classList.toggle("error",["routeError","chooseBoth","lookupFailed","dateWarning","dateIncomplete","returnIncomplete","returnInvalid","returnRouteError"].includes(k));}
+function setBusy(v){busy=v;for(const id of ["simulate","originInput","destinationInput","originSearch","destinationSearch","originChoice","destinationChoice","clearRoute"])$(id).disabled=v;document.querySelectorAll('input[name="tripMode"]').forEach(e=>e.disabled=v);$("simulate").textContent=t(v?"busy":"simulate");}
+function updateGoogle(){const o=$("originInput").value.trim(),d=$("destinationInput").value.trim(),a=$("googleLink");a.hidden=!(o&&d);if(!a.hidden)a.href=googleMapsUrl(o,d,isRound());}
 function setLanguage(v){language=v==="en"?"en":"es";document.documentElement.lang=language;try{localStorage.setItem("siteLanguage",language)}catch{}document.querySelectorAll("[data-l]").forEach(e=>e.textContent=t(e.dataset.l));document.querySelectorAll("[data-lp]").forEach(e=>e.placeholder=t(e.dataset.lp));$("langEs").setAttribute("aria-pressed",String(language==="es"));$("langEn").setAttribute("aria-pressed",String(language==="en"));for(const key of Object.keys(address))renderAddress(key);setBusy(busy);updateStatus(statusKey);render();}
 function renderAddress(key){
  const a=address[key],s=$(key+"Choice");s.replaceChildren();s.hidden=!a.results.length;
@@ -45,7 +48,7 @@ function renderAddress(key){
  $(key+"Status").textContent=a.status?t(a.status):a.choice!==null?a.results[a.choice]?.label??"":a.results.length?fmt(a.results.length)+" "+t("fromMatches"):"";
 }
 function chosen(key){const a=address[key];return a.choice===null?null:a.results[a.choice]??null;}
-function invalidate(){route=null;candidates=[];avoUnresolved=false;crossingOverrides.clear();updateStatus("");render();}
+function invalidate(){route=null;returnRoute=null;returnRouteFailed=false;candidates=[];legMatches={};avoUnresolved=false;crossingOverrides.clear();updateStatus("");render();}
 function edit(key){const a=address[key];a.query="";a.results=[];a.choice=null;a.status="";renderAddress(key);updateGoogle();invalidate();}
 async function request(url){
  // Explicit requests only; at most one every 1.1 sec per browser tab.
@@ -66,52 +69,102 @@ async function lookup(key){
 }
 async function explicitLookup(key){if(busy)return;setBusy(true);try{invalidate();await lookup(key);}finally{setBusy(false);}}
 function readTime(){return civilDuration($("departureDate").value,$("departureTime").value,$("arrivalDate").value,$("arrivalTime").value);}
-function updateTime(){const d=readTime();$("timeHint").textContent=d.state==="invalid"?t("dateWarning"):d.state==="incomplete"?t("dateIncomplete"):d.state==="valid"?t("timeMinutes")+fmt(d.minutes)+t("timeUnit")+" · "+t("dateOptional"):d.state==="departure"?t("dateDeparture"):t("dateOptional");}
+function readReturnTime(){return returnDeparture($("departureDate").value,$("departureTime").value,$("arrivalDate").value,$("arrivalTime").value,route?.duration,$("returnDate").value,$("returnTime").value);}
+function updateTime(){
+ const d=readTime();$("timeHint").textContent=d.state==="invalid"?t("dateWarning"):d.state==="incomplete"?t("dateIncomplete"):d.state==="valid"?t("timeMinutes")+fmt(d.minutes)+t("timeUnit")+" · "+t("dateOptional"):d.state==="departure"?t("dateDeparture"):t("dateOptional");
+ $("returnFields").hidden=!isRound();$("returnLegend").hidden=!isRound()||!returnRoute;
+ const back=readReturnTime();$("returnTimeHint").textContent=back.state==="incomplete"?t("returnIncomplete"):back.state==="invalid"?t("returnInvalid"):back.state==="valid"&&back.automatic?t("returnEstimated")+back.date+" "+back.time:t("returnDefault");
+}
+async function getRoute(a,b){
+ const path=[a.coordinates,b.coordinates].map(c=>c.join(",")).join(";");
+ return parseRoute(await request("https://router.project-osrm.org/route/v1/driving/"+path+"?overview=full&geometries=geojson&steps=true&alternatives=false"));
+}
 async function simulate(event){
  event.preventDefault();if(busy)return;
  const time=readTime();if(["invalid","incomplete"].includes(time.state)){updateStatus(time.state==="invalid"?"dateWarning":"dateIncomplete");return;}
+ if(isRound()){
+  const back=readReturnTime();if(["invalid","incomplete"].includes(back.state)){updateStatus(back.state==="invalid"?"returnInvalid":"returnIncomplete");return;}
+ }
  setBusy(true);invalidate();
  try{
   for(const key of ["origin","destination"])if(!chosen(key))await lookup(key);
   const o=chosen("origin"),d=chosen("destination");
   if(!o||!d){updateStatus(Object.values(address).some(a=>["none","addressError","addressRequired"].includes(a.status))?"lookupFailed":"chooseBoth");return;}
   updateStatus("routing");
-  const path=[o.coordinates,d.coordinates].map(c=>c.join(",")).join(";");
-  route=parseRoute(await request("https://router.project-osrm.org/route/v1/driving/"+path+"?overview=full&geometries=geojson&steps=true&alternatives=false"));
-  recomputeCandidates();render();fit();updateStatus(loadFailed?"routeNoCatalog":"routeDone");
- }catch(e){route=null;candidates=[];render();updateStatus("routeError");}finally{setBusy(false);}
+  route=await getRoute(o,d);
+  if(isRound()){
+   try{returnRoute=await getRoute(d,o);}
+   catch(e){returnRouteFailed=true;}
+  }
+  recomputeCandidates();render();fit();updateStatus(returnRouteFailed?"returnRouteError":loadFailed?"routeNoCatalog":"routeDone");
+ }catch(e){route=null;returnRoute=null;candidates=[];legMatches={};render();updateStatus("routeError");}finally{setBusy(false);}
 }
 function recomputeCandidates(){
- if(!route){candidates=[];avoUnresolved=false;return;}
- const fixed=matchCandidates(route.coords,points,undefined,route.steps),avo=matchAvoCandidates(route,tariffs?.matrixRecords?.["avo-i"]);
- avoUnresolved=avo.unresolved;candidates=[...fixed,...avo.candidates].sort((a,b)=>a.alongMeters-b.alongMeters);
+ candidates=[];legMatches={};avoUnresolved=false;
+ for(const [leg,r] of [["outbound",route],["return",isRound()?returnRoute:null]]){
+  if(!r)continue;
+  const fixed=matchCandidates(r.coords,points,undefined,r.steps),avo=matchAvoCandidates(r,tariffs?.matrixRecords?.["avo-i"]);
+  const found=[...fixed,...avo.candidates].sort((a,b)=>a.alongMeters-b.alongMeters).map((c,i)=>({...c,leg,key:leg+":"+c.point.id+":"+i}));
+  legMatches[leg]={route:r,candidates:found,avoUnresolved:avo.unresolved};
+  avoUnresolved||=avo.unresolved;candidates.push(...found);
+ }
+}
+function setTariffMode(mode){
+ if(!["auto","low","peak","high"].includes(mode))return;
+ tariffMode=mode;renderRoute();
 }
 function renderCosts(){
- const dt=readTime(),validDate=["valid","departure"].includes(dt.state),category=$("vehicleCategory").value;
- const price=$("fuelPrice").valueAsNumber,eff=$("fuelEfficiency").valueAsNumber, fuel=route?fuelCost(route.distance,price,eff):null;
- const amb=ambiguousCandidates(candidates),quotes=new Map(),seconds=dt.state==="valid"?dt.minutes*60:route?.duration;
+ const dt=readTime(),validDate=["valid","departure"].includes(dt.state),back=readReturnTime(),category=$("vehicleCategory").value;
+ const price=$("fuelPrice").valueAsNumber,eff=$("fuelEfficiency").valueAsNumber, totalDistance=(route?.distance??0)+(isRound()?(returnRoute?.distance??0):0),fuel=route?fuelCost(totalDistance,price,eff):null;
+ const quotes=new Map(),summaries={};
  let totalCents=0,priced=0,historical=0,available=0,historicalAvailable=0,review=0,selected=0;
- for(const c of candidates){
-  const pass=validDate?passTime($("departureDate").value,$("departureTime").value,seconds,c.alongMeters,c.geometryMeters):null;
-  const q=quoteCandidate(tariffs,c,pass,category,amb.has(c.point.id));
-  const manual=crossingOverrides.has(c.point.id),include=manual?crossingOverrides.get(c.point.id):q.crossing==="probable";
-  if(!manual&&q.crossing!=="probable")review++;
-  if(q.state==="priced"){available++;if(q.historical)historicalAvailable++;}
-  if(include){selected++;if(q.state==="priced"){priced++;if(q.historical)historical++;totalCents+=q.amountHundredths;}}
-  quotes.set(c.point.id,{pass,q,include,manual,id:c.point.id});
+ for(const leg of ["outbound","return"]){
+  const match=legMatches[leg];if(!match)continue;
+  const amb=ambiguousCandidates(match.candidates),r=match.route;
+  const timing=leg==="outbound"?{valid:validDate,date:$("departureDate").value,time:$("departureTime").value,seconds:dt.state==="valid"?dt.minutes*60:r.duration}:{valid:back.state==="valid",date:back.date,time:back.time,seconds:r.duration};
+  const info={r,selected:0,priced:0,review:0,historical:0,available:0,cents:0,fuel:fuelCost(r.distance,price,eff),complete:false};
+  for(const c of match.candidates){
+   const pass=timing.valid?passTime(timing.date,timing.time,timing.seconds,c.alongMeters,c.geometryMeters):null;
+   const q=quoteCandidate(tariffs,c,pass,category,amb.has(c.point.id),tariffMode);
+   const manual=crossingOverrides.has(c.key),include=manual?crossingOverrides.get(c.key):q.crossing==="probable";
+   if(!manual&&q.crossing!=="probable"){review++;info.review++;}
+   if(q.state==="priced"){available++;info.available++;if(q.historical)historicalAvailable++;}
+   if(include){selected++;info.selected++;if(q.state==="priced"){priced++;info.priced++;if(q.historical){historical++;info.historical++;}totalCents+=q.amountHundredths;info.cents+=q.amountHundredths;}}
+   quotes.set(c.key,{pass,q,include,manual,id:c.key,leg});
+  }
+  info.complete=!!catalog&&!!tariffs&&timing.valid&&!match.avoUnresolved&&info.selected>0&&info.priced===info.selected&&info.review===0;summaries[leg]=info;
  }
- const allPriced=!avoUnresolved&&!!route&&!!catalog&&!!tariffs&&selected>0&&priced===selected&&review===0;
+ const allPriced=!!summaries.outbound?.complete&&(!isRound()||!!summaries.return?.complete);
  const anyKnown=priced>0||!!fuel;
  $("tagCost").textContent=priced?money(totalCents/100):"—";
  $("tagCoverage").textContent=route&&catalog?available+"/"+candidates.length+" "+t("rateAvailable")+(historicalAvailable?" · "+historicalAvailable+" "+t("historicalAvailable"):"")+(candidates.length>available?" · "+(candidates.length-available)+" "+t("rateMissing"):"")+" · "+priced+" "+t("includedCount")+(review?" · "+review+" "+t("crossingReview"):""):"";
  $("fuelCost").textContent=fuel?money(fuel.cost):"—";
- $("fuelLitres").textContent=fuel?fmt(fuel.litres,2)+" "+t("litres"):route?t(($("fuelPrice").value||$("fuelEfficiency").value)&&(!(price>0)||!(eff>0))?"fuelMissing":"fuelMissing"):"";
+ $("fuelLitres").textContent=fuel?fmt(fuel.litres,2)+" "+t("litres"):route?t("fuelMissing"):"";
  $("totalLabel").textContent=t(historical?(allPriced&&fuel?"historicalTotal":"historicPartial"):(allPriced&&fuel?"totalCost":"partialCost"));
  $("totalCost").textContent=anyKnown?money(Math.round(totalCents/100)+Math.round(fuel?.cost??0)):"—";
- $("totalStatus").textContent=anyKnown?t(historical?"historyNote":allPriced&&fuel?"routeEstimate":"costPartial"):"";
+ $("totalStatus").textContent=anyKnown?[tariffMode!=="auto"?t("tariffModeLabel")+": "+t({low:"tariffLow",peak:"tariffPeak",high:"tariffHigh"}[tariffMode]):"",t(historical?"historyNote":allPriced&&fuel?"routeEstimate":"costPartial")].filter(Boolean).join(" · "):"";
+ $("tariffModeHint").textContent=t(tariffMode==="auto"?"tariffAutoHint":"tariffScenarioHint");
+ document.querySelectorAll("#tariffModes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===tariffMode)));
+ const breakdown=$("legBreakdown");breakdown.hidden=!isRound()||!route;breakdown.replaceChildren();
+ if(isRound()&&route)for(const leg of ["outbound","return"]){
+  const info=summaries[leg],row=el("div","leg-breakdown-row");row.id=leg+"Breakdown";
+  row.append(el("strong","",t(leg==="outbound"?"outboundLeg":"returnLeg")));
+  if(!info){row.append(el("strong","","—"),el("small","",t("legNoRoute")));breakdown.append(row);continue;}
+  const tag=info.priced?money(info.cents/100):"—",fuelLeg=info.fuel?money(info.fuel.cost):"—";
+  const subtotal=info.priced||info.fuel?money(Math.round(info.cents/100)+Math.round(info.fuel?.cost??0)):"—";
+  row.append(el("strong","",subtotal),el("small","",fmt(info.r.distance/1000,1)+" km · "+duration(info.r.duration)+" · TAG "+tag+" · "+t("fuelCost")+" "+fuelLeg+(!info.complete||!info.fuel?" · "+t("legPartial"):"")));
+  breakdown.append(row);
+ }
  const warnings=[];
  if(!route)warnings.push(t("costReady"));
- else{if(!validDate)warnings.push(t("costNoDate"));if(!catalog)warnings.push(t("costNoGeography"));else if(!candidates.length)warnings.push(t("costNoCrossings"));if(tariffFailed)warnings.push(t("costNoData"));if(review)warnings.push(t("reviewHint"));if(avoUnresolved)warnings.push(t("avoUnresolved"));if(candidates.length&&!selected)warnings.push(t("allExcluded"));}
+ else{
+  if(!validDate)warnings.push(t("costNoDate"));
+  if(!catalog)warnings.push(t("costNoGeography"));
+  else if(!candidates.length)warnings.push(t("costNoCrossings"));
+  else if(isRound()){if(!legMatches.outbound?.candidates.length)warnings.push(t("outboundNoCrossings"));if(returnRoute&&!legMatches.return?.candidates.length)warnings.push(t("returnNoCrossings"));}
+  if(tariffFailed)warnings.push(t("costNoData"));if(review)warnings.push(t("reviewHint"));if(avoUnresolved)warnings.push(t("avoUnresolved"));if(candidates.length&&!selected)warnings.push(t("allExcluded"));
+  if(isRound()){if(returnRouteFailed)warnings.push(t("returnRouteError"));if(back.state!=="valid")warnings.push(t(back.state==="invalid"?"returnInvalid":back.state==="incomplete"?"returnIncomplete":"returnTimeRequired"));}
+ }
  $("costStatus").textContent=warnings.join(" ");
  $("tariffCheck").textContent=tariffs?t("tariffCheck")+": "+formatCheck(tariffs.lastCheckedAtUtc):"";
  return quotes;
@@ -138,11 +191,19 @@ function passCostElement(entry){
 }
 function renderRoute(){
  const quotes=renderCosts();
- const o=chosen("origin"),d=chosen("destination");$("originValue").textContent=o?.label??t("notSelected");$("destinationValue").textContent=d?.label??t("notSelected");
- $("routeDistance").textContent=route?fmt(route.distance/1000,1)+" km":"—";$("routeDuration").textContent=route?duration(route.duration):"—";$("selectedCount").textContent=route&&catalog?fmt(candidates.length):"—";
- $("routeEmpty").hidden=!!candidates.length;$("routeEmpty").textContent=route&&catalog?t("noCandidates"):route&&loadFailed?t("dataError"):t("emptyRoute");
- const list=$("selectedRoute");list.replaceChildren();
- for(const [i,c] of candidates.entries()){const p=c.point,li=el("li","route-pass"),info=el("div","route-info");info.append(el("strong","",title(p)),el("small","",names.get(p.concession)+" · "+direction(p)),el("small","",t("offset")+" "+fmt(c.offsetMeters)+" "+t("meters")));info.append(passCostElement(quotes.get(p.id)));li.append(el("b","route-num",String(i+1)),info);list.append(li);}
+ const o=chosen("origin"),d=chosen("destination");$("originValue").textContent=o?.label??t("notSelected");$("destinationValue").textContent=d?.label??t("notSelected");$("returnOriginValue").textContent=o?.label??t("notSelected");
+ const round=isRound(),distance=(route?.distance??0)+(round?(returnRoute?.distance??0):0),seconds=(route?.duration??0)+(round?(returnRoute?.duration??0):0);
+ $("routeDistance").textContent=route?fmt(distance/1000,1)+" km":"—";$("routeDuration").textContent=route?duration(seconds)+(round?" · "+t("legDriveTime"):""):"—";$("selectedCount").textContent=route&&catalog?fmt(candidates.length):"—";
+ $("outboundHeading").hidden=!round;$("returnListBox").hidden=!round;
+ for(const [leg,listId,emptyId] of [["outbound","selectedRoute","routeEmpty"],["return","returnSelectedRoute","returnEmpty"]]){
+  const found=legMatches[leg]?.candidates??[],list=$(listId);list.replaceChildren();
+  $(emptyId).hidden=!!found.length;$(emptyId).textContent=leg==="return"&&returnRouteFailed?t("returnRouteError"):legMatches[leg]&&catalog?t("noCandidates"):route&&loadFailed?t("dataError"):t("emptyRoute");
+  for(const [i,c] of found.entries()){
+   const p=c.point,li=el("li","route-pass"+(leg==="return"?" return-pass":"")),info=el("div","route-info");
+   info.append(el("strong","",title(p)),el("small","",(names.get(p.concession)??"")+" · "+direction(p)),el("small","",t("offset")+" "+fmt(c.offsetMeters)+" "+t("meters")));
+   info.append(passCostElement(quotes.get(c.key)));li.append(el("b","route-num",String(i+1)),info);list.append(li);
+  }
+ }
 }
 function renderRows(){
  const list=$("portalRows");list.replaceChildren();const shown=visible(),selected=new Set(candidates.map(c=>c.point.id));
@@ -158,9 +219,9 @@ function renderMarkers(){if(!map||!markers)return;map.closePopup();markers.clear
  for(const g of groups){const p=g.items[0],type=g.selected?"chosen":"other-portal";const marker=L.marker([p.lat,p.lon],{icon:markerIcon(type,g.items.length>1?String(g.items.length):"•",g.selected?26:20),title:title(p),zIndexOffset:g.selected?300:0}).addTo(markers);marker.bindPopup(()=>popup(g.items));g.items.forEach(x=>markIndex.set(x.id,marker));}
 }
 function renderLine(){if(!map||!lines)return;lines.clearLayers();for(const [key,type,label] of [["origin","endpoint-a","A"],["destination","endpoint-b","B"]]){const p=chosen(key);if(p)L.marker([p.coordinates[1],p.coordinates[0]],{icon:markerIcon(type,label,29),interactive:false,zIndexOffset:500}).addTo(lines);}
- if(route)L.polyline(route.coords.map(c=>[c[1],c[0]]),{color:"#245fca",weight:5,opacity:.9,interactive:false}).addTo(lines);}
+ if(route)L.polyline(route.coords.map(c=>[c[1],c[0]]),{color:"#245fca",weight:5,opacity:.9,interactive:false}).addTo(lines);if(isRound()&&returnRoute)L.polyline(returnRoute.coords.map(c=>[c[1],c[0]]),{color:"#d97706",weight:4,dashArray:"8 8",opacity:.9,interactive:false}).addTo(lines);}
 function locate(p){if(!map)return;map.setView([p.lat,p.lon],16);renderMarkers();markIndex.get(p.id)?.openPopup();}
-function fit(){if(!map)return;const v=route?route.coords.map(c=>[c[1],c[0]]):[chosen("origin"),chosen("destination")].filter(Boolean).map(p=>[p.coordinates[1],p.coordinates[0]]);const b=v.length?v:points.map(p=>[p.lat,p.lon]);if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:15});}
+function fit(){if(!map)return;const v=route?[...route.coords,...(isRound()&&returnRoute?returnRoute.coords:[])].map(c=>[c[1],c[0]]):[chosen("origin"),chosen("destination")].filter(Boolean).map(p=>[p.coordinates[1],p.coordinates[0]]);const b=v.length?v:points.map(p=>[p.lat,p.lon]);if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:15});}
 function renderMapStatus(){$("mapStatus").textContent=!map?t("mapUnavailable"):tileError?t("tileUnavailable"):t(route?"mapRoute":"mapReady");}
 function render(){renderRoute();renderRows();renderMarkers();renderLine();renderMapStatus();updateTime();}
 function initMap(){
@@ -169,11 +230,18 @@ function initMap(){
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).on("tileerror",()=>{tileError=true;renderMapStatus()}).on("load",()=>renderMapStatus()).addTo(map);
  markers=L.layerGroup().addTo(map);lines=L.layerGroup().addTo(map);map.on("zoomend",renderMarkers);render();fit();
 }
-async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?v=20261225-02");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.publicationStatus!=="GEOGRAPHIC_CANDIDATES"||!Array.isArray(d.points)||d.points.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||p.approvedForCalculation!==false)||new Set(d.points.map(p=>p.id)).size!==d.points.length)throw Error("invalid data");catalog=d;points=d.points.map(p=>({...p,directionHint:directionHint(p)}));names=new Map(d.coverage.map(c=>[c.id,c.name]));for(const c of d.coverage){const option=el("option","",c.name);option.value=c.id;$("concessionFilter").append(option)}if(route)recomputeCandidates();render();fit()}catch(e){loadFailed=true;render();console.warn("Geographic catalogue unavailable",e);}}
-async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261225-02");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;if(route)recomputeCandidates();render();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
+async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.publicationStatus!=="GEOGRAPHIC_CANDIDATES"||!Array.isArray(d.points)||d.points.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||p.approvedForCalculation!==false)||new Set(d.points.map(p=>p.id)).size!==d.points.length)throw Error("invalid data");catalog=d;points=d.points.map(p=>({...p,directionHint:directionHint(p)}));names=new Map(d.coverage.map(c=>[c.id,c.name]));for(const c of d.coverage){const option=el("option","",c.name);option.value=c.id;$("concessionFilter").append(option)}if(route)recomputeCandidates();render();fit()}catch(e){loadFailed=true;render();console.warn("Geographic catalogue unavailable",e);}}
+async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;if(route)recomputeCandidates();render();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
 for(const key of ["origin","destination"]){$(key+"Input").addEventListener("input",()=>edit(key));$(key+"Search").onclick=()=>explicitLookup(key);$(key+"Choice").onchange=()=>{const a=address[key],v=$(key+"Choice").value;a.choice=v===""?null:Number(v);a.status="";renderAddress(key);invalidate();fit();};}
 $("tripForm").addEventListener("submit",simulate);
-$("clearRoute").onclick=()=>{if(busy)return;for(const key of ["origin","destination"]){$(key+"Input").value="";edit(key);}for(const id of ["arrivalDate","arrivalTime","fuelPrice","fuelEfficiency"])$(id).value="";$("vehicleCategory").value="1";defaultDeparture();cache.clear();invalidate();fit();};
-$("langEs").onclick=()=>setLanguage("es");$("langEn").onclick=()=>setLanguage("en");$("fitMap").onclick=fit;$("portalSearch").addEventListener("input",renderRows);$("concessionFilter").addEventListener("change",renderRows);for(const id of ["departureDate","departureTime","arrivalDate","arrivalTime"])$(id).addEventListener("input",()=>{updateTime();renderRoute();});
+$("clearRoute").onclick=()=>{if(busy)return;for(const key of ["origin","destination"]){$(key+"Input").value="";edit(key);}for(const id of ["arrivalDate","arrivalTime","returnDate","returnTime","fuelPrice","fuelEfficiency"])$(id).value="";$("vehicleCategory").value="1";document.querySelector('input[name="tripMode"][value="one"]').checked=true;tariffMode="auto";defaultDeparture();cache.clear();invalidate();fit();};
+$("langEs").onclick=()=>setLanguage("es");$("langEn").onclick=()=>setLanguage("en");$("fitMap").onclick=fit;$("portalSearch").addEventListener("input",renderRows);$("concessionFilter").addEventListener("change",renderRows);for(const id of ["departureDate","departureTime","arrivalDate","arrivalTime","returnDate","returnTime"])$(id).addEventListener("input",()=>{updateTime();renderRoute();});
 for(const id of ["fuelPrice","fuelEfficiency","vehicleCategory"])$(id).addEventListener("input",renderRoute);
+document.querySelectorAll('input[name="tripMode"]').forEach(b=>b.addEventListener("change",()=>{
+ updateGoogle();updateTime();
+ if(!isRound()){returnRoute=null;returnRouteFailed=false;for(const key of crossingOverrides.keys())if(key.startsWith("return:"))crossingOverrides.delete(key);recomputeCandidates();render();fit();if(route)updateStatus(loadFailed?"routeNoCatalog":"routeDone");}
+ else if(route){$("tripForm").requestSubmit();}
+ else render();
+}));
+document.querySelectorAll("#tariffModes button").forEach(b=>b.onclick=()=>setTariffMode(b.dataset.mode));
 defaultDeparture();setLanguage(language);loadData();loadTariffs();if(document.readyState==="complete")initMap();else window.addEventListener("load",initMap,{once:true});

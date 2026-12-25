@@ -76,7 +76,17 @@ function interurbanBand(period,pass,holidays){
  if(spans.some(([a,b])=>outbound&&(d===a-oneDay&&evening||d===a&&morning)||!outbound&&d===b&&evening))return "PUNTA";
  return "NORMAL";
 }
-export function quotePass(data,point,pass,category){
+// Manual scenarios use published bands only. "peak" means the ordinary peak
+// rate, "high" saturation if available, otherwise the highest published rate.
+export function scenarioBand(period,category,scenario){
+ const bands=Object.entries(period.charges).filter(([key,v])=>key.startsWith("TAG/"+category+"/")&&value(v,period.lastConfirmedAtUtc)).map(([key,v])=>({band:key.split("/").at(-1),amount:value(v,period.lastConfirmedAtUtc).amountHundredths})).sort((a,b)=>a.amount-b.amount);
+ if(!bands.length)return null;
+ if(scenario==="low")return bands.find(x=>["TBFP","NORMAL","FLAT"].includes(x.band))?.band??bands[0].band;
+ if(scenario==="peak")return bands.find(x=>["TBP","PUNTA"].includes(x.band))?.band??bands.at(-1).band;
+ if(scenario==="high")return bands.find(x=>x.band==="TS")?.band??bands.at(-1).band;
+ return null;
+}
+export function quotePass(data,point,pass,category,scenario="auto"){
  if(!data)return {state:"noData"};
  const entry=data.points[point.id]??data.matrixRecords?.["avo-i"]?.records?.[point.matrixRecordId];
  if(!entry)return {state:"unlinked"};
@@ -90,6 +100,10 @@ export function quotePass(data,point,pass,category){
  }
  const result={source:period.source,historical,referenceDate:historical?period.to:undefined,lastConfirmedAtUtc:period.lastConfirmedAtUtc,note:period.note};
  const updated=period.lastConfirmedAtUtc??data.lastCheckedAtUtc;
+ if(scenario!=="auto"){
+  const band=scenarioBand(period,category,scenario),charge=band?value(period.charges["TAG/"+category+"/"+band],updated):null;
+  return charge?{...result,...charge,state:"priced",band,scenario}: {...result,state:"missingBand",reference:range(period,category,updated)};
+ }
  const year=pass.date.slice(0,4),holidays=data.holidays[year];
  const isHoliday=period.holidayMode!=="weekday_literal"&&holidays?.includes(pass.date),day=isHoliday?"holiday":pass.day;
  const tags=[day,...(!isHoliday&&!["saturday","sunday"].includes(day)?["weekday"]:[])];
@@ -121,8 +135,8 @@ export function ambiguousCandidates(candidates){
 // A tariff and a crossing are distinct evidence. Never discard or hide a
 // published value merely because the route is not sufficiently close.
 export const MAX_PRICED_OFFSET = 25;
-export function quoteCandidate(data,candidate,pass,category,isAmbiguous=false){
- const q=quotePass(data,candidate.point,pass,category);
+export function quoteCandidate(data,candidate,pass,category,isAmbiguous=false,scenario="auto"){
+ const q=quotePass(data,candidate.point,pass,category,scenario);
  const crossing=isAmbiguous?"ambiguous":candidate.crossingEvidence==="avo_operator_access"?"probable":(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>MAX_PRICED_OFFSET)?"uncertainLocation":"probable";
  return {...q,crossing};
 }

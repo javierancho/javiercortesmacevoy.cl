@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {parsePlaces,parseRoute,matchCandidates,matchAvoCandidates,civilDuration,googleMapsUrl} from "../js/route-core.mjs";
+import {parsePlaces,parseRoute,matchCandidates,matchAvoCandidates,civilDuration,returnDeparture,googleMapsUrl} from "../js/route-core.mjs";
 test("filters geocoder to Chile, deduplicates and creates a readable label",()=>{
  const feature=(lon,countrycode)=>({geometry:{coordinates:[lon,-33.45]},properties:{name:"Plaza",city:"Santiago",country:"Chile",countrycode}});
  const p=parsePlaces({features:[feature(-70.66,"CL"),feature(-70.66,"CL"),feature(-70.67,"AR")]});
@@ -56,3 +56,18 @@ test("actual Vespucio Sur route: five correctly oriented gates priced",()=>{cons
 
 test("actual AVO route resolves entry/exit and La Piramide area 2 separately",()=>{const r=parseRoute(JSON.parse(readFileSync(new URL("./fixtures/avo-route.json",import.meta.url))));const a=matchAvoCandidates(r,prices.matrixRecords["avo-i"]);assert.equal(a.unresolved,false);assert.deepEqual(a.candidates.map(x=>x.point.code),["P101 → P109","P110"]);assert.deepEqual(a.candidates.map(c=>quoteCandidate(prices,c,{date:"2026-12-25",time:"11:28",day:"friday"},"1").amountHundredths),[126900,26700]);});
 test("actual reverse AVO route uses Viaducto on-ramp, not the nearby mainline entry",()=>{const r=parseRoute(JSON.parse(readFileSync(new URL("./fixtures/avo-reverse.json",import.meta.url))));const a=matchAvoCandidates(r,prices.matrixRecords["avo-i"]);assert.equal(a.unresolved,false);assert.deepEqual(a.candidates.map(x=>x.point.code),["P202 → P211"]);assert.equal(quoteCandidate(prices,a.candidates[0],{date:"2026-12-25",time:"11:28",day:"friday"},"1").amountHundredths,216700);assert.equal(matchAvoCandidates(r,null).unresolved,true);assert.equal(actual("avo-reverse").length,0);});
+
+test("round trip return time is independent, supports overnight and actual outbound arrival",()=>{
+ assert.deepEqual(returnDeparture("2026-12-25","23:50","","",1201,"",""),{state:"valid",date:"2026-12-26",time:"00:11",automatic:true});
+ assert.deepEqual(returnDeparture("2026-12-25","11:28","2026-12-25","14:00",600,"",""),{state:"valid",date:"2026-12-25",time:"14:00",automatic:true});
+ assert.deepEqual(returnDeparture("2026-12-25","11:28","","",600,"2026-12-26","17:00"),{state:"valid",date:"2026-12-26",time:"17:00",automatic:false});
+ assert.equal(returnDeparture("2026-12-25","11:28","","",3600,"2026-12-25","12:00").state,"invalid");
+ assert.equal(returnDeparture("2026-12-25","11:28","","",3600,"2026-12-25","").state,"incomplete");
+ assert.equal(returnDeparture("2026-12-25","11:28","","",undefined,"","").state,"unavailable");
+});
+test("Google Maps round trip uses destination as waypoint",()=>{
+ const u=new URL(googleMapsUrl("Inicio, Chile","Destino, Chile",true));
+ assert.equal(u.searchParams.get("origin"),"Inicio, Chile");
+ assert.equal(u.searchParams.get("destination"),"Inicio, Chile");
+ assert.equal(u.searchParams.get("waypoints"),"Destino, Chile");
+});

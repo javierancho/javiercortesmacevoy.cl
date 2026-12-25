@@ -116,7 +116,26 @@ export function civilDuration(departDate,departTime,arriveDate,arriveTime) {
   const a=Date.parse(departDate+'T'+departTime+'Z'), b=Date.parse(arriveDate+'T'+arriveTime+'Z');
   return Number.isFinite(a)&&Number.isFinite(b)&&b>a ? {state:'valid',minutes:(b-a)/60000} : {state:'invalid'};
 }
-export function googleMapsUrl(from,to) {
+// Civil Chilean date/time fields, consistent with civilDuration/passTime.
+// Round up to the next minute so the derived return is not before arrival.
+export function returnDeparture(departDate,departTime,arrivalDate,arrivalTime,outboundSeconds,returnDate,returnTime){
+ const dt=civilDuration(departDate,departTime,arrivalDate,arrivalTime);
+ if(!!returnDate!==!!returnTime)return {state:"incomplete"};
+ if(!["valid","departure"].includes(dt.state))return {state:dt.state==="invalid"?"invalid":"unavailable"};
+ const departure=Date.parse(departDate+"T"+departTime+"Z");
+ if(!Number.isFinite(departure))return {state:"invalid"};
+ const arrival=dt.state==="valid"?Date.parse(arrivalDate+"T"+arrivalTime+"Z"):Number.isFinite(outboundSeconds)&&outboundSeconds>=0?Math.ceil((departure+outboundSeconds*1000)/60000)*60000:null;
+ if(returnDate&&returnTime){
+  const back=Date.parse(returnDate+"T"+returnTime+"Z");
+  if(!Number.isFinite(back)||back<departure||(arrival!==null&&back<arrival))return {state:"invalid"};
+  return {state:"valid",date:returnDate,time:returnTime,automatic:false};
+ }
+ if(arrival===null)return {state:"unavailable"};
+ const iso=new Date(arrival).toISOString();
+ return {state:"valid",date:iso.slice(0,10),time:iso.slice(11,16),automatic:true};
+}
+export function googleMapsUrl(from,to,roundTrip=false) {
   const params=new URLSearchParams({api:'1',origin:from,destination:to,travelmode:'driving'});
+  if(roundTrip){params.set("destination",from);params.set("waypoints",to);}
   return 'https://www.google.com/maps/dir/?'+params;
 }
