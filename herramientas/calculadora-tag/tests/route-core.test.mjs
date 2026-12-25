@@ -31,16 +31,25 @@ test("Lampa geographic direction hint excludes opposite carriageway candidate",(
  assert.deepEqual(matchCandidates([[-70.7,-33.32],[-70.7,-33.28]],points).map(c=>c.point.id),["north"]);
  assert.deepEqual(matchCandidates([[-70.7,-33.28],[-70.7,-33.32]],points).map(c=>c.point.id),["south"]);
 });
-test("extended catalogue preserves 102 original locations and adds 30 more",async()=>{
+test("extended catalogue has 150 distinct linked locations",async()=>{
  const {readFile}=await import('node:fs/promises');
  const c=JSON.parse(await readFile(new URL('../data/portal-geo-catalog.json',import.meta.url),'utf8'));
- assert.equal(c.points.length,132);
- assert.equal(new Set(c.points.map(p=>p.id)).size,132);
- const l=c.points.filter(p=>p.concession==="nueva-aconcagua");
+ assert.equal(c.points.length,150);
+ assert.equal(new Set(c.points.map(p=>p.id)).size,150);
+ const l=c.points.filter(p=>p.concession==="nueva-aconcagua"&&/^INT_33[5-9]|^INT_34[0-4]/.test(p.code));
  assert.equal(l.length,10);
  assert.equal(l.filter(p=>p.directionHint==="northbound").length,5);
  assert.equal(l.filter(p=>p.directionHint==="southbound").length,5);
- assert.ok(l.every(p=>p.kind==="electronic"&&!p.approvedForCalculation&&!p.tariffRecordId));
+ assert.ok(l.every(p=>p.kind==="electronic"&&!p.approvedForCalculation&&p.tariffRecordId));
  assert.equal(c.summary.approved,0);
- assert.equal(c.summary.linkedRecords,95);
+ assert.equal(c.summary.linkedRecords,150);
 });
+
+import {readFileSync} from "node:fs";
+import {directionHint,quoteCandidate,ambiguousCandidates} from "../js/cost-core.mjs";
+const geo=JSON.parse(readFileSync(new URL("../data/portal-geo-catalog.json",import.meta.url))),prices=JSON.parse(readFileSync(new URL("../data/tariff-estimates.json",import.meta.url)));
+function actual(name){const r=parseRoute(JSON.parse(readFileSync(new URL("./fixtures/"+name+".json",import.meta.url))));const found=matchCandidates(r.coords,geo.points.map(p=>({...p,directionHint:directionHint(p)})),undefined,r.steps);let amb=ambiguousCandidates(found);return found.map(c=>({code:c.point.code,q:quoteCandidate(prices,c,{date:"2026-12-25",time:"11:28",day:"friday"},"1",amb.has(c.point.id))}));}
+test("actual providencia-Lampa route: all eight crossings have rates, correct directions",()=>{const c=actual("providencia-lampa");assert.deepEqual(c.map(x=>x.code),["PC 102","P15","P13","P11","INT_335","INT_337","INT_339","INT_341"]);assert.ok(c.every(x=>x.q.state==="priced"&&x.q.crossing==="probable"));assert.equal(c.find(x=>x.code==="P15").q.amountHundredths,14068);assert.equal(c.find(x=>x.code==="P11").q.amountHundredths,30147);});
+test("actual El Salto-Recoleta route: opposite gantry not billed",()=>{assert.deepEqual(actual("el-salto-recoleta").map(x=>x.code),["P15","P13"]);});
+test("actual Costanera mainline: P8 alternative and unnecessary lateral ramps excluded, holiday rates priced",()=>{const c=actual("vitacura-pudahuel");assert.equal(c.filter(x=>x.code.startsWith("P8.")).length,1);assert.ok(c.every(x=>!["EP","EV","SB"].includes(x.code)&&x.q.state==="priced"&&x.q.crossing==="probable"));});
+test("actual Vespucio Sur route: five correctly oriented gates priced",()=>{const c=actual("la-florida-maipu");assert.equal(c.length,5);assert.ok(c.every(x=>x.q.state==="priced"&&x.q.crossing==="probable"));});

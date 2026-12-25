@@ -1,5 +1,5 @@
-import {parsePlaces,parseRoute,matchCandidates,civilDuration,googleMapsUrl} from "./route-core.mjs?v=20261224-05";
-import {fuelCost,passTime,quoteCandidate,directionHint,ambiguousCandidates} from "./cost-core.mjs?v=20261224-07";
+import {parsePlaces,parseRoute,matchCandidates,isAvoRoad,civilDuration,googleMapsUrl} from "./route-core.mjs?v=20261225-01";
+import {fuelCost,passTime,quoteCandidate,directionHint,ambiguousCandidates} from "./cost-core.mjs?v=20261225-01";
 const $=id=>document.getElementById(id);
 const messages={
 es:{
@@ -15,13 +15,15 @@ Object.assign(messages.en,{
 });
 Object.assign(messages.es,{historical:"Tarifa histórica (2027 sin confirmar)",historicalTotal:"Estimación con valores históricos",historicPartial:"Subtotal parcial con valores históricos",historicalShort:"históricos",confirmed:"vigentes",historyNote:"Incluye tarifas anteriores sin confirmación para 2027. Revisa las fechas de vigencia por pórtico.",annual:"tarifas anuales 2027",january:"vigentes al 1 de enero",tariffLinked:"Tarifa en base",tariffAnnual:"vigente hasta diciembre 2027",tariffJanuary:"vigente solo hasta enero 2027",tariffPending:"2027 pendiente",tariffFile:"Descargar base tarifaria (JSON)",geographyWarning:"Los importes no acreditan que se haya cruzado el pórtico.",previousVerified:"Última comprobación",conditionalDiscount:"Puede aplicar gratuidad de un peaje lateral dentro de 12 h del troncal; no descontada."});
 Object.assign(messages.en,{historical:"Historical tariff (2027 unconfirmed)",historicalTotal:"Estimate with historical rates",historicPartial:"Partial subtotal with historical rates",historicalShort:"historical",confirmed:"valid",historyNote:"Includes earlier tariffs not confirmed for 2027. Check validity dates for each toll point.",annual:"2027 annual tariffs",january:"valid on January 1",tariffLinked:"Rate in database",tariffAnnual:"valid through December 2027",tariffJanuary:"valid through January 2027 only",tariffPending:"2027 pending",tariffFile:"Download tariff database (JSON)",geographyWarning:"Tariffs do not establish that a toll point was crossed.",previousVerified:"Last verification",conditionalDiscount:"One lateral toll may be free within 12 hours of the main toll; not deducted."});
+Object.assign(messages.es,{avoUnresolved:"La ruta usa AVO I: su matriz está en la base, pero este tramo aún no está sumado. Consulta el tarifario oficial por entrada y salida.",rateAvailable:"con tarifa disponible",rateMissing:"sin tarifa",crossingReview:"cruces por revisar",includedCount:"sumados",crossingIncluded:"Incluido en la estimación",crossingExcluded:"No incluido en la estimación",includeToll:"Incluir en el viaje",excludeToll:"Excluir del viaje",reviewHint:"Verifica solo los cruces señalados para revisión. Puedes corregir la selección; las tarifas siempre se muestran.",costPartial:"Excluye cruces no confirmados o datos faltantes",routeNote:"Los sentidos se estiman según el trazado y la dirección local de la autopista. Los cobros próximos pero dudosos quedan visibles para revisión; puedes incluirlos o excluirlos.",costNote:"Estimación con TAG habilitado, sin descuentos ni recargos. La tarifa y la detección del cruce se evalúan por separado.",allExcluded:"No hay cruces incluidos: revisa los pórticos detectados.",historicalAvailable:"sin confirmación anual",crossingProbable:"Cruce probable por el trazado",crossingManual:"Selección manual",routeEstimate:"Total de cruces incluidos y combustible"});
+Object.assign(messages.en,{avoUnresolved:"The route uses AVO I: its tariff matrix is in the database, but this section is not included yet. Consult its official entry/exit rates.",rateAvailable:"with a rate available",rateMissing:"without rate",crossingReview:"crossings to review",includedCount:"included",crossingIncluded:"Included in the estimate",crossingExcluded:"Not included in the estimate",includeToll:"Include in trip",excludeToll:"Exclude from trip",reviewHint:"Review only flagged crossings. You can correct the selection; tariffs are always displayed.",costPartial:"Excludes unconfirmed crossings or missing data",routeNote:"Travel direction is estimated from the route and local motorway bearing. Nearby uncertain toll points remain visible for review; you can include or exclude them.",costNote:"Estimate with enabled TAG, without discounts or surcharges. Rates and crossing detection are evaluated separately.",allExcluded:"No crossings included: review the detected toll points.",historicalAvailable:"annual tariff unconfirmed",crossingProbable:"Probable crossing along route",crossingManual:"Manual selection",routeEstimate:"Included crossings and fuel"});
 let language="es";try{language=localStorage.getItem("siteLanguage")==="en"?"en":"es"}catch{}
 const t=k=>messages[language][k]??k;
 const el=(name,cls,txt)=>{const e=document.createElement(name);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
 const address={origin:{query:"",results:[],choice:null,status:""},destination:{query:"",results:[],choice:null,status:""}};
 let tariffs=null,tariffFailed=false;
 let catalog=null,points=[],names=new Map(),route=null,candidates=[],map=null,markers=null,lines=null,tileError=false,loadFailed=false,busy=false,statusKey="",lastCall=0,markIndex=new Map();
-const cache=new Map();
+const cache=new Map(),crossingOverrides=new Map();
 const fmt=(n,d=0)=>n.toLocaleString(language==="es"?"es-CL":"en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
 const money=n=>"$"+fmt(Math.round(n));
 const moneyRate=n=>"$"+fmt(n/100,n%100?2:0);
@@ -43,7 +45,7 @@ function renderAddress(key){
  $(key+"Status").textContent=a.status?t(a.status):a.choice!==null?a.results[a.choice]?.label??"":a.results.length?fmt(a.results.length)+" "+t("fromMatches"):"";
 }
 function chosen(key){const a=address[key];return a.choice===null?null:a.results[a.choice]??null;}
-function invalidate(){route=null;candidates=[];updateStatus("");render();}
+function invalidate(){route=null;candidates=[];crossingOverrides.clear();updateStatus("");render();}
 function edit(key){const a=address[key];a.query="";a.results=[];a.choice=null;a.status="";renderAddress(key);updateGoogle();invalidate();}
 async function request(url){
  // Explicit requests only; at most one every 1.1 sec per browser tab.
@@ -75,51 +77,59 @@ async function simulate(event){
   if(!o||!d){updateStatus(Object.values(address).some(a=>["none","addressError","addressRequired"].includes(a.status))?"lookupFailed":"chooseBoth");return;}
   updateStatus("routing");
   const path=[o.coordinates,d.coordinates].map(c=>c.join(",")).join(";");
-  route=parseRoute(await request("https://router.project-osrm.org/route/v1/driving/"+path+"?overview=full&geometries=geojson&steps=false&alternatives=false"));
-  candidates=matchCandidates(route.coords,points);render();fit();updateStatus(loadFailed?"routeNoCatalog":"routeDone");
+  route=parseRoute(await request("https://router.project-osrm.org/route/v1/driving/"+path+"?overview=full&geometries=geojson&steps=true&alternatives=false"));
+  candidates=matchCandidates(route.coords,points,undefined,route.steps);render();fit();updateStatus(loadFailed?"routeNoCatalog":"routeDone");
  }catch(e){route=null;candidates=[];render();updateStatus("routeError");}finally{setBusy(false);}
 }
 function renderCosts(){
  const dt=readTime(),validDate=["valid","departure"].includes(dt.state),category=$("vehicleCategory").value;
  const price=$("fuelPrice").valueAsNumber,eff=$("fuelEfficiency").valueAsNumber, fuel=route?fuelCost(route.distance,price,eff):null;
  const amb=ambiguousCandidates(candidates),quotes=new Map(),seconds=dt.state==="valid"?dt.minutes*60:route?.duration;
- let totalCents=0,priced=0,historical=0;
+ let totalCents=0,priced=0,historical=0,available=0,historicalAvailable=0,review=0,selected=0;
  for(const c of candidates){
   const pass=validDate?passTime($("departureDate").value,$("departureTime").value,seconds,c.alongMeters,c.geometryMeters):null;
-  let q=quoteCandidate(tariffs,c,pass,category,amb.has(c.point.id));
-  if(q.state==="priced"){priced++;if(q.historical)historical++;totalCents+=q.amountHundredths;}
-  quotes.set(c.point.id,{pass,q});
+  const q=quoteCandidate(tariffs,c,pass,category,amb.has(c.point.id));
+  const manual=crossingOverrides.has(c.point.id),include=manual?crossingOverrides.get(c.point.id):q.crossing==="probable";
+  if(!manual&&q.crossing!=="probable")review++;
+  if(q.state==="priced"){available++;if(q.historical)historicalAvailable++;}
+  if(include){selected++;if(q.state==="priced"){priced++;if(q.historical)historical++;totalCents+=q.amountHundredths;}}
+  quotes.set(c.point.id,{pass,q,include,manual,id:c.point.id});
  }
- const allPriced=!!route&&!!catalog&&!!tariffs&&candidates.length>0&&priced===candidates.length;
+ const avoUnresolved=route?.steps.some(step=>isAvoRoad(step.name));
+ const allPriced=!avoUnresolved&&!!route&&!!catalog&&!!tariffs&&selected>0&&priced===selected&&review===0;
  const anyKnown=priced>0||!!fuel;
  $("tagCost").textContent=priced?money(totalCents/100):"—";
- $("tagCoverage").textContent=route&&catalog?(priced-historical)+"/"+candidates.length+" "+t("confirmed")+(historical?" · "+historical+" "+t("historicalShort"):"")+(candidates.length>priced?" · "+(candidates.length-priced)+" "+t("pendingRates"):""):"";
+ $("tagCoverage").textContent=route&&catalog?available+"/"+candidates.length+" "+t("rateAvailable")+(historicalAvailable?" · "+historicalAvailable+" "+t("historicalAvailable"):"")+(candidates.length>available?" · "+(candidates.length-available)+" "+t("rateMissing"):"")+" · "+priced+" "+t("includedCount")+(review?" · "+review+" "+t("crossingReview"):""):"";
  $("fuelCost").textContent=fuel?money(fuel.cost):"—";
  $("fuelLitres").textContent=fuel?fmt(fuel.litres,2)+" "+t("litres"):route?t(($("fuelPrice").value||$("fuelEfficiency").value)&&(!(price>0)||!(eff>0))?"fuelMissing":"fuelMissing"):"";
  $("totalLabel").textContent=t(historical?(allPriced&&fuel?"historicalTotal":"historicPartial"):(allPriced&&fuel?"totalCost":"partialCost"));
- $("totalCost").textContent=anyKnown?money(totalCents/100+(fuel?.cost??0)):"—";
- $("totalStatus").textContent=anyKnown?t(historical?"historyNote":allPriced&&fuel?"costComplete":"costPartial"):"";
+ $("totalCost").textContent=anyKnown?money(Math.round(totalCents/100)+Math.round(fuel?.cost??0)):"—";
+ $("totalStatus").textContent=anyKnown?t(historical?"historyNote":allPriced&&fuel?"routeEstimate":"costPartial"):"";
  const warnings=[];
  if(!route)warnings.push(t("costReady"));
- else{if(!validDate)warnings.push(t("costNoDate"));if(!catalog)warnings.push(t("costNoGeography"));else if(!candidates.length)warnings.push(t("costNoCrossings"));if(tariffFailed)warnings.push(t("costNoData"));}
+ else{if(!validDate)warnings.push(t("costNoDate"));if(!catalog)warnings.push(t("costNoGeography"));else if(!candidates.length)warnings.push(t("costNoCrossings"));if(tariffFailed)warnings.push(t("costNoData"));if(review)warnings.push(t("reviewHint"));if(avoUnresolved)warnings.push(t("avoUnresolved"));if(candidates.length&&!selected)warnings.push(t("allExcluded"));}
  $("costStatus").textContent=warnings.join(" ");
  $("tariffCheck").textContent=tariffs?t("tariffCheck")+": "+formatCheck(tariffs.lastCheckedAtUtc):"";
  return quotes;
 }
 function formatCheck(date){return date?new Date(date).toLocaleString(language==="es"?"es-CL":"en-US",{timeZone:"America/Santiago",dateStyle:"medium",timeStyle:"short"}):"—";}
 function passCostElement(entry){
- const {pass,q}=entry,box=el("div","pass-cost");
+ const {pass,q,include,manual,id}=entry,box=el("div","pass-cost");
  if(pass)box.append(el("small","",t("passAt")+" "+pass.date+" "+pass.time));
  if(q.state==="priced"){
   box.append(el("strong","",moneyRate(q.amountHundredths)),el("small","",q.band));
   if(q.historical)box.append(el("small","pass-pending",t("historical")+" · "+t("lastValid")+" "+q.referenceDate+" · "+t("previousVerified")+" "+formatCheck(q.lastConfirmedAtUtc)));
-  if(q.note)box.append(el("small","",t("conditionalDiscount")));
+  if(q.note?.includes("gratuidad"))box.append(el("small","",t("conditionalDiscount")));
   if(q.status==="retained")box.append(el("small","pass-pending",t("retained")+" · "+formatCheck(q.lastConfirmedAtUtc)));
  }else{
   box.append(el("small","pass-pending",t(q.state==="unlinked"?"noLinkedRate":q.state)));
   if(q.reference){const r=q.reference;box.append(el("small","pass-pending",t("reference")+": "+moneyRate(r.min)+(r.min!==r.max?" – "+moneyRate(r.max):"")+(q.referenceDate?" · "+t("lastValid")+" "+q.referenceDate:"")));}
  }
  if(q.source){const a=el("a","",t("sourceRate"));a.href=q.source;a.target="_blank";a.rel="noopener noreferrer";box.append(a);}
+ const status=manual?t("crossingManual"):q.crossing==="probable"?t("crossingProbable"):t(q.crossing);
+ box.append(el("small",include?"":"pass-pending",status+" · "+t(include?"crossingIncluded":"crossingExcluded")));
+ const label=el("label","crossing-toggle"),checkbox=el("input");checkbox.type="checkbox";checkbox.checked=include;checkbox.setAttribute("aria-label",t("includeToll")+" "+id);checkbox.addEventListener("change",()=>{crossingOverrides.set(id,checkbox.checked);renderRoute();});
+ label.append(checkbox,el("span","",t("includeToll")));box.append(label);
  return box;
 }
 function renderRoute(){
@@ -155,8 +165,8 @@ function initMap(){
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).on("tileerror",()=>{tileError=true;renderMapStatus()}).on("load",()=>renderMapStatus()).addTo(map);
  markers=L.layerGroup().addTo(map);lines=L.layerGroup().addTo(map);map.on("zoomend",renderMarkers);render();fit();
 }
-async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?v=20261224-02");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.publicationStatus!=="GEOGRAPHIC_CANDIDATES"||!Array.isArray(d.points)||d.points.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||p.approvedForCalculation!==false)||new Set(d.points.map(p=>p.id)).size!==d.points.length)throw Error("invalid data");catalog=d;points=d.points.map(p=>({...p,directionHint:directionHint(p)}));names=new Map(d.coverage.map(c=>[c.id,c.name]));for(const c of d.coverage){const option=el("option","",c.name);option.value=c.id;$("concessionFilter").append(option)}if(route)candidates=matchCandidates(route.coords,points);render();fit()}catch(e){loadFailed=true;render();console.warn("Geographic catalogue unavailable",e);}}
-async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261224-07");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;renderRoute();renderRows();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
+async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?v=20261225-01");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.publicationStatus!=="GEOGRAPHIC_CANDIDATES"||!Array.isArray(d.points)||d.points.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||p.approvedForCalculation!==false)||new Set(d.points.map(p=>p.id)).size!==d.points.length)throw Error("invalid data");catalog=d;points=d.points.map(p=>({...p,directionHint:directionHint(p)}));names=new Map(d.coverage.map(c=>[c.id,c.name]));for(const c of d.coverage){const option=el("option","",c.name);option.value=c.id;$("concessionFilter").append(option)}if(route)candidates=matchCandidates(route.coords,points,undefined,route.steps);render();fit()}catch(e){loadFailed=true;render();console.warn("Geographic catalogue unavailable",e);}}
+async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261225-01");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;renderRoute();renderRows();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
 for(const key of ["origin","destination"]){$(key+"Input").addEventListener("input",()=>edit(key));$(key+"Search").onclick=()=>explicitLookup(key);$(key+"Choice").onchange=()=>{const a=address[key],v=$(key+"Choice").value;a.choice=v===""?null:Number(v);a.status="";renderAddress(key);invalidate();fit();};}
 $("tripForm").addEventListener("submit",simulate);
 $("clearRoute").onclick=()=>{if(busy)return;for(const key of ["origin","destination"]){$(key+"Input").value="";edit(key);}for(const id of ["arrivalDate","arrivalTime","fuelPrice","fuelEfficiency"])$(id).value="";$("vehicleCategory").value="1";defaultDeparture();cache.clear();invalidate();fit();};

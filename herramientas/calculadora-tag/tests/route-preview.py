@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     page.route("https://photon.komoot.io/**",geo)
     page.route("https://router.project-osrm.org/**",osrm)
     page.goto(BASE)
-    page.wait_for_function("document.getElementById('pointCount').textContent==='132'")
+    page.wait_for_function("document.getElementById('pointCount').textContent==='150'")
     assert page.locator("#departureDate").get_attribute("type")=="date"
     assert page.locator("#departureTime").get_attribute("type")=="time"
     assert page.locator("#arrivalDate").get_attribute("type")=="date"
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     page.wait_for_function("document.getElementById('tagCost').textContent.includes('$')")
     page.fill("#departureDate","2027-01-04")
     page.wait_for_function("document.getElementById('tagCost').textContent.includes('$190')")
-    assert "vigentes" in page.locator("#tagCoverage").inner_text()
+    assert "con tarifa disponible" in page.locator("#tagCoverage").inner_text()
     assert page.locator('a[download="tariff-estimates.json"]').count()==1
     page.fill("#fuelPrice","1300")
     page.fill("#fuelEfficiency","10")
