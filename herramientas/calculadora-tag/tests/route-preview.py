@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     page.add_init_script("""Object.defineProperty(navigator,"share",{configurable:true,value:async data=>{if(window.__shareReject)throw new Error("unavailable");window.__shared=data;}});
     Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{if(window.__copyReject)throw new Error("unavailable");window.__copied=text;}}});""")
     page.goto(BASE)
-    page.wait_for_function("document.getElementById('pointCount').textContent==='150'")
+    page.wait_for_function("(count)=>Number(document.getElementById('pointCount').textContent)===count",arg=len(catalog["points"]))
     assert page.locator("#shareResult").is_disabled()
     assert page.locator("#copyResult").is_disabled()
     assert page.locator("#departureDate").get_attribute("type")=="date"
@@ -367,3 +367,4 @@ with sync_playwright() as pw:
     if temp_assets:temp_assets.cleanup()
     browser.close()
 print("UI tests passed: address disambiguation, automatic detection, split date/time, bilingual, responsive.")
+
