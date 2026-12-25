@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {readFileSync} from "node:fs";
+import {fuelCost,passTime,quotePass,directionHint,ambiguousCandidates} from "../js/cost-core.mjs";
+import {matchCandidates} from "../js/route-core.mjs";
+const data=JSON.parse(readFileSync(new URL("../data/tariff-estimates.json",import.meta.url)));
+const geo=JSON.parse(readFileSync(new URL("../data/portal-geo-catalog.json",import.meta.url)));
+const north=geo.points.filter(p=>p.concession==="nueva-aconcagua"&&p.directionHint==="northbound").sort((a,b)=>a.code.localeCompare(b.code));
+const pass=(date,time)=>({date,time,day:["sunday","monday","tuesday","wednesday","thursday","friday","saturday"][new Date(date+"T12:00Z").getUTCDay()]});
+test("fuel is independent of TAG, supports decimal efficiency and rejects missing/zero inputs",()=>{
+ assert.deepEqual(fuelCost(100000,1300,10),{litres:10,cost:13000});
+ assert.deepEqual(fuelCost(25500,1300,12.5),{litres:2.04,cost:2652});
+ for(const args of [[1000,0,10],[1000,1000,0],[1000,NaN,10],[-1,1000,10]])assert.equal(fuelCost(...args),null);
+});
+test("Lampa 2026 five northbound points, normal and peak; public tariff source",()=>{
+ const q=(date,time,cat="1")=>north.map(p=>quotePass(data,p,pass(date,time),cat));
+ assert.equal(north.length,5);
+ assert.deepEqual(q("2026-12-24","12:00").map(x=>x.amountHundredths),[18100,21800,39700,48600,90000]);
+ assert.equal(q("2026-12-24","12:00").reduce((s,x)=>s+x.amountHundredths,0),218200);
+ assert.deepEqual(q("2026-12-24","18:00").map(x=>x.amountHundredths),[36200,43600,79400,97200,90000]);
+ assert.equal(q("2026-12-25","10:00")[0].amountHundredths,36200);
+ assert.equal(q("2026-12-25","07:30")[0].amountHundredths,18100);
+ assert.equal(q("2026-12-27","19:00")[0].amountHundredths,36200);
+ assert.equal(q("2026-12-21","09:30")[0].amountHundredths,36200);
+ assert.equal(q("2026-12-22","09:30")[0].amountHundredths,18100);
+ assert.equal(q("2026-12-24","12:00","2")[0].amountHundredths,32580);
+ assert.ok(q("2026-12-24","12:00").every(x=>x.state==="priced"&&x.source.includes("nuevaaconcagua.cl")));
+});
+test("missing/expired rate not priced; preserved rate shown as previous reference",()=>{
+ assert.equal(quotePass(data,north[0],pass("2027-01-01","12:00"),"1").state,"expired");
+ assert.equal(quotePass(data,north[0],pass("2027-01-01","12:00"),"1").reference.min,18100);
+ assert.equal(quotePass(data,{id:"unknown"},pass("2026-12-24","12:00"),"1").state,"unlinked");
+ assert.equal(quotePass(data,north[0],null,"1").state,"noDate");
+ let own=structuredClone(data);own.points[north[0].id].periods[0].charges["TAG/1/NORMAL"]={amountHundredths:18100,status:"retained",lastConfirmedAtUtc:"2026-12-01T00:00:00Z"};
+ assert.equal(quotePass(own,north[0],pass("2026-12-24","12:00"),"1").status,"retained");
+ delete own.points[north[0].id].periods[0].charges["TAG/1/NORMAL"];
+ assert.equal(quotePass(own,north[0],pass("2026-12-24","12:00"),"1").state,"missingBand");
+});
+test("time calculation crosses midnight and scales to route duration",()=>{
+ assert.deepEqual(passTime("2026-12-24","23:45",3600,500,1000),{date:"2026-12-25",time:"00:15",day:"friday"});
+ assert.equal(passTime("","",3600,500,1000),null);
+});
+test("direction and ambiguous pairs do not add both directions",()=>{
+ const p={id:"a",concession:"autopista-central",tariffRecordId:"autopista-central|NS|NS|PA17",lon:-70.7,lat:-33.4};
+ const q={...p,id:"b",tariffRecordId:"autopista-central|NS|SN|PA18"};
+ const ps=[p,q].map(x=>({...x,directionHint:directionHint(x)}));
+ assert.deepEqual(matchCandidates([[-70.7,-33.5],[-70.7,-33.3]],ps).map(x=>x.point.id),["b"]);
+ const a={id:"c",concession:"vespucio-sur",tariffRecordId:"vespucio-sur|OP|1.1",lat:-33.4,lon:-70.7};
+ const b={...a,id:"d",tariffRecordId:"vespucio-sur|PO|1.1"};
+ assert.equal(ambiguousCandidates([{point:a,alongMeters:3},{point:b,alongMeters:9}]).size,2);
+});
+test("public snapshot has 106 mapped locations and all amounts finite",()=>{
+ assert.equal(Object.keys(data.points).length,106);
+ for(const v of Object.values(data.points))for(const p of v.periods)for(const c of Object.values(p.charges))assert.ok(Number.isInteger(typeof c==="number"?c:c.amountHundredths));
+});

@@ -4,8 +4,8 @@ import os
 from pathlib import Path
 BASE = "http://127.0.0.1:8753/herramientas/calculadora-tag/"
 catalog=json.loads((Path(__file__).parent.parent/"data/portal-geo-catalog.json").read_text())
-p=catalog["points"][0]
-coords=[[p["lon"]-.01,p["lat"]],[p["lon"]+.01,p["lat"]]]
+p=next(p for p in catalog["points"] if p["code"]=="INT_335")
+coords=[[p["lon"],p["lat"]-.002],[p["lon"],p["lat"]+.002]]
 def geo(route):
     q=route.request.url
     c=coords[0] if "origen" in q.lower() else coords[1]
@@ -38,7 +38,17 @@ with sync_playwright() as pw:
     page.click("#simulate")
     page.wait_for_function("document.getElementById('routeDistance').textContent.includes('km')")
     assert int(page.locator("#selectedCount").inner_text())>0
-    assert page.locator("#calcButton").is_disabled()
+    page.wait_for_function("document.getElementById('tagCost').textContent.includes('$')")
+    page.fill("#fuelPrice","1300")
+    page.fill("#fuelEfficiency","10")
+    assert page.locator("#fuelCost").inner_text()=="$299"
+    assert "0,23" in page.locator("#fuelLitres").inner_text()
+    assert page.locator("#totalCost").inner_text().startswith("$")
+    page.fill("#fuelEfficiency","12.5")
+    assert page.locator("#fuelCost").inner_text()=="$239"
+    page.fill("#fuelEfficiency","0")
+    assert page.locator("#fuelCost").inner_text()=="—"
+    page.fill("#fuelEfficiency","10")
     assert page.locator("#googleLink").get_attribute("href").startswith("https://www.google.com/maps/dir/")
     assert page.get_by_role("button",name="Añadir",exact=True).count()==0
     for width in [320,390,768,1440]:
