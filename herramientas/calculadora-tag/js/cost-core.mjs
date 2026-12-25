@@ -119,8 +119,10 @@ export function quotePass(data,point,pass,category,scenario="auto",bearing){
   else return {state:"expired",reference:prior?range(prior,category,prior.lastConfirmedAtUtc):null,referenceDate:prior?.to,source:prior?.source};
  }
  if(period.categorySchema!=="national-7"){category=category==="5"?"2":category==="6"?"3":category;}
- const result={source:period.source,historical,referenceDate:historical?period.to:undefined,lastConfirmedAtUtc:period.lastConfirmedAtUtc,note:period.note};
+ historical=historical||!!period.retainedHistorical;
+ const result={source:period.source,historical,referenceDate:period.retainedHistorical?period.referenceDate:historical?period.to:undefined,lastConfirmedAtUtc:period.lastConfirmedAtUtc,note:period.note};
  const updated=period.lastConfirmedAtUtc??data.lastCheckedAtUtc;
+ if(period.suspensionStartTime&&pass.date==="2026-01-18"&&minutes(pass.time)>=minutes(period.suspensionStartTime))return {...result,source:"https://www.bcn.cl/leychile/Navegar?idNorma=1225733",historical:false,referenceDate:undefined,state:"priced",band:"FLAT",amountHundredths:0,status:"extracted"};
  if(period.mode==="uncertain_matrix"||period.mode==="uncertain_schedule"&&scenario==="auto")return {...result,state:"uncertain",reference:range(period,category,updated)};
  if(scenario!=="auto"){
   const band=scenarioBand(period,category,scenario),charge=band?value(period.charges["TAG/"+category+"/"+band],updated):null;
@@ -129,11 +131,20 @@ export function quotePass(data,point,pass,category,scenario="auto",bearing){
  const year=pass.date.slice(0,4),holidays=data.holidays[year];
  const isHoliday=period.holidayMode!=="weekday_literal"&&holidays?.includes(pass.date),day=isHoliday?"holiday":pass.day;
  const tags=[day,...(!isHoliday&&!["saturday","sunday"].includes(day)?["weekday"]:[])];
- const special=["route78","route68"].includes(period.mode),nationalSpecial=["nogales","coastal_seasonal"].includes(period.mode);
+ const fiscal=period.mode==="fiscal_weekend",special=["route78","route68"].includes(period.mode),nationalSpecial=["nogales","coastal_seasonal"].includes(period.mode);
  const applicable=period.schedule.filter(w=>w.days.some(d=>tags.includes(d))&&minutes(w.start)<=minutes(pass.time)&&minutes(pass.time)<minutes(w.end));
- if((special||nationalSpecial||period.schedule.length&&period.holidayMode!=="weekday_literal")&&!holidays)return {...result,state:"uncertain",reference:range(period,category,updated)};
+ if((special||nationalSpecial||fiscal||period.schedule.length&&period.holidayMode!=="weekday_literal")&&!holidays)return {...result,state:"uncertain",reference:range(period,category,updated)};
  if(period.mode==="weekday_only"&&!tags.includes("weekday")||new Set(applicable.map(w=>w.band)).size>1)return {...result,state:"uncertain",reference:range(period,category,updated)};
- const band=nationalSpecial?nationalBand(period,pass,[...(data.holidays[String(Number(year)-1)]??[]),...holidays,...(data.holidays[String(Number(year)+1)]??[])],bearing):special?interurbanBand(period,pass,[...(data.holidays[String(Number(year)-1)]??[]),...holidays,...(data.holidays[String(Number(year)+1)]??[])]):applicable[0]?.band??period.defaultBand;
+ let fiscalBand;
+ if(fiscal){
+  const light=["1","4","7"].includes(category),d=dayStamp(pass.date),m=minutes(pass.time),hs=new Set(holidays),day=pass.day;
+  const dateOf=offset=>new Date(d+offset*oneDay).toISOString().slice(0,10);
+  const friHoliday=day==="friday"&&hs.has(pass.date);
+  const prior=day==="thursday"&&light&&hs.has(dateOf(1))&&m>=1020;
+  const holidayEnd=day==="monday"&&hs.has(pass.date)||day==="tuesday"&&hs.has(pass.date)&&hs.has(dateOf(-1));
+  fiscalBand=day==="saturday"||day==="sunday"||friHoliday||prior||holidayEnd||light&&day==="friday"&&m>=1020?"PUNTA":"NORMAL";
+ }
+ const band=fiscal?fiscalBand:nationalSpecial?nationalBand(period,pass,[...(data.holidays[String(Number(year)-1)]??[]),...holidays,...(data.holidays[String(Number(year)+1)]??[])],bearing):special?interurbanBand(period,pass,[...(data.holidays[String(Number(year)-1)]??[]),...holidays,...(data.holidays[String(Number(year)+1)]??[])]):applicable[0]?.band??period.defaultBand;
  if(!band)return {...result,state:"uncertain",reference:range(period,category,updated)};
  const charge=value(period.charges["TAG/"+category+"/"+band],updated);
  if(!charge)return {...result,state:"missingBand",band,reference:range(period,category,updated)};
