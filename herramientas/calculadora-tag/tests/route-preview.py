@@ -148,6 +148,18 @@ with sync_playwright() as pw:
     assert "2/2" in page.locator("#tagCoverage").inner_text()
     checks=page.locator("#selectedRoute input[type=checkbox]")
     assert checks.count()==2
+    assert page.locator("#outboundTableBox table tbody tr").count()==2
+    assert page.locator("#outboundTableBox th").all_inner_texts()==["N.º mapa","Pórtico / peaje","Paso estimado","Tarifa","Estado","Incluir","Mapa"]
+    assert page.locator("#outboundTableBox").evaluate("(box)=>box.scrollHeight<=box.clientHeight+2")
+    for width in [320,390,768,1440]:
+        page.set_viewport_size({"width":width,"height":900})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
+        assert page.locator(".route-detail").evaluate("(el)=>el.getBoundingClientRect().top>=document.querySelector('.tag-layout').getBoundingClientRect().bottom")
+        assert page.locator("#outboundTableBox").evaluate("(el)=>el.clientWidth<=el.parentElement.clientWidth")
+    assert page.locator("#outboundTableBox").evaluate("(el)=>el.scrollWidth<=el.clientWidth+2")
+    page.click("#langEn")
+    assert page.locator("#outboundTableBox th").first.inner_text()=="Map no."
+    page.click("#langEs")
     # Changing tariff scenario recalculates, no new route requests.
     before=len(route_calls)
     page.click('#tariffModes button[data-mode=high]')
@@ -172,7 +184,9 @@ with sync_playwright() as pw:
     assert page.locator("#returnDuration").inner_text()==expected_duration(return_seconds)
     assert page.locator("#routeDuration").inner_text()==expected_duration(outbound_seconds+return_seconds)
     assert page.locator("#tripDurationHint").is_visible()
-    assert page.locator("#returnSelectedRoute li").count()==1
+    assert page.locator("#returnSelectedRoute tr").count()==1
+    assert page.locator("#returnTableBox").is_visible()
+    assert page.locator("#returnTableBox th").count()==7
     assert "P202" in page.locator("#returnSelectedRoute").inner_text()
     assert "P211" in page.locator("#returnSelectedRoute").inner_text()
     assert "3/3" in page.locator("#tagCoverage").inner_text()
@@ -371,4 +385,5 @@ with sync_playwright() as pw:
     if temp_assets:temp_assets.cleanup()
     browser.close()
 print("UI tests passed: address disambiguation, automatic detection, split date/time, bilingual, responsive.")
+
 
