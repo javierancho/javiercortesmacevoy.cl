@@ -219,6 +219,8 @@ with sync_playwright() as pw:
         map_page=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
         map_page.route("https://unpkg.com/leaflet@1.9.4/dist/*",lambda r:r.fulfill(path=str(Path(asset_dir)/r.request.url.split("/")[-1]),headers={"access-control-allow-origin":"*"}))
         map_page.route("https://tile.openstreetmap.org/**",lambda r:r.abort())
+        map_page.route("https://photon.komoot.io/**",geo)
+        map_page.route("https://router.project-osrm.org/**",osrm)
         map_page.goto(BASE)
         map_page.wait_for_function("document.querySelector('.leaflet-container') && document.querySelector('#portalRows .locate:not(:disabled)')")
         for width in [1440,390]:
@@ -231,6 +233,67 @@ with sync_playwright() as pw:
             map_page.wait_for_function("(() => {const nodes=document.querySelectorAll('.leaflet-popup-content strong');return nodes.length===1 && nodes[0].textContent==="+json.dumps(title)+";})()")
             map_page.wait_for_function("(() => {const b=document.querySelector('#tagMap').getBoundingClientRect();return b.top>=0 && b.bottom<=innerHeight;})()")
             assert map_page.locator(".leaflet-popup-content strong").inner_text()==title
+        # Match individual fixed numbers before and after calculating routes; no cluster counts.
+        map_page.set_viewport_size({"width":1440,"height":900})
+        map_page.wait_for_function("document.querySelector('[data-portal-key=\\'avo:P101\\']')")
+        def marker_numbers():
+            return map_page.locator(".portal-number[data-portal-key]").evaluate_all("(nodes)=>Object.fromEntries(nodes.map(n=>[n.dataset.portalKey,n.dataset.portalNumber]))")
+        original_numbers=marker_numbers()
+        assert len(original_numbers)>150 and len(set(original_numbers.values()))==len(original_numbers)
+        def check_route_numbers():
+            for row in map_page.locator(".route-pass[data-portal-number]").all():
+                number=row.get_attribute("data-portal-number")
+                assert row.locator(".route-num").inner_text()==number
+                mark=map_page.locator(f'.portal-number[data-portal-number="{number}"]')
+                assert mark.count()==1 and mark.inner_text()==number
+        active_fixture=None
+        reverse_fixture=None
+        reverse_failure=False
+        map_page.fill("#originInput","origen")
+        map_page.fill("#destinationInput","destino")
+        map_page.fill("#departureDate","2026-12-24")
+        map_page.fill("#departureTime","12:30")
+        map_page.click("#simulate")
+        map_page.wait_for_function("document.getElementById('tagCost').textContent.includes(String.fromCharCode(36))")
+        check_route_numbers()
+        assert marker_numbers()==original_numbers
+        included=map_page.locator("#selectedRoute .route-pass:has(input:checked)").first
+        num=included.get_attribute("data-portal-number")
+        marker=map_page.locator(f'.portal-number[data-portal-number="{num}"]')
+        assert "chosen" in marker.get_attribute("class")
+        included.locator(".route-map-link").click()
+        map_page.wait_for_function("(() => {const n=document.querySelector('.leaflet-popup-content .map-popup-number');return n?.textContent==="+json.dumps(num)+";})()")
+        map_page.locator(".leaflet-popup-content .route-map-link").click()
+        map_page.wait_for_function("document.activeElement?.closest('.route-pass')?.dataset.portalNumber==="+json.dumps(num))
+        map_page.locator(f'#selectedRoute .route-pass[data-portal-number="{num}"] input[type=checkbox]').uncheck()
+        assert "review-portal" in marker.get_attribute("class")
+        assert marker_numbers()==original_numbers
+        map_page.locator(f'#selectedRoute .route-pass[data-portal-number="{num}"] input[type=checkbox]').check()
+        assert "chosen" in marker.get_attribute("class")
+        # AVO uses a stable entrance/fixed-gate number even when the exit changes.
+        active_fixture=json.loads((Path(__file__).parent/"fixtures/avo-route.json").read_text())
+        reverse_fixture=json.loads((Path(__file__).parent/"fixtures/avo-reverse.json").read_text())
+        map_page.click("#clearRoute")
+        map_page.fill("#originInput","origen AVO")
+        map_page.fill("#destinationInput","destino AVO")
+        map_page.fill("#departureDate","2026-12-25")
+        map_page.fill("#departureTime","11:28")
+        map_page.click("#simulate")
+        map_page.wait_for_function("document.getElementById('tagCost').textContent==='$1.536'")
+        check_route_numbers()
+        outbound_numbers=map_page.locator("#selectedRoute .route-num").all_inner_texts()
+        assert marker_numbers()==original_numbers
+        map_page.locator('label:has(input[name=tripMode][value=round])').click()
+        map_page.wait_for_function("document.getElementById('tagCost').textContent==='$3.703'")
+        check_route_numbers()
+        assert map_page.locator("#selectedRoute .route-num").all_inner_texts()==outbound_numbers
+        assert map_page.locator("#returnSelectedRoute .route-num").count()==1
+        assert marker_numbers()==original_numbers
+        map_page.set_viewport_size({"width":390,"height":844})
+        map_page.locator("#returnSelectedRoute .route-map-link").first.click()
+        num=map_page.locator("#returnSelectedRoute .route-num").first.inner_text()
+        map_page.wait_for_function("(() => {const n=document.querySelector('.leaflet-popup-content .map-popup-number');return n?.textContent==="+json.dumps(num)+";})()")
+        assert map_page.locator(".leaflet-popup-content .map-popup-number").inner_text()==num
         map_page.close()
     if temp_assets:temp_assets.cleanup()
     browser.close()

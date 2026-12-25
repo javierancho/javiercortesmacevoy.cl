@@ -1,5 +1,6 @@
 import {parsePlaces,parseRoute,matchCandidates,matchAvoCandidates,civilDuration,returnDeparture,googleMapsUrl} from "./route-core.mjs?v=20261225-03";
 import {fuelCost,passTime,quoteCandidate,directionHint,ambiguousCandidates} from "./cost-core.mjs?v=20261225-03";
+import {mapPointKey,portalNumbering,avoMapPoints,mapState} from "./portal-labels.mjs?v=20261225-07";
 const $=id=>document.getElementById(id);
 const messages={
 es:{
@@ -23,6 +24,8 @@ Object.assign(messages.es,{experimentalHeading:"Uso exclusivamente experimental 
 Object.assign(messages.en,{experimentalHeading:"For experimental and educational purposes only",experimentalText:"This independent tool is not an official source of information. Routes, toll rates and calculated costs are indicative estimates and may differ from actual charges. Confirm current rates with the Ministry of Public Works (MOP) and the respective toll road operators.",officialTariffs:"View official MOP rates"});
 Object.assign(messages.es,{shareResult:"Compartir resultado",copyResult:"Copiar resumen",shareTitle:"Estimación de viaje",shareCopied:"Resumen copiado.",shareManual:"Copia el resumen manualmente.",shareDisclaimer:"Estimación experimental y educativa. No constituye información oficial.",shareTag:"TAG y peajes",shareDistance:"Distancia",shareHypothetical:"Escenario hipotético"});
 Object.assign(messages.en,{shareResult:"Share result",copyResult:"Copy summary",shareTitle:"Trip estimate",shareCopied:"Summary copied.",shareManual:"Copy the summary manually.",shareDisclaimer:"Experimental and educational estimate. Not official information.",shareTag:"TAG and tolls",shareDistance:"Distance",shareHypothetical:"Hypothetical scenario"});
+Object.assign(messages.es,{mapIncluded:"Incluidos en la estimación",mapReview:"Cruces detectados no incluidos",mapNumberHint:"Los números identifican ubicaciones, no el orden de paso. Acerca el mapa o usa «Ver en mapa» en el listado. Las líneas finas conectan las etiquetas desplazadas con su ubicación real.",viewOnMap:"Ver en mapa",viewInList:"Ver en listado",mapPointNumber:"Punto del mapa",mapNotOnRoute:"No detectado en esta ruta",mapPassIncluded:"Incluido",mapPassExcluded:"No incluido"});
+Object.assign(messages.en,{mapIncluded:"Included in the estimate",mapReview:"Detected crossings not included",mapNumberHint:"Numbers identify locations, not traversal order. Zoom in or use “View on map” in the list. Thin lines connect displaced labels to their real locations.",viewOnMap:"View on map",viewInList:"View in list",mapPointNumber:"Map point",mapNotOnRoute:"Not detected on this route",mapPassIncluded:"Included",mapPassExcluded:"Not included"});
 let language="es";try{language=localStorage.getItem("siteLanguage")==="en"?"en":"es"}catch{}
 const t=k=>messages[language][k]??k;
 const el=(name,cls,txt)=>{const e=document.createElement(name);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
@@ -30,6 +33,8 @@ const address={origin:{query:"",results:[],choice:null,status:""},destination:{q
 let tariffs=null,tariffFailed=false;
 let catalog=null,points=[],names=new Map(),route=null,returnRoute=null,returnRouteFailed=false,candidates=[],legMatches={},avoUnresolved=false,tariffMode="auto",map=null,markers=null,lines=null,tileError=false,loadFailed=false,busy=false,statusKey="",lastCall=0,markIndex=new Map();
 const cache=new Map(),crossingOverrides=new Map();
+let pointNumbers=portalNumbering(),currentQuotes=new Map();
+const portalNumber=p=>pointNumbers.get(mapPointKey(p))??"—";
 const fmt=(n,d=0)=>n.toLocaleString(language==="es"?"es-CL":"en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
 const money=n=>"$"+fmt(Math.round(n));
 const moneyRate=n=>"$"+fmt(n/100,n%100?2:0);
@@ -250,7 +255,7 @@ function passCostElement(entry){
  return box;
 }
 function renderRoute(){
- clearShareFeedback();const quotes=renderCosts();updateShareAvailability();
+ clearShareFeedback();const quotes=renderCosts();currentQuotes=quotes;updateShareAvailability();
  const o=chosen("origin"),d=chosen("destination");$("originValue").textContent=o?.label??t("notSelected");$("destinationValue").textContent=d?.label??t("notSelected");$("returnOriginValue").textContent=o?.label??t("notSelected");
  const round=isRound(),distance=(route?.distance??0)+(round?(returnRoute?.distance??0):0),seconds=(route?.duration??0)+(round?(returnRoute?.duration??0):0);
  $("routeDistance").textContent=route?fmt(distance/1000,1)+" km":"—";$("routeDuration").textContent=route?duration(seconds)+(round?" · "+t("legDriveTime"):""):"—";$("selectedCount").textContent=route&&catalog?fmt(candidates.length):"—";
@@ -258,12 +263,15 @@ function renderRoute(){
  for(const [leg,listId,emptyId] of [["outbound","selectedRoute","routeEmpty"],["return","returnSelectedRoute","returnEmpty"]]){
   const found=legMatches[leg]?.candidates??[],list=$(listId);list.replaceChildren();
   $(emptyId).hidden=!!found.length;$(emptyId).textContent=leg==="return"&&returnRouteFailed?t("returnRouteError"):legMatches[leg]&&catalog?t("noCandidates"):route&&loadFailed?t("dataError"):t("emptyRoute");
-  for(const [i,c] of found.entries()){
+  for(const c of found){
    const p=c.point,li=el("li","route-pass"+(leg==="return"?" return-pass":"")),info=el("div","route-info");
+   const number=String(portalNumber(p));li.dataset.portalNumber=number;li.dataset.crossingKey=c.key;
    info.append(el("strong","",title(p)),el("small","",(names.get(p.concession)??"")+" · "+direction(p)),el("small","",t("offset")+" "+fmt(c.offsetMeters)+" "+t("meters")));
-   info.append(passCostElement(quotes.get(c.key)));li.append(el("b","route-num",String(i+1)),info);list.append(li);
+   const mapButton=el("button","route-map-link",t("viewOnMap"));mapButton.type="button";mapButton.disabled=!map;mapButton.setAttribute("aria-label",t("viewOnMap")+" "+number+" · "+title(p));mapButton.onclick=()=>locate(p,c.key);
+   info.append(mapButton,passCostElement(quotes.get(c.key)));li.append(el("b","route-num",number),info);list.append(li);
   }
  }
+ renderMarkers();
 }
 function renderRows(){
  const list=$("portalRows");list.replaceChildren();const shown=visible(),selected=new Set(candidates.map(c=>c.point.id));
@@ -273,31 +281,81 @@ function renderRows(){
  if(catalog){$("pointCount").textContent=points.length;const summary=tariffs?.coverageSummary;$("coverage").textContent=summary?summary.current2026+"/"+summary.locations+" "+t("tariffLinked")+" · "+summary.validDec2027+" "+t("annual")+" · "+summary.validJan2027+" "+t("january"):catalog.summary.linkedRecords+" "+t("records");const dates=Object.values(catalog.sources).map(s=>s.retrievedAtUtc).filter(Boolean).sort();$("lastCheck").textContent=t("lastCheck")+": "+(dates.at(-1)?new Date(dates.at(-1)).toLocaleString(language==="es"?"es-CL":"en-US",{timeZone:"America/Santiago",dateStyle:"short",timeStyle:"short"}):"—");$("coverageList").replaceChildren(...(tariffs?.coverageByConcession?tariffs.coverageByConcession.map(c=>el("li","",c.concession==="avo-i"&&tariffs.matrixRecords?.["avo-i"]?c.name+": "+t("avoMatrix")+" · "+t("tariffPending"):c.name+": "+c.tariff2026+"/"+c.locations+" "+t("tariffLinked")+" · "+(c.status==="published_2027"?t("tariffAnnual"):c.status==="valid_through_january"?t("tariffJanuary"):t("tariffPending")))):catalog.coverage.map(c=>el("li","",c.name+": "+c.locations+" "+t("locationsLabel")))));$("coverageNotices").replaceChildren(...catalog.notices.map(n=>el("li","",n)));}
 }
 function markerIcon(type,text,size=24){return L.divIcon({className:"marker "+type,html:text,iconSize:[size,size],iconAnchor:[size/2,size/2]});}
-function popup(group){const box=el("div","map-popup");for(const p of group){const row=el("div");row.append(el("strong","",title(p)),el("p","",names.get(p.concession)+" · "+direction(p)+" · "+sourceName(p)));box.append(row);}return box;}
-function renderMarkers(){if(!map||!markers)return;map.closePopup();markers.clearLayers();markIndex.clear();const selected=new Set(candidates.map(c=>c.point.id));const groups=[];
- for(const p of [...points,...candidates.filter(c=>c.point.matrixRecordId).map(c=>c.point)]){const isSelected=selected.has(p.id),xy=map.latLngToLayerPoint([p.lat,p.lon]);let g=groups.find(g=>g.selected===isSelected&&g.xy.distanceTo(xy)<22);if(g)g.items.push(p);else groups.push({xy,items:[p],selected:isSelected});}
- for(const g of groups){const p=g.items[0],type=g.selected?"chosen":"other-portal";const marker=L.marker([p.lat,p.lon],{icon:markerIcon(type,g.items.length>1?String(g.items.length):"•",g.selected?26:20),title:title(p),zIndexOffset:g.selected?300:0}).addTo(markers);marker.bindPopup(()=>popup(g.items));g.items.forEach(x=>markIndex.set(x.id,marker));}
+function passagesByLocation(){
+ const grouped=new Map();
+ for(const c of candidates){const key=mapPointKey(c.point);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(c);}
+ return grouped;
+}
+function focusCrossing(key){
+ const row=[...document.querySelectorAll(".route-pass[data-crossing-key]")].find(li=>li.dataset.crossingKey===key);
+ if(!row)return;
+ map?.closePopup();
+ const input=row.querySelector("input[type=checkbox]");input?.focus({preventScroll:true});
+ row.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+}
+function popup(p,preferredKey){
+ const box=el("div","map-popup"),header=el("div","map-popup-heading");
+ header.append(el("span","map-popup-number",String(portalNumber(p))),el("strong","",title(p)));
+ box.append(header,el("p","",((names.get(p.concession)??p.concession)+" · "+direction(p)+" · "+sourceName(p))));
+ const found=passagesByLocation().get(mapPointKey(p))??[];
+ if(!found.length){if(route)box.append(el("p","",t("mapNotOnRoute")));return box;}
+ for(const c of [...found].sort((a,b)=>Number(b.key===preferredKey)-Number(a.key===preferredKey))){
+  const row=el("div","map-passage"),quote=currentQuotes.get(c.key);
+  if(c.point.matrixRecordId)row.append(el("p","",title(c.point)));
+  row.append(el("p","map-passage-status",t(c.leg==="return"?"returnLeg":"outboundLeg")+" · "+t(quote?.include?"mapPassIncluded":"mapPassExcluded")));
+  const button=el("button","route-map-link",t("viewInList"));button.type="button";button.onclick=()=>focusCrossing(c.key);row.append(button);box.append(row);
+ }
+ return box;
+}
+// Spread close labels deterministically at the current zoom. A thin connector
+// preserves the exact position under each displaced label; no cluster counts.
+const markerOffsets=[[0,0]];
+for(let ring=1;ring<=3;ring++)for(let i=0;i<ring*8;i++){
+ const a=i*Math.PI*2/(ring*8);markerOffsets.push([Math.cos(a)*34*ring,Math.sin(a)*34*ring]);
+}
+function renderMarkers(){
+ if(!map||!markers)return;
+ map.closePopup();markers.clearLayers();markIndex.clear();
+ const grouped=passagesByLocation(),locations=new Map();
+ for(const p of [...points,...avoMapPoints(tariffs?.matrixRecords?.["avo-i"])])locations.set(mapPointKey(p),p);
+ for(const c of candidates){const key=mapPointKey(c.point);if(!locations.has(key))locations.set(key,c.point);}
+ const occupied=[];
+ for(const p of [...locations.values()].sort((a,b)=>Number(portalNumber(a))-Number(portalNumber(b)))){
+  const key=mapPointKey(p),state=mapState(grouped.get(key),currentQuotes),number=String(portalNumber(p)),origin=[p.lat,p.lon],xy=map.latLngToLayerPoint(origin);
+  let offset=markerOffsets.find(([dx,dy])=>occupied.every(q=>Math.hypot(xy.x+dx-q.x,xy.y+dy-q.y)>=32))??markerOffsets[0];
+  const placed=L.point(xy.x+offset[0],xy.y+offset[1]);occupied.push(placed);
+  const position=map.layerPointToLatLng(placed),displaced=offset[0]!==0||offset[1]!==0;
+  if(displaced){
+   const color=state==="chosen"?"#087a66":state==="review-portal"?"#a15f13":"#62778b";
+   L.polyline([origin,position],{color,weight:1.4,opacity:.8,interactive:false}).addTo(markers);
+   L.circleMarker(origin,{radius:2.5,color,weight:1,fillColor:color,fillOpacity:1,interactive:false}).addTo(markers);
+  }
+  const marker=L.marker(position,{icon:markerIcon(state+" portal-number",number,30),title:t("mapPointNumber")+" "+number+" · "+title(p),zIndexOffset:state==="other-portal"?0:400}).addTo(markers);
+  const node=marker.getElement();if(node){node.dataset.portalNumber=number;node.dataset.portalKey=key;node.setAttribute("aria-label",t("mapPointNumber")+" "+number+" · "+title(p));}
+  marker.bindPopup(()=>popup(p));markIndex.set(key,{marker,p});
+ }
 }
 function renderLine(){if(!map||!lines)return;lines.clearLayers();for(const [key,type,label] of [["origin","endpoint-a","A"],["destination","endpoint-b","B"]]){const p=chosen(key);if(p)L.marker([p.coordinates[1],p.coordinates[0]],{icon:markerIcon(type,label,29),interactive:false,zIndexOffset:500}).addTo(lines);}
  if(route)L.polyline(route.coords.map(c=>[c[1],c[0]]),{color:"#245fca",weight:5,opacity:.9,interactive:false}).addTo(lines);if(isRound()&&returnRoute)L.polyline(returnRoute.coords.map(c=>[c[1],c[0]]),{color:"#d97706",weight:4,dashArray:"8 8",opacity:.9,interactive:false}).addTo(lines);}
-function locate(p){
+function locate(p,preferredKey){
  if(!map)return;
  map.setView([p.lat,p.lon],16,{animate:false});
  renderMarkers();
- L.popup({maxWidth:250}).setLatLng([p.lat,p.lon]).setContent(popup([p])).openOn(map);
+ const target=markIndex.get(mapPointKey(p));
+ L.popup({maxWidth:280}).setLatLng(target?.marker.getLatLng()??[p.lat,p.lon]).setContent(popup(target?.p??p,preferredKey)).openOn(map);
  $("tagMap").scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 }
 function fit(){if(!map)return;const v=route?[...route.coords,...(isRound()&&returnRoute?returnRoute.coords:[])].map(c=>[c[1],c[0]]):[chosen("origin"),chosen("destination")].filter(Boolean).map(p=>[p.coordinates[1],p.coordinates[0]]);const b=v.length?v:points.map(p=>[p.lat,p.lon]);if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:15});}
 function renderMapStatus(){$("mapStatus").textContent=!map?t("mapUnavailable"):tileError?t("tileUnavailable"):t(route?"mapRoute":"mapReady");}
-function render(){renderRoute();renderRows();renderMarkers();renderLine();renderMapStatus();updateTime();}
+function render(){renderRoute();renderRows();renderLine();renderMapStatus();updateTime();}
 function initMap(){
  if(!window.L){$("mapFallback").textContent=t("mapUnavailable");$("fitMap").disabled=true;render();return;}
  $("mapFallback").remove();map=L.map("tagMap",{scrollWheelZoom:false}).setView([-33.45,-70.65],11);
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).on("tileerror",()=>{tileError=true;renderMapStatus()}).on("load",()=>renderMapStatus()).addTo(map);
  markers=L.layerGroup().addTo(map);lines=L.layerGroup().addTo(map);map.on("zoomend",renderMarkers);render();fit();
 }
-async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.publicationStatus!=="GEOGRAPHIC_CANDIDATES"||!Array.isArray(d.points)||d.points.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||p.approvedForCalculation!==false)||new Set(d.points.map(p=>p.id)).size!==d.points.length)throw Error("invalid data");catalog=d;points=d.points.map(p=>({...p,directionHint:directionHint(p)}));names=new Map(d.coverage.map(c=>[c.id,c.name]));for(const c of d.coverage){const option=el("option","",c.name);option.value=c.id;$("concessionFilter").append(option)}if(route)recomputeCandidates();render();fit()}catch(e){loadFailed=true;render();console.warn("Geographic catalogue unavailable",e);}}
-async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;if(route)recomputeCandidates();render();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
+async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.publicationStatus!=="GEOGRAPHIC_CANDIDATES"||!Array.isArray(d.points)||d.points.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||p.approvedForCalculation!==false)||new Set(d.points.map(p=>p.id)).size!==d.points.length)throw Error("invalid data");catalog=d;points=d.points.map(p=>({...p,directionHint:directionHint(p)}));pointNumbers=portalNumbering(points,tariffs?.matrixRecords?.["avo-i"]);names=new Map(d.coverage.map(c=>[c.id,c.name]));for(const c of d.coverage){const option=el("option","",c.name);option.value=c.id;$("concessionFilter").append(option)}if(route)recomputeCandidates();render();fit()}catch(e){loadFailed=true;render();console.warn("Geographic catalogue unavailable",e);}}
+async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;pointNumbers=portalNumbering(points,tariffs?.matrixRecords?.["avo-i"]);if(route)recomputeCandidates();render();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
 for(const key of ["origin","destination"]){$(key+"Input").addEventListener("input",()=>edit(key));$(key+"Search").onclick=()=>explicitLookup(key);$(key+"Choice").onchange=()=>{const a=address[key],v=$(key+"Choice").value;a.choice=v===""?null:Number(v);a.status="";renderAddress(key);invalidate();fit();};}
 $("tripForm").addEventListener("submit",simulate);
 $("shareResult").onclick=shareResult;$("copyResult").onclick=()=>{const summary=resultSummary();if(summary){clearShareFeedback();copyResult(summary);}};
