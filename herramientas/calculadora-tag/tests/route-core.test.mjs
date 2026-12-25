@@ -26,3 +26,21 @@ test("Google comparison is only a navigation link with encoded parameters",()=>{
  const u=new URL(googleMapsUrl("Av. A & B","Stgo #100"));
  assert.equal(u.hostname,"www.google.com");assert.equal(u.searchParams.get("origin"),"Av. A & B");assert.equal(u.searchParams.get("destination"),"Stgo #100");
 });
+test("Lampa geographic direction hint excludes opposite carriageway candidate",()=>{
+ const points=[{id:"north",lon:-70.7,lat:-33.3,directionHint:"northbound"},{id:"south",lon:-70.7,lat:-33.3,directionHint:"southbound"}];
+ assert.deepEqual(matchCandidates([[-70.7,-33.32],[-70.7,-33.28]],points).map(c=>c.point.id),["north"]);
+ assert.deepEqual(matchCandidates([[-70.7,-33.28],[-70.7,-33.32]],points).map(c=>c.point.id),["south"]);
+});
+test("extended catalogue preserves 102 original locations and adds 30 more",async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const c=JSON.parse(await readFile(new URL('../data/portal-geo-catalog.json',import.meta.url),'utf8'));
+ assert.equal(c.points.length,132);
+ assert.equal(new Set(c.points.map(p=>p.id)).size,132);
+ const l=c.points.filter(p=>p.concession==="nueva-aconcagua");
+ assert.equal(l.length,10);
+ assert.equal(l.filter(p=>p.directionHint==="northbound").length,5);
+ assert.equal(l.filter(p=>p.directionHint==="southbound").length,5);
+ assert.ok(l.every(p=>p.kind==="electronic"&&!p.approvedForCalculation&&!p.tariffRecordId));
+ assert.equal(c.summary.approved,0);
+ assert.equal(c.summary.linkedRecords,95);
+});
