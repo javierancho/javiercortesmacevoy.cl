@@ -34,6 +34,8 @@ Object.assign(messages.es,{outboundDuration:"Tiempo de ida",returnDuration:"Tiem
 Object.assign(messages.en,{outboundDuration:"Outbound time",returnDuration:"Return time",totalDuration:"Total travel time",durationHint:"Estimated driving time, excluding stops and time spent at the destination.",durationUnavailable:"Not calculated",totalDurationUnavailable:"Pending: return route unavailable."});
 Object.assign(messages.es,{cat2:"Camión (2 ejes)",cat3:"Camión (más de 2 ejes)",cat5:"Bus (2 ejes)",cat6:"Bus (más de 2 ejes)",cat7:"Auto con remolque",nationalAudit:"Descargar auditoría nacional (JSON)",historical:"Tarifa anterior (vigencia sin confirmar)",historyNote:"Incluye tarifas anteriores sin confirmación para la fecha del viaje. Revisa la vigencia y fuente por pórtico.",nationalCaution:"Cobertura nacional en revisión: no se garantiza la detección de todos los peajes ni se descuentan beneficios de integración.",routeNote:"Las coincidencias geográficas son candidatas, no cruces confirmados. Revisa los puntos cercanos, especialmente en enlaces, vías paralelas y plazas de peaje.",conditionalDiscount:"Puede aplicar un beneficio de integración troncal/lateral; no descontado. Consulta la fuente."});
 Object.assign(messages.en,{cat2:"Truck (2 axles)",cat3:"Truck (over 2 axles)",cat5:"Bus (2 axles)",cat6:"Bus (over 2 axles)",cat7:"Car with trailer",nationalAudit:"Download national audit (JSON)",historical:"Previous rate (validity unconfirmed)",historyNote:"Includes previous rates not confirmed for the trip date. Check validity and source for each toll.",nationalCaution:"National coverage is under review: toll detection is not guaranteed and integration discounts are not deducted.",routeNote:"Geographic matches are candidates, not confirmed crossings. Check nearby sites, especially at ramps, parallel roads and toll plazas.",conditionalDiscount:"A mainline/access integration discount may apply; not deducted. See tariff source."});
+Object.assign(messages.es,{routeDetail:"Detalle del trayecto",routeMapNumber:"N.º mapa",routeToll:"Pórtico / peaje",routePassTime:"Paso estimado",routeRate:"Tarifa",routeStatus:"Estado",routeInclude:"Incluir",routeMap:"Mapa",routeScrollHint:"Desliza la tabla para ver todas las columnas.",routeOutboundTable:"Detalle de ida",routeReturnTable:"Detalle de vuelta"});
+Object.assign(messages.en,{routeDetail:"Trip details",routeMapNumber:"Map no.",routeToll:"Toll point",routePassTime:"Estimated passage",routeRate:"Rate",routeStatus:"Status",routeInclude:"Include",routeMap:"Map",routeScrollHint:"Swipe the table to see all columns.",routeOutboundTable:"Outbound details",routeReturnTable:"Return details"});
 let language="es";try{language=localStorage.getItem("siteLanguage")==="en"?"en":"es"}catch{}
 const t=k=>messages[language][k]??k;
 const el=(name,cls,txt)=>{const e=document.createElement(name);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
@@ -311,24 +313,24 @@ function renderCosts(){
  return quotes;
 }
 function formatCheck(date){return date?new Date(date).toLocaleString(language==="es"?"es-CL":"en-US",{timeZone:"America/Santiago",dateStyle:"medium",timeStyle:"short"}):"—";}
-function passCostElement(entry){
- const {pass,q,include,manual,id}=entry,box=el("div","pass-cost");
- if(pass)box.append(el("small","",t("passAt")+" "+pass.date+" "+pass.time));
+function passCostCells(entry){
+ const {pass,q,include,manual,id}=entry,when=el("td","route-time"),rate=el("td","route-rate"),state=el("td","route-state"),selection=el("td","route-selection");
+ if(pass)when.append(el("strong","",pass.time),el("small","",pass.date));else when.textContent="—";
  if(q.state==="priced"){
-  box.append(el("strong","",moneyRate(q.amountHundredths)),el("small","",q.band));
-  if(q.historical)box.append(el("small","pass-pending",t("historical")+" · "+t("lastValid")+" "+q.referenceDate+" · "+t("previousVerified")+" "+formatCheck(q.lastConfirmedAtUtc)));
-  if(q.note?.includes("gratuidad"))box.append(el("small","",t("conditionalDiscount")));
-  if(q.status==="retained")box.append(el("small","pass-pending",t("retained")+" · "+formatCheck(q.lastConfirmedAtUtc)));
+  rate.append(el("strong","route-amount",moneyRate(q.amountHundredths)),el("small","",q.band));
+  if(q.historical)rate.append(el("small","pass-pending",t("historical")+" · "+t("lastValid")+" "+q.referenceDate+" · "+t("previousVerified")+" "+formatCheck(q.lastConfirmedAtUtc)));
+  if(q.note?.includes("gratuidad"))rate.append(el("small","",t("conditionalDiscount")));
+  if(q.status==="retained")rate.append(el("small","pass-pending",t("retained")+" · "+formatCheck(q.lastConfirmedAtUtc)));
  }else{
-  box.append(el("small","pass-pending",t(q.state==="unlinked"?"noLinkedRate":q.state)));
-  if(q.reference){const r=q.reference;box.append(el("small","pass-pending",t("reference")+": "+moneyRate(r.min)+(r.min!==r.max?" – "+moneyRate(r.max):"")+(q.referenceDate?" · "+t("lastValid")+" "+q.referenceDate:"")));}
+  rate.append(el("small","pass-pending",t(q.state==="unlinked"?"noLinkedRate":q.state)));
+  if(q.reference){const r=q.reference;rate.append(el("small","pass-pending",t("reference")+": "+moneyRate(r.min)+(r.min!==r.max?" – "+moneyRate(r.max):"")+(q.referenceDate?" · "+t("lastValid")+" "+q.referenceDate:"")));}
  }
- if(q.source){const a=el("a","",t("sourceRate"));a.href=q.source;a.target="_blank";a.rel="noopener noreferrer";box.append(a);}
+ if(q.source){const a=el("a","route-source",t("sourceRate"));a.href=q.source;a.target="_blank";a.rel="noopener noreferrer";rate.append(a);}
  const status=manual?t("crossingManual"):q.crossing==="probable"?t("crossingProbable"):t(q.crossing);
- box.append(el("small",include?"":"pass-pending",status+" · "+t(include?"crossingIncluded":"crossingExcluded")));
- const label=el("label","crossing-toggle"),checkbox=el("input");checkbox.type="checkbox";checkbox.checked=include;checkbox.setAttribute("aria-label",t("includeToll")+" "+id);checkbox.addEventListener("change",()=>{crossingOverrides.set(id,checkbox.checked);renderRoute();});
- label.append(checkbox,el("span","",t("includeToll")));box.append(label);
- return box;
+ state.append(el("span","route-status "+(include?"route-included":"route-excluded"),t(include?"crossingIncluded":"crossingExcluded")),el("small","",status));
+ const label=el("label","crossing-toggle"),checkbox=el("input");checkbox.type="checkbox";checkbox.checked=include;checkbox.setAttribute("aria-label",t("includeToll")+" "+id);checkbox.addEventListener("change",()=>{crossingOverrides.set(id,checkbox.checked);renderRoute();const row=[...document.querySelectorAll(".route-pass[data-crossing-key]")].find(r=>r.dataset.crossingKey===id);row?.querySelector("input")?.focus({preventScroll:true});});
+ label.append(checkbox);selection.append(label);
+ return [when,rate,state,selection];
 }
 function renderRoute(){
  clearShareFeedback();const quotes=renderCosts();currentQuotes=quotes;updateShareAvailability();
@@ -347,13 +349,15 @@ function renderRoute(){
  $("outboundHeading").hidden=!round;$("returnListBox").hidden=!round;
  for(const [leg,listId,emptyId] of [["outbound","selectedRoute","routeEmpty"],["return","returnSelectedRoute","returnEmpty"]]){
   const found=legMatches[leg]?.candidates??[],list=$(listId);list.replaceChildren();
+  const tableBox=$(leg+"TableBox");tableBox.hidden=!found.length;tableBox.setAttribute("aria-label",t(leg==="return"?"routeReturnTable":"routeOutboundTable"));
+  $(leg+"ScrollHint").hidden=!found.length;
   $(emptyId).hidden=!!found.length;$(emptyId).textContent=leg==="return"&&returnRouteFailed?t("returnRouteError"):legMatches[leg]&&catalog?t("noCandidates"):route&&loadFailed?t("dataError"):t("emptyRoute");
   for(const c of found){
-   const p=c.point,li=el("li","route-pass"+(leg==="return"?" return-pass":"")),info=el("div","route-info");
+   const p=c.point,li=el("tr","route-pass"+(leg==="return"?" return-pass":"")),info=el("td","route-info"),numberCell=el("td","route-number-cell"),mapCell=el("td","route-map-cell");
    const number=String(portalNumber(p));li.dataset.portalNumber=number;li.dataset.crossingKey=c.key;
    info.append(el("strong","",title(p)),el("small","",(names.get(p.concession)??"")+" · "+direction(p)),el("small","",t("offset")+" "+fmt(c.offsetMeters)+" "+t("meters")));
    const mapButton=el("button","route-map-link",t("viewOnMap"));mapButton.type="button";mapButton.disabled=!map;mapButton.setAttribute("aria-label",t("viewOnMap")+" "+number+" · "+title(p));mapButton.onclick=()=>locate(p,c.key);
-   info.append(mapButton,passCostElement(quotes.get(c.key)));li.append(el("b","route-num",number),info);list.append(li);
+   numberCell.append(el("b","route-num",number));mapCell.append(mapButton);li.append(numberCell,info,...passCostCells(quotes.get(c.key)),mapCell);list.append(li);
   }
  }
  renderMarkers();
@@ -474,4 +478,5 @@ document.querySelectorAll('input[name="tripMode"]').forEach(b=>b.addEventListene
 }));
 document.querySelectorAll("#tariffModes button").forEach(b=>b.onclick=()=>setTariffMode(b.dataset.mode));
 defaultDeparture();setLanguage(language);loadData();loadTariffs();if(document.readyState==="complete")initMap();else window.addEventListener("load",initMap,{once:true});
+
 
