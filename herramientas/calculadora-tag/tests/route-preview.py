@@ -1,6 +1,9 @@
 from playwright.sync_api import sync_playwright
 import json
 import os
+import hashlib
+from tempfile import TemporaryDirectory
+from urllib.request import urlopen
 from urllib.parse import unquote
 from pathlib import Path
 BASE = "http://127.0.0.1:8753/herramientas/calculadora-tag/"
@@ -36,8 +39,12 @@ with sync_playwright() as pw:
     page.route("https://unpkg.com/**",lambda r:r.abort())
     page.route("https://photon.komoot.io/**",geo)
     page.route("https://router.project-osrm.org/**",osrm)
+    page.add_init_script("""Object.defineProperty(navigator,"share",{configurable:true,value:async data=>{if(window.__shareReject)throw new Error("unavailable");window.__shared=data;}});
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{if(window.__copyReject)throw new Error("unavailable");window.__copied=text;}}});""")
     page.goto(BASE)
     page.wait_for_function("document.getElementById('pointCount').textContent==='150'")
+    assert page.locator("#shareResult").is_disabled()
+    assert page.locator("#copyResult").is_disabled()
     assert page.locator("#departureDate").get_attribute("type")=="date"
     assert page.locator("#departureTime").get_attribute("type")=="time"
     assert page.locator("#arrivalDate").get_attribute("type")=="date"
@@ -62,7 +69,23 @@ with sync_playwright() as pw:
     assert page.locator("#fuelCost").inner_text()=="$299"
     assert "0,23" in page.locator("#fuelLitres").inner_text()
     assert page.locator("#totalCost").inner_text().startswith("$")
+    page.click("#shareResult")
+    summary=page.evaluate("window.__shared.text")
+    assert "Solo ida" in summary and "Combustible: $299" in summary and "Distancia: 2,3 km" in summary
+    assert summary.endswith("https://javiercortesmacevoy.cl/herramientas/calculadora-tag/")
+    assert "No constituye información oficial" in summary
+    page.click("#copyResult")
+    assert page.evaluate("window.__copied")==summary
+    page.evaluate("window.__shareReject=true")
+    page.click("#shareResult")
+    assert page.locator("#shareFeedback").inner_text()=="Resumen copiado."
+    page.evaluate("window.__copyReject=true")
+    page.click("#copyResult")
+    assert page.locator("#shareManual").is_visible()
+    assert page.locator("#shareManual").input_value()==summary
+    page.evaluate("window.__shareReject=false;window.__copyReject=false")
     page.fill("#fuelEfficiency","12.5")
+    assert not page.locator("#shareManual").is_visible()
     assert page.locator("#fuelCost").inner_text()=="$239"
     page.fill("#fuelEfficiency","0")
     assert page.locator("#fuelCost").inner_text()=="—"
@@ -117,6 +140,10 @@ with sync_playwright() as pw:
     assert page.locator("#legBreakdown").is_visible()
     assert "Ida" in page.locator("#outboundBreakdown").inner_text()
     assert "Vuelta" in page.locator("#returnBreakdown").inner_text()
+    page.click("#shareResult")
+    summary=page.evaluate("window.__shared.text")
+    assert "Ida y vuelta" in summary and "TAG y peajes: $3.703" in summary
+    assert page.locator("#totalCost").inner_text() in summary
     before=len(route_calls)
     page.click('#tariffModes button[data-mode=peak]')
     assert page.locator("#tagCost").inner_text()=="$7.405"
@@ -146,11 +173,53 @@ with sync_playwright() as pw:
     page.wait_for_function("document.getElementById('costStatus').textContent.includes('Solo se incluye la ida')")
     assert page.locator("#tagCost").inner_text()=="$1.536"
     assert "parcial" in page.locator("#totalLabel").inner_text().lower()
+    page.click("#shareResult")
+    summary=page.evaluate("window.__shared.text")
+    assert "parcial" in summary.lower() and "Solo se incluye la ida" in summary
     page.click("#langEn")
+    page.click("#shareResult")
+    assert "Round trip" in page.evaluate("window.__shared.text")
     assert page.locator("#simulate").inner_text()=="Simulate route"
     page.click("#clearRoute")
     assert page.locator("#routeDistance").inner_text()=="—"
     assert page.locator("#originInput").input_value()==""
+    assert page.locator("#shareResult").is_disabled()
     assert not errors,errors
+    # Optional real Leaflet integration test, using local pinned assets to avoid network flakiness.
+    asset_dir=os.environ.get("LEAFLET_TEST_ASSETS")
+    temp_assets=None
+    if not asset_dir and os.environ.get("GITHUB_ACTIONS")=="true":
+        temp_assets=TemporaryDirectory()
+        asset_dir=temp_assets.name
+        for filename,digest in {"leaflet.js":"db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a","leaflet.css":"a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6"}.items():
+            for base in ["https://unpkg.com/leaflet@1.9.4/dist/","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/"]:
+                try:
+                    with urlopen(base+filename,timeout=20) as response:
+                        contents=response.read()
+                    assert hashlib.sha256(contents).hexdigest()==digest
+                    (Path(asset_dir)/filename).write_bytes(contents)
+                    break
+                except Exception as exc:
+                    print("Leaflet asset download:",exc)
+            else:
+                raise RuntimeError("Could not retrieve pinned Leaflet asset: "+filename)
+    if asset_dir:
+        map_page=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
+        map_page.route("https://unpkg.com/leaflet@1.9.4/dist/*",lambda r:r.fulfill(path=str(Path(asset_dir)/r.request.url.split("/")[-1]),headers={"access-control-allow-origin":"*"}))
+        map_page.route("https://tile.openstreetmap.org/**",lambda r:r.abort())
+        map_page.goto(BASE)
+        map_page.wait_for_function("document.querySelector('.leaflet-container') && document.querySelector('#portalRows .locate:not(:disabled)')")
+        for width in [1440,390]:
+            map_page.set_viewport_size({"width":width,"height":900})
+            if map_page.locator(".inventory").get_attribute("open") is None:
+                map_page.locator(".inventory > summary").click()
+            clicked=map_page.locator("#portalRows tr").first
+            title=clicked.locator("td strong").inner_text()
+            clicked.locator(".locate").click()
+            map_page.wait_for_function("document.querySelector('.leaflet-popup-content')?.textContent.includes("+json.dumps(title)+")")
+            map_page.wait_for_function("(() => {const b=document.querySelector('#tagMap').getBoundingClientRect();return b.top>=0 && b.bottom<=innerHeight;})()")
+            assert map_page.locator(".leaflet-popup-content strong").inner_text()==title
+        map_page.close()
+    if temp_assets:temp_assets.cleanup()
     browser.close()
 print("UI tests passed: address disambiguation, automatic detection, split date/time, bilingual, responsive.")

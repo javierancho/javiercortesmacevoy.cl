@@ -21,6 +21,8 @@ Object.assign(messages.es,{tripType:"Tipo de viaje",oneWay:"Solo ida",roundTrip:
 Object.assign(messages.en,{tripType:"Trip type",oneWay:"One way",roundTrip:"Round trip",outboundLeg:"Outbound",returnLeg:"Return",returnDestination:"Back to origin",returnDeparture:"Return departure (optional)",returnDefault:"If left blank, the return is assumed to start immediately on arrival.",returnEstimated:"Estimated immediate return: ",returnIncomplete:"Enter both return date and time or leave both blank.",returnInvalid:"Return departure cannot be before arrival at the destination.",returnRouteError:"Return routing failed. Only the outbound leg is included.",returnNoCrossings:"No return matches; this does not establish a toll-free trip.",outboundNoCrossings:"No outbound matches; this does not establish a toll-free trip.",tariffScenario:"TAG tariff scenario",tariffAuto:"Automatic",tariffLow:"Low",tariffPeak:"Medium / peak",tariffHigh:"High / saturation",tariffAutoHint:"Uses the rate for each crossing date, time and direction.",tariffScenarioHint:"Hypothetical scenario, not necessarily applicable at the entered time. If that band is unavailable, the equivalent published rate (or highest rate in high mode) is used.",tariffModeLabel:"Scenario",legPartial:"partial",legNoRoute:"Route unavailable",legDriveTime:"driving time",legNoRate:"no TAG amount",legTotal:"Subtotal",returnTimeRequired:"Return departure date/time is not valid yet."});
 Object.assign(messages.es,{experimentalHeading:"Uso exclusivamente experimental y educativo",experimentalText:"Esta herramienta es un desarrollo independiente y no constituye una fuente oficial de información. Las rutas, tarifas y costos calculados son estimaciones orientativas y pueden diferir de los cobros reales. Para confirmar los valores vigentes, consulta los tarifarios del MOP y de las respectivas concesionarias.",officialTariffs:"Ver tarifarios oficiales del MOP"});
 Object.assign(messages.en,{experimentalHeading:"For experimental and educational purposes only",experimentalText:"This independent tool is not an official source of information. Routes, toll rates and calculated costs are indicative estimates and may differ from actual charges. Confirm current rates with the Ministry of Public Works (MOP) and the respective toll road operators.",officialTariffs:"View official MOP rates"});
+Object.assign(messages.es,{shareResult:"Compartir resultado",copyResult:"Copiar resumen",shareTitle:"Estimación de viaje",shareCopied:"Resumen copiado.",shareManual:"Copia el resumen manualmente.",shareDisclaimer:"Estimación experimental y educativa. No constituye información oficial.",shareTag:"TAG y peajes",shareDistance:"Distancia",shareHypothetical:"Escenario hipotético"});
+Object.assign(messages.en,{shareResult:"Share result",copyResult:"Copy summary",shareTitle:"Trip estimate",shareCopied:"Summary copied.",shareManual:"Copy the summary manually.",shareDisclaimer:"Experimental and educational estimate. Not official information.",shareTag:"TAG and tolls",shareDistance:"Distance",shareHypothetical:"Hypothetical scenario"});
 let language="es";try{language=localStorage.getItem("siteLanguage")==="en"?"en":"es"}catch{}
 const t=k=>messages[language][k]??k;
 const el=(name,cls,txt)=>{const e=document.createElement(name);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
@@ -41,7 +43,7 @@ function normalize(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]
 function visible(){const q=normalize($("portalSearch").value).trim().split(/\s+/).filter(Boolean),c=$("concessionFilter").value;return points.filter(p=>(c==="all"||p.concession===c)&&q.every(x=>normalize(title(p)+" "+names.get(p.concession)+" "+direction(p)).includes(x)));}
 const isRound=()=>document.querySelector('input[name="tripMode"]:checked')?.value==="round";
 function updateStatus(k){statusKey=k;$("routeStatus").textContent=k?t(k):"";$("routeStatus").classList.toggle("error",["routeError","chooseBoth","lookupFailed","dateWarning","dateIncomplete","returnIncomplete","returnInvalid","returnRouteError"].includes(k));}
-function setBusy(v){busy=v;for(const id of ["simulate","originInput","destinationInput","originSearch","destinationSearch","originChoice","destinationChoice","clearRoute"])$(id).disabled=v;document.querySelectorAll('input[name="tripMode"]').forEach(e=>e.disabled=v);$("simulate").textContent=t(v?"busy":"simulate");}
+function setBusy(v){busy=v;for(const id of ["simulate","originInput","destinationInput","originSearch","destinationSearch","originChoice","destinationChoice","clearRoute"])$(id).disabled=v;document.querySelectorAll('input[name="tripMode"]').forEach(e=>e.disabled=v);$("simulate").textContent=t(v?"busy":"simulate");updateShareAvailability();}
 function updateGoogle(){const o=$("originInput").value.trim(),d=$("destinationInput").value.trim(),a=$("googleLink");a.hidden=!(o&&d);if(!a.hidden)a.href=googleMapsUrl(o,d,isRound());}
 function setLanguage(v){language=v==="en"?"en":"es";document.documentElement.lang=language;try{localStorage.setItem("siteLanguage",language)}catch{}document.querySelectorAll("[data-l]").forEach(e=>e.textContent=t(e.dataset.l));document.querySelectorAll("[data-lp]").forEach(e=>e.placeholder=t(e.dataset.lp));$("langEs").setAttribute("aria-pressed",String(language==="es"));$("langEn").setAttribute("aria-pressed",String(language==="en"));for(const key of Object.keys(address))renderAddress(key);setBusy(busy);updateStatus(statusKey);render();}
 function renderAddress(key){
@@ -114,6 +116,52 @@ function recomputeCandidates(){
 function setTariffMode(mode){
  if(!["auto","low","peak","high"].includes(mode))return;
  tariffMode=mode;renderRoute();
+}
+const shareUrl="https://javiercortesmacevoy.cl/herramientas/calculadora-tag/";
+function updateShareAvailability(){
+ const disabled=busy||!route||$("totalCost").textContent==="—";
+ $("shareResult").disabled=disabled;$("copyResult").disabled=disabled;
+}
+function clearShareFeedback(){
+ $("shareFeedback").textContent="";$("shareManual").hidden=true;$("shareManual").value="";
+}
+function resultSummary(){
+ if(busy||!route||$("totalCost").textContent==="—")return "";
+ const shortLabel=key=>chosen(key)?.label.split(",").slice(0,2).join(",").trim()||t("notSelected");
+ const scenario=t({auto:"tariffAuto",low:"tariffLow",peak:"tariffPeak",high:"tariffHigh"}[tariffMode]);
+ const label=$("totalLabel").textContent;
+ const warnings=[];
+ if(label===t("partialCost")||label===t("historicPartial"))warnings.push(t("costPartial")+".");
+ if(label===t("historicalTotal")||label===t("historicPartial"))warnings.push(t("historyNote"));
+ if(isRound()&&!returnRoute)warnings.push(t("returnRouteError"));
+ return [
+  t("shareTitle"),
+  shortLabel("origin")+" → "+shortLabel("destination")+" · "+t(isRound()?"roundTrip":"oneWay"),
+  t("shareDistance")+": "+$("routeDistance").textContent,
+  t("tariffModeLabel")+": "+scenario+(tariffMode!=="auto"?" ("+t("shareHypothetical")+")":""),
+  t("shareTag")+": "+$("tagCost").textContent,
+  t("fuelCost")+": "+$("fuelCost").textContent,
+  label+": "+$("totalCost").textContent,
+  ...warnings,"",t("shareDisclaimer"),shareUrl
+ ].join("\n");
+}
+async function copyResult(summary){
+ try{
+  if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");
+  await navigator.clipboard.writeText(summary);
+  if(resultSummary()===summary)$("shareFeedback").textContent=t("shareCopied");
+ }catch{
+  if(resultSummary()!==summary)return;
+  const field=$("shareManual");$("shareFeedback").textContent=t("shareManual");field.hidden=false;field.value=summary;field.focus();field.select();
+ }
+}
+async function shareResult(){
+ const summary=resultSummary();if(!summary)return;clearShareFeedback();
+ if(typeof navigator.share==="function"){
+  try{await navigator.share({title:t("shareTitle"),text:summary});return;}
+  catch(e){if(e?.name==="AbortError")return;}
+ }
+ if(resultSummary()===summary)await copyResult(summary);
 }
 function renderCosts(){
  const dt=readTime(),validDate=["valid","departure"].includes(dt.state),back=readReturnTime(),category=$("vehicleCategory").value;
@@ -192,7 +240,7 @@ function passCostElement(entry){
  return box;
 }
 function renderRoute(){
- const quotes=renderCosts();
+ clearShareFeedback();const quotes=renderCosts();updateShareAvailability();
  const o=chosen("origin"),d=chosen("destination");$("originValue").textContent=o?.label??t("notSelected");$("destinationValue").textContent=d?.label??t("notSelected");$("returnOriginValue").textContent=o?.label??t("notSelected");
  const round=isRound(),distance=(route?.distance??0)+(round?(returnRoute?.distance??0):0),seconds=(route?.duration??0)+(round?(returnRoute?.duration??0):0);
  $("routeDistance").textContent=route?fmt(distance/1000,1)+" km":"—";$("routeDuration").textContent=route?duration(seconds)+(round?" · "+t("legDriveTime"):""):"—";$("selectedCount").textContent=route&&catalog?fmt(candidates.length):"—";
@@ -222,7 +270,13 @@ function renderMarkers(){if(!map||!markers)return;map.closePopup();markers.clear
 }
 function renderLine(){if(!map||!lines)return;lines.clearLayers();for(const [key,type,label] of [["origin","endpoint-a","A"],["destination","endpoint-b","B"]]){const p=chosen(key);if(p)L.marker([p.coordinates[1],p.coordinates[0]],{icon:markerIcon(type,label,29),interactive:false,zIndexOffset:500}).addTo(lines);}
  if(route)L.polyline(route.coords.map(c=>[c[1],c[0]]),{color:"#245fca",weight:5,opacity:.9,interactive:false}).addTo(lines);if(isRound()&&returnRoute)L.polyline(returnRoute.coords.map(c=>[c[1],c[0]]),{color:"#d97706",weight:4,dashArray:"8 8",opacity:.9,interactive:false}).addTo(lines);}
-function locate(p){if(!map)return;map.setView([p.lat,p.lon],16);renderMarkers();markIndex.get(p.id)?.openPopup();}
+function locate(p){
+ if(!map)return;
+ map.setView([p.lat,p.lon],16,{animate:false});
+ renderMarkers();
+ L.popup({maxWidth:250}).setLatLng([p.lat,p.lon]).setContent(popup([p])).openOn(map);
+ $("tagMap").scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+}
 function fit(){if(!map)return;const v=route?[...route.coords,...(isRound()&&returnRoute?returnRoute.coords:[])].map(c=>[c[1],c[0]]):[chosen("origin"),chosen("destination")].filter(Boolean).map(p=>[p.coordinates[1],p.coordinates[0]]);const b=v.length?v:points.map(p=>[p.lat,p.lon]);if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:15});}
 function renderMapStatus(){$("mapStatus").textContent=!map?t("mapUnavailable"):tileError?t("tileUnavailable"):t(route?"mapRoute":"mapReady");}
 function render(){renderRoute();renderRows();renderMarkers();renderLine();renderMapStatus();updateTime();}
@@ -236,6 +290,7 @@ async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?
 async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261225-03");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;if(route)recomputeCandidates();render();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
 for(const key of ["origin","destination"]){$(key+"Input").addEventListener("input",()=>edit(key));$(key+"Search").onclick=()=>explicitLookup(key);$(key+"Choice").onchange=()=>{const a=address[key],v=$(key+"Choice").value;a.choice=v===""?null:Number(v);a.status="";renderAddress(key);invalidate();fit();};}
 $("tripForm").addEventListener("submit",simulate);
+$("shareResult").onclick=shareResult;$("copyResult").onclick=()=>{const summary=resultSummary();if(summary){clearShareFeedback();copyResult(summary);}};
 $("clearRoute").onclick=()=>{if(busy)return;for(const key of ["origin","destination"]){$(key+"Input").value="";edit(key);}for(const id of ["arrivalDate","arrivalTime","returnDate","returnTime","fuelPrice","fuelEfficiency"])$(id).value="";$("vehicleCategory").value="1";document.querySelector('input[name="tripMode"][value="one"]').checked=true;tariffMode="auto";defaultDeparture();cache.clear();invalidate();fit();};
 $("langEs").onclick=()=>setLanguage("es");$("langEn").onclick=()=>setLanguage("en");$("fitMap").onclick=fit;$("portalSearch").addEventListener("input",renderRows);$("concessionFilter").addEventListener("change",renderRows);for(const id of ["departureDate","departureTime","arrivalDate","arrivalTime","returnDate","returnTime"])$(id).addEventListener("input",()=>{updateTime();renderRoute();});
 for(const id of ["fuelPrice","fuelEfficiency","vehicleCategory"])$(id).addEventListener("input",renderRoute);
