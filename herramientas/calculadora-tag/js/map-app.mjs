@@ -122,7 +122,17 @@ function updateShareAvailability(){
  const disabled=busy||!route||$("totalCost").textContent==="—";
  $("shareResult").disabled=disabled;$("copyResult").disabled=disabled;
 }
+let copyToastTimeout;
+function hideCopyToast(){
+ clearTimeout(copyToastTimeout);$("copyToast").textContent="";
+}
+function showCopyToast(){
+ hideCopyToast();
+ $("copyToast").textContent=t("shareCopied");
+ copyToastTimeout=setTimeout(hideCopyToast,4000);
+}
 function clearShareFeedback(){
+ hideCopyToast();
  $("shareFeedback").textContent="";$("shareManual").hidden=true;$("shareManual").value="";
 }
 function resultSummary(){
@@ -149,7 +159,7 @@ async function copyResult(summary){
  try{
   if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");
   await navigator.clipboard.writeText(summary);
-  if(resultSummary()===summary)$("shareFeedback").textContent=t("shareCopied");
+  if(resultSummary()===summary)showCopyToast();
  }catch{
   if(resultSummary()!==summary)return;
   const field=$("shareManual");$("shareFeedback").textContent=t("shareManual");field.hidden=false;field.value=summary;field.focus();field.select();

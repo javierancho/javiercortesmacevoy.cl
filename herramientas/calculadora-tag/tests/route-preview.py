@@ -76,13 +76,25 @@ with sync_playwright() as pw:
     assert "No constituye información oficial" in summary
     page.click("#copyResult")
     assert page.evaluate("window.__copied")==summary
+    toast=page.locator("#copyToast")
+    page.wait_for_function("document.querySelector('#copyToast').textContent==='Resumen copiado.'")
+    assert toast.get_attribute("role")=="status"
+    assert toast.evaluate("(el)=>getComputedStyle(el).position==='fixed'")
+    assert page.locator("#shareFeedback").inner_text()==""
+    page.wait_for_function("document.querySelector('#copyToast').textContent===''",timeout=6500)
+    page.set_viewport_size({"width":390,"height":844})
     page.evaluate("window.__shareReject=true")
     page.click("#shareResult")
-    assert page.locator("#shareFeedback").inner_text()=="Resumen copiado."
+    page.wait_for_function("document.querySelector('#copyToast').textContent==='Resumen copiado.'")
+    box=toast.bounding_box()
+    assert box and box["x"]>=0 and box["x"]+box["width"]<=390 and box["y"]>=0 and box["y"]+box["height"]<=844
+    page.wait_for_function("parseFloat(getComputedStyle(document.querySelector('#copyToast')).opacity)>.95")
+    page.set_viewport_size({"width":1440,"height":900})
     page.evaluate("window.__copyReject=true")
     page.click("#copyResult")
     assert page.locator("#shareManual").is_visible()
     assert page.locator("#shareManual").input_value()==summary
+    assert toast.inner_text()==""
     page.evaluate("window.__shareReject=false;window.__copyReject=false")
     page.fill("#fuelEfficiency","12.5")
     assert not page.locator("#shareManual").is_visible()
