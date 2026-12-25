@@ -29,6 +29,8 @@ test('alternative booths charged once and uncertain cases are not invented',()=>
  const coords=[[ps[0].lon,ps[0].lat-.002],[ps[0].lon,ps[0].lat+.002]];
  assert.equal(matchCandidates(coords,ps).length,1);
  assert.equal(quotePass(data,point('mop-dgc-268'),pass,'1','peak').state,'uncertain');
- assert.equal(quotePass(data,point('mop-dv-175'),pass,'1').state,'unlinked');
+ assert.equal(quotePass(data,point('mop-dv-155'),pass,'1').state,'unlinked');
  assert.equal(quoteCandidate(data,{point:point('mop-dgc-70'),offsetMeters:0},pass,'1').crossing,'uncertainLocation');
 });
+
+test("lateral booth on a mainline step requires review even at low offset",()=>{const p=point("mop-dgc-209");assert.equal(quoteCandidate(data,{point:p,offsetMeters:2,roadName:"Ruta 5 Sur",stepType:"fork"},pass,"1").crossing,"uncertainLocation");assert.equal(quoteCandidate(data,{point:p,offsetMeters:2,roadName:"Paine",stepType:"off ramp"},pass,"1").crossing,"probable");});
