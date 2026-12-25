@@ -27,8 +27,10 @@ test("Lampa 2026 five northbound points, normal and peak; public tariff source",
  assert.ok(q("2026-12-24","12:00").every(x=>x.state==="priced"&&x.source.includes("nuevaaconcagua.cl")));
 });
 test("missing/expired rate not priced; preserved rate shown as previous reference",()=>{
- assert.equal(quotePass(data,north[0],pass("2027-01-01","12:00"),"1").state,"expired");
- assert.equal(quotePass(data,north[0],pass("2027-01-01","12:00"),"1").reference.min,18100);
+ const old=geo.points.find(p=>p.concession==="autopista-central"),q=quotePass(data,old,pass("2027-01-04","12:00"),"1");
+ assert.equal(q.state,"priced");assert.equal(q.historical,true);assert.equal(q.referenceDate,"2026-12-31");
+ assert.equal(quotePass(data,north[0],pass("2028-01-01","12:00"),"1").state,"expired");
+ assert.equal(quotePass(data,north[0],pass("2027-01-01","12:00"),"1").amountHundredths,38000);
  assert.equal(quotePass(data,{id:"unknown"},pass("2026-12-24","12:00"),"1").state,"unlinked");
  assert.equal(quotePass(data,north[0],null,"1").state,"noDate");
  let own=structuredClone(data);own.points[north[0].id].periods[0].charges["TAG/1/NORMAL"]={amountHundredths:18100,status:"retained",lastConfirmedAtUtc:"2026-12-01T00:00:00Z"};
@@ -49,8 +51,8 @@ test("direction and ambiguous pairs do not add both directions",()=>{
  const b={...a,id:"d",tariffRecordId:"vespucio-sur|PO|1.1"};
  assert.equal(ambiguousCandidates([{point:a,alongMeters:3},{point:b,alongMeters:9}]).size,2);
 });
-test("public snapshot has 106 mapped locations and all amounts finite",()=>{
- assert.equal(Object.keys(data.points).length,106);
+test("public snapshot has 132 mapped locations and all amounts finite",()=>{
+ assert.equal(Object.keys(data.points).length,132);
  for(const v of Object.values(data.points))for(const p of v.periods)for(const c of Object.values(p.charges))assert.ok(Number.isInteger(typeof c==="number"?c:c.amountHundredths));
 });
 
@@ -60,4 +62,30 @@ test("weak geographic matches are priced only as references",()=>{
  const q=quoteCandidate(data,{point:north[0],offsetMeters:36},time,"1");
  assert.equal(q.state,"uncertainLocation");assert.equal(q.reference.min,18100);
  assert.equal(quoteCandidate(data,{point:north[0],offsetMeters:5},time,"1",true).state,"ambiguous");
+});
+
+test("2027 Lampa all five northbound rates and historical date distinctions",()=>{
+ const q=(date,time)=>north.map(p=>quotePass(data,p,pass(date,time),"1"));
+ assert.deepEqual(q("2027-01-04","12:00").map(x=>x.amountHundredths),[19000,22900,41600,51000,90000]);
+ assert.deepEqual(q("2027-01-04","18:00").map(x=>x.amountHundredths),[38000,45800,83200,102000,90000]);
+ assert.ok(q("2027-01-04","12:00").every(x=>x.historical===false));
+ assert.equal(data.coverageSummary.validDec2027,74);
+ assert.equal(data.coverageSummary.validJan2027,79);
+ assert.equal(Object.keys(data.unmappedRecords).length,7);
+ const ll=geo.points.find(p=>p.concession==="los-libertadores");
+ assert.equal(quotePass(data,ll,pass("2027-01-31","12:00"),"1").historical,false);
+ assert.equal(quotePass(data,ll,pass("2027-02-01","12:00"),"1").historical,true);
+});
+test("Ruta 78 seasonal and weekend rates respect direction; Ruta 68 historical rates",()=>{
+ const p=geo.points.find(p=>p.code==="INT_446"),q=geo.points.find(p=>p.code==="INT_447"),r=geo.points.find(p=>p.concession==="ruta-68");
+ const rate=(p,date,time)=>quotePass(data,p,pass(date,time),"1");
+ assert.equal(rate(p,"2027-01-08","19:00").amountHundredths,114000);
+ assert.equal(rate(q,"2027-01-08","19:00").amountHundredths,76000);
+ assert.equal(rate(q,"2027-01-10","19:00").amountHundredths,114000);
+ assert.equal(rate(p,"2027-04-09","19:00").amountHundredths,76000);
+ assert.equal(rate(p,"2027-03-25","19:00").amountHundredths,114000);
+ assert.equal(rate(q,"2027-03-28","19:00").amountHundredths,114000);
+ assert.equal(rate(r,"2026-12-25","18:00").amountHundredths,400000);
+ assert.equal(rate(r,"2027-01-04","12:00").historical,true);
+ assert.equal(rate(r,"2027-01-04","12:00").amountHundredths,270000);
 });

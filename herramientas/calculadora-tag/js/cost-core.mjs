@@ -19,6 +19,8 @@ export function directionHint(point){
  const id=point.tariffRecordId??"";
  if(point.directionHint)return point.directionHint;
  if(point.concession==="autopista-central"){const dir=id.split("|")[2];return dir==="NS"?"southbound":dir==="SN"?"northbound":undefined;}
+ if(point.concession==="ruta-78")return point.direction==="ascendente"?"westbound":point.direction==="descendente"?"eastbound":undefined;
+ if(point.concession==="ruta-maipo")return point.code==="INT_345"?"southbound":point.code==="INT_346"?"northbound":undefined;
  if(point.concession==="costanera-norte"){const dir=id.split("|")[2];return dir==="OP"?"westbound":dir==="PO"?"eastbound":undefined;}
 }
 function value(c,defaultDate){
@@ -30,26 +32,60 @@ function range(record,category,updated){
  const values=Object.entries(record.charges).filter(([k])=>k.startsWith("TAG/"+category+"/")).map(([,v])=>value(v,updated)?.amountHundredths).filter(Number.isInteger);
  return values.length?{min:Math.min(...values),max:Math.max(...values)}:null;
 }
+const oneDay=86400000;
+const dayStamp=date=>Date.parse(date+"T00:00:00Z");
+function longWeekends(holidays){
+ const spans=[];
+ for(const h of holidays){
+  const d=dayStamp(h),w=new Date(d).getUTCDay();
+  if(w===4||w===5)spans.push([d,d+(7-w)*oneDay]);
+  if(w===1||w===2)spans.push([d-(w+1)*oneDay,d]);
+ }
+ spans.sort((a,b)=>a[0]-b[0]);
+ const merged=[];
+ for(const [a,b] of spans){
+  const last=merged.at(-1);
+  if(last&&a<=last[1]+oneDay)last[1]=Math.max(last[1],b);
+  else merged.push([a,b]);
+ }
+ return merged;
+}
+function interurbanBand(period,pass,holidays){
+ const m=minutes(pass.time),d=dayStamp(pass.date),day=pass.day,spans=longWeekends(holidays);
+ if(period.mode==="route68"){
+  if(day==="saturday"||day==="sunday"||day==="friday"&&m>=1020||spans.some(([a,b])=>d===a-oneDay&&m>=1020||d>=a&&d<=b))return "PUNTA";
+  return "NORMAL";
+ }
+ const outbound=period.travelDirection==="san-antonio",highSeason=pass.date.slice(5)>="12-20"||pass.date.slice(5)<="03-10";
+ const evening=m>=1080&&m<1320,morning=m>=600&&m<780;
+ if(highSeason&&(outbound&&(day==="friday"&&evening||day==="saturday"&&morning)||!outbound&&day==="sunday"&&evening))return "PUNTA";
+ if(spans.some(([a,b])=>outbound&&(d===a-oneDay&&evening||d===a&&morning)||!outbound&&d===b&&evening))return "PUNTA";
+ return "NORMAL";
+}
 export function quotePass(data,point,pass,category){
  if(!data)return {state:"noData"};
  const entry=data.points[point.id];
  if(!entry)return {state:"unlinked"};
  if(!pass)return {state:"noDate"};
- const period=entry.periods.find(p=>p.from<=pass.date&&pass.date<=p.to);
+ let period=entry.periods.find(p=>p.from<=pass.date&&pass.date<=p.to);
+ let historical=false;
  if(!period){
   const prior=entry.periods.filter(p=>p.to<pass.date).sort((a,b)=>b.to.localeCompare(a.to))[0];
-  return {state:"expired",reference:prior?range(prior,category,data.lastCheckedAtUtc):null,referenceDate:prior?.to,source:prior?.source};
+  if(prior&&pass.date.slice(0,4)==="2027"){period=prior;historical=true;}
+  else return {state:"expired",reference:prior?range(prior,category,prior.lastConfirmedAtUtc):null,referenceDate:prior?.to,source:prior?.source};
  }
- const result={source:period.source};
+ const result={source:period.source,historical,referenceDate:historical?period.to:undefined,lastConfirmedAtUtc:period.lastConfirmedAtUtc,note:period.note};
+ const updated=period.lastConfirmedAtUtc??data.lastCheckedAtUtc;
  const year=pass.date.slice(0,4),holidays=data.holidays[year];
- const isHoliday=holidays?.includes(pass.date),day=isHoliday?"holiday":pass.day;
+ const isHoliday=period.holidayMode!=="weekday_literal"&&holidays?.includes(pass.date),day=isHoliday?"holiday":pass.day;
  const tags=[day,...(!isHoliday&&!["saturday","sunday"].includes(day)?["weekday"]:[])];
+ const special=["route78","route68"].includes(period.mode);
  const applicable=period.schedule.filter(w=>w.days.some(d=>tags.includes(d))&&minutes(w.start)<=minutes(pass.time)&&minutes(pass.time)<minutes(w.end));
- if(period.schedule.length&&!holidays)return {...result,state:"uncertain",reference:range(period,category,data.lastCheckedAtUtc)};
- if(period.mode==="weekday_only"&&!tags.includes("weekday")||new Set(applicable.map(w=>w.band)).size>1)return {...result,state:"uncertain",reference:range(period,category,data.lastCheckedAtUtc)};
- const band=applicable[0]?.band??period.defaultBand;
- const charge=value(period.charges["TAG/"+category+"/"+band],data.lastCheckedAtUtc);
- if(!charge)return {...result,state:"missingBand",band};
+ if((special||period.schedule.length&&period.holidayMode!=="weekday_literal")&&!holidays)return {...result,state:"uncertain",reference:range(period,category,updated)};
+ if(period.mode==="weekday_only"&&!tags.includes("weekday")||new Set(applicable.map(w=>w.band)).size>1)return {...result,state:"uncertain",reference:range(period,category,updated)};
+ const band=special?interurbanBand(period,pass,[...(data.holidays[String(Number(year)-1)]??[]),...holidays,...(data.holidays[String(Number(year)+1)]??[])]):applicable[0]?.band??period.defaultBand;
+ const charge=value(period.charges["TAG/"+category+"/"+band],updated);
+ if(!charge)return {...result,state:"missingBand",band,reference:range(period,category,updated)};
  return {...result,...charge,state:"priced",band};
 }
 // Same nearby opposite-direction (or same record) candidates cannot both be billed.
@@ -72,8 +108,8 @@ export function ambiguousCandidates(candidates){
 // visible as a reference, but do not add it to the trip subtotal.
 export const MAX_PRICED_OFFSET = 25;
 export function quoteCandidate(data,candidate,pass,category,isAmbiguous=false){
- if(isAmbiguous)return {state:"ambiguous"};
  const q=quotePass(data,candidate.point,pass,category);
+ if(isAmbiguous)return {...q,state:"ambiguous",reference:q.state==="priced"?{min:q.amountHundredths,max:q.amountHundredths}:q.reference};
  if(q.state==="priced"&&(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>MAX_PRICED_OFFSET)){
   return {...q,state:"uncertainLocation",reference:{min:q.amountHundredths,max:q.amountHundredths}};
  }
