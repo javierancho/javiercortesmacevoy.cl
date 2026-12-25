@@ -1906,7 +1906,7 @@
     "crs": "EPSG:4326",
     "layer": "https://rest-sit.mop.gob.cl/arcgis/rest/services/CCOP/INFRA_DGC/MapServer/3",
     "query": "https://rest-sit.mop.gob.cl/arcgis/rest/services/CCOP/INFRA_DGC/MapServer/3/query?where=1%3D1&geometry=-71.15%2C-34.05%2C-70.25%2C-32.95&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID%2CCONCESION%2CPLAZA_PEAJE%2CID_PEAJE%2CTIPO_PEAJE%2CSENTIDO_TRA%2CFECHA_ACTUALIZACION%2CREGION%2CPROVINCIA%2CCOMUNA%2CKM%2CFUENTE%2CLEVANTAMIENTO%2CID_IDE%2CGlobalID&returnGeometry=true&outSR=4326&f=json",
-    "retrievedAtUtc": "2026-12-24T20:47:11.609674+00:00",
+    "retrievedAtUtc": "2026-12-24T20:49:47.823656+00:00",
     "sha256": "b4219fa788b103f10cb9835dfc2fc043a8401102ea7b82e5d3099343ab8427ce"
   }
 }

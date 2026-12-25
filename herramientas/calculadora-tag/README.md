@@ -1,6 +1,6 @@
 # Calculadora de TAG — investigación y desarrollo
 
-Estado: motor y monitor automático de documentos MOP en rama de desarrollo; no publicado. Ocho adaptadores MOP extraen candidatos estructurados y los conservan en un catálogo persistente versionado; fuentes complementarias de ocho operadores se descargan, se extraen cuando su formato lo permite y se contrastan en un catálogo independiente, pero aún no hay catálogo tarifario aprobado ni geolocalización validada. Ver scripts/README.md.
+Estado: motor, monitor automático de documentos MOP y primer mapa de preparación de recorridos en rama de desarrollo; cálculo no publicado. Ocho adaptadores MOP extraen candidatos estructurados y los conservan en un catálogo persistente versionado; fuentes complementarias de ocho operadores se descargan, se extraen cuando su formato lo permite y se contrastan en un catálogo independiente, pero aún no hay catálogo tarifario aprobado ni geolocalización validada. Ver scripts/README.md.
 
 ## Objetivo
 
@@ -51,3 +51,12 @@ Desde la raíz del repositorio:
 
     node --test herramientas/calculadora-tag/tests/engine.test.mjs
 
+
+## Geolocalización (24/12/2026)
+Inventario separado de ubicaciones candidatas: `data/portal-geo-catalog.json`. Incluye 102 ubicaciones; 95 asociaciones candidatas a registros tarifarios, 7 ubicaciones sin enlace y ninguna aprobada para calcular. No se cuentan combinaciones de AVO I como pórticos físicos. Consulta inicial geográfica: MOP (86 puntos en el área de estudio; 39 de las concesiones seleccionadas), mapas oficiales de Costanera Norte (30) y Vespucio Sur (15), OSM (179 nodos en el área, 18 correspondencias inequívocas seleccionadas). Se conserva la evidencia de las fuentes y la fecha por fuente. El mapa MOP de Autopista Central sólo se enlaza por código: el sentido y tramo deben confirmarse. Vespucio Norte P11 tiene dos coincidencias y no se dibuja. AMB y Nororiente se muestran sin asociación a tarifa por pasada. AVO I queda pendiente.
+- Geoservicio: https://rest-sit.mop.gob.cl/arcgis/rest/services/CCOP/INFRA_DGC/MapServer/3
+- Costanera Norte: https://web.costaneranorte.cl/autopista/mapa/
+- Vespucio Sur: https://www.vespuciosur.cl/autopista/mapa/
+- OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright. `data/osm-geo-candidates.json` conserva por separado los datos comunitarios y su procedencia.
+- El inventario puede regenerarse mediante `scripts/build_geo_catalog.py` a partir de los informes de `tag-geography.yml` y los candidatos de tarifa. Cambios de formato o identidades ambiguas requieren revisión; no se reemplaza el catálogo por una consulta parcial.
+- La interfaz permite marcar A/B en el mapa Leaflet, agregar/ordenar/quitar puntos incluso repetidos, filtrar concesiones, seleccionar desde tabla y registrar fechas/horas. La polilínea es esquemática, no una ruta vial. El botón de calcular permanece desactivado hasta validar reglas, horarios, vigencias e identidades. Si falla el mapa externo, la tabla y edición manual siguen disponibles.

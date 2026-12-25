@@ -1,0 +1,54 @@
+name: Verificar mapa TAG
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/calculadora-tag]
+    paths:
+      - herramientas/calculadora-tag/index.html
+      - herramientas/calculadora-tag/css/map.css
+      - herramientas/calculadora-tag/js/map-app.mjs
+      - herramientas/calculadora-tag/data/portal-geo-catalog.json
+      - herramientas/calculadora-tag/tests/geo-preview.py
+      - herramientas/calculadora-tag/tests/test_geo_catalog.py
+      - .github/workflows/tag-geo-preview.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar integridad del catálogo
+        run: python -m unittest discover -s herramientas/calculadora-tag/tests -p 'test_geo_catalog.py'
+      - name: Preparar navegador y Leaflet 1.9.4
+        run: |
+          python -m pip install playwright
+          if [ "${{ matrix.browser }}" = "firefox" ]; then
+            python -m playwright install --with-deps firefox
+          elif ! command -v google-chrome && ! command -v google-chrome-stable; then
+            python -m playwright install --with-deps chromium
+          fi
+          mkdir -p /tmp/tag-leaflet
+          curl -fsSL --max-time 30 https://unpkg.com/leaflet@1.9.4/dist/leaflet.js -o /tmp/tag-leaflet/leaflet.js
+          curl -fsSL --max-time 30 https://unpkg.com/leaflet@1.9.4/dist/leaflet.css -o /tmp/tag-leaflet/leaflet.css
+          test "$(openssl dgst -sha256 -binary /tmp/tag-leaflet/leaflet.js | openssl base64 -A)" = "20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          test "$(openssl dgst -sha256 -binary /tmp/tag-leaflet/leaflet.css | openssl base64 -A)" = "p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      - name: Probar selección y diseño
+        env:
+          BROWSER: ${{ matrix.browser }}
+          LEAFLET_TEST_DIR: /tmp/tag-leaflet
+        run: python herramientas/calculadora-tag/tests/geo-preview.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tag-geo-preview-${{ matrix.browser }}
+          path: tag-geo-preview/
+          if-no-files-found: warn

@@ -1,45 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Calculadora de TAG y peajes | Javier Cortés Mac Evoy</title>
-  <link rel="stylesheet" href="../../assets/css/home.css?v=20261224-02">
-  <style>
-    .project-page{max-width:850px;margin:44px auto 70px}.project-page .surface{background:white;border:1px solid var(--border);border-radius:18px;padding:30px;margin-top:16px}.project-page h1{font-size:clamp(32px,5vw,45px);line-height:1.08;letter-spacing:-.04em;margin:14px 0}.project-page h2{font-size:21px;margin:0 0 10px}.project-page p{color:var(--muted)}.project-page .status{display:inline-block;padding:5px 9px;border-radius:6px;background:#eaf1fd;color:var(--navy);font-size:13px;font-weight:700}.project-page ul{padding-left:20px;line-height:1.8}.project-page .back{color:var(--blue);font-weight:700;font-size:14px}.project-page .data-note{font-size:14px;padding:12px 14px;border-left:3px solid #d6a04f;background:#faf6ed;color:#634a23}.project-page .language-switch{margin-left:auto;display:inline-flex}.project-header{display:flex;align-items:center;gap:14px}.project-page .sources{font-size:14px}.project-page .sources a{color:var(--blue);text-decoration:underline}@media(max-width:700px){.project-page{margin:22px auto 40px}.project-page .surface{padding:20px}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Calculadora de TAG y peajes | Javier Cortés Mac Evoy</title>
+<link rel="stylesheet" href="../../assets/css/home.css?v=20261224-02">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<link rel="stylesheet" href="css/map.css?v=20261224-01">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script type="module" src="js/map-app.mjs?v=20261224-01"></script>
 </head>
 <body>
-  <main class="shell project-page">
-    <div class="project-header">
-      <a class="back" href="../../" data-l="back">← Volver a herramientas</a>
-      <div class="language-switch" role="group" aria-label="Idioma">
-        <button type="button" id="langEs" aria-pressed="true">ES</button>
-        <button type="button" id="langEn" aria-pressed="false">EN</button>
-      </div>
-    </div>
-    <article class="surface">
-      <span class="status" data-l="status">En desarrollo</span>
-      <h1 data-l="title">Calculadora de TAG y peajes</h1>
-      <p data-l="intro">Herramienta para planificar viajes, seleccionar los pórticos del recorrido y comparar el costo estimado según la fecha y la hora de salida.</p>
-      <h2 data-l="features">Funciones previstas</h2>
-      <ul>
-        <li data-l="one">Selección de origen, destino y pórticos atravesados.</li>
-        <li data-l="two">Estimación desglosada por pórtico y concesión.</li>
-        <li data-l="three">Comparación de horarios de salida y posibles ahorros.</li>
-      </ul>
-      <p class="data-note" data-l="pending">El cálculo todavía no está habilitado. La base tarifaria está en revisión y faltan las coordenadas y las reglas necesarias para estimar recorridos reales.</p>
-      <p class="sources"><a href="https://concesiones.mop.gob.cl/peajes-y-porticos/" target="_blank" rel="noopener noreferrer" data-l="source">Consultar la publicación oficial del MOP</a></p>
-    </article>
-  </main>
-  <script>
-    const labels={
-      es:{back:"← Volver a herramientas",status:"En desarrollo",title:"Calculadora de TAG y peajes",intro:"Herramienta para planificar viajes, seleccionar los pórticos del recorrido y comparar el costo estimado según la fecha y la hora de salida.",features:"Funciones previstas",one:"Selección de origen, destino y pórticos atravesados.",two:"Estimación desglosada por pórtico y concesión.",three:"Comparación de horarios de salida y posibles ahorros.",pending:"El cálculo todavía no está habilitado. La base tarifaria está en revisión y faltan las coordenadas y las reglas necesarias para estimar recorridos reales.",source:"Consultar la publicación oficial del MOP"},
-      en:{back:"← Back to tools",status:"In development",title:"TAG and Toll Calculator",intro:"A tool for planning trips, selecting toll gantries and comparing estimated costs by date and departure time.",features:"Planned features",one:"Choose an origin, destination and the gantries used.",two:"Estimated cost by gantry and concession.",three:"Compare departure times and potential savings.",pending:"Calculation is not enabled yet. The toll database is under review; verified locations and rules are still needed to estimate real trips.",source:"View the official MOP publication"}
-    };
-    function lang(v){const l=v==="en"?"en":"es";document.documentElement.lang=l;try{localStorage.setItem("siteLanguage",l)}catch(_){};document.querySelectorAll("[data-l]").forEach(e=>e.textContent=labels[l][e.dataset.l]);document.getElementById("langEs").setAttribute("aria-pressed",l==="es");document.getElementById("langEn").setAttribute("aria-pressed",l==="en")}
-    document.getElementById("langEs").onclick=()=>lang("es");document.getElementById("langEn").onclick=()=>lang("en");let current="es";try{current=localStorage.getItem("siteLanguage")}catch(_){}lang(current);
-  </script>
-</body>
-</html>
+<main class="shell tag-page">
+<header class="tag-header"><a class="back" href="../../" data-l="back">← Volver a herramientas</a><div class="language-switch" role="group" aria-label="Idioma"><button type="button" id="langEs" aria-pressed="true">ES</button><button type="button" id="langEn" aria-pressed="false">EN</button></div></header>
+<section class="tag-intro"><div><span class="tag-status" data-l="status">En desarrollo</span><h1 data-l="title">Calculadora de TAG y peajes</h1><p data-l="intro">Prepara tu recorrido seleccionando los puntos de cobro que atravesarás.</p></div><div class="tag-stat"><strong id="pointCount">—</strong><span data-l="locations">ubicaciones disponibles</span></div></section>
+<p class="tag-notice" data-l="notice">Versión de revisión geográfica. Se puede preparar un recorrido, pero los costos todavía no se calculan: las identidades y tarifas necesitan validación.</p>
+<div class="tag-layout">
+<section class="tag-card"><div class="card-heading"><div><h2 data-l="map">Mapa de pórticos y peajes</h2><p data-l="mapHint">Usa los botones para indicar origen, destino y puntos de cobro.</p></div><button class="secondary" type="button" id="fitMap" data-l="fit">Ver todos</button></div>
+<div class="map-toolbar" role="group" aria-label="Modo de selección"><button type="button" class="mode" id="modePortal" aria-pressed="true" data-l="portals">Puntos de cobro</button><button type="button" class="mode" id="modeOrigin" aria-pressed="false" data-l="markOrigin">Marcar origen</button><button type="button" class="mode" id="modeDestination" aria-pressed="false" data-l="markDestination">Marcar destino</button></div>
+<div id="tagMap" class="tag-map" role="region" aria-label="Mapa interactivo"><p id="mapFallback" data-l="loading">Cargando mapa…</p></div>
+<p class="small" id="mapStatus" aria-live="polite"></p><div class="legend"><span><i class="dot mop"></i>DGC–MOP</span><span><i class="dot operator"></i><span data-l="operator">Concesionaria</span></span><span><i class="dot osm"></i>OSM</span><span><i class="dot chosen"></i><span data-l="selected">Seleccionado</span></span></div>
+<p class="source"><a href="https://rest-sit.mop.gob.cl/arcgis/rest/services/CCOP/INFRA_DGC/MapServer/3" target="_blank" rel="noopener">DGC–MOP</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://web.costaneranorte.cl/autopista/mapa/" target="_blank" rel="noopener">Costanera Norte</a> · <a href="https://www.vespuciosur.cl/autopista/mapa/" target="_blank" rel="noopener">Vespucio Sur</a></p>
+</section>
+<aside class="tag-card"><div class="card-heading"><h2 data-l="route">Mi recorrido</h2><button class="text-btn" type="button" id="clearRoute" data-l="clear">Limpiar</button></div>
+<div class="route-box"><div class="endpoint"><b class="endpoint-tag origin">A</b><div><strong data-l="origin">Origen</strong><p id="originValue">Sin seleccionar</p></div></div><ol id="selectedRoute" class="route-list"></ol><p id="routeEmpty" class="small" data-l="emptyRoute">Agrega los puntos en el orden en que los cruzarás.</p><div class="endpoint"><b class="endpoint-tag destination">B</b><div><strong data-l="destination">Destino</strong><p id="destinationValue">Sin seleccionar</p></div></div></div>
+<p class="count-line"><strong id="selectedCount">0</strong> <span data-l="crossings">pasadas seleccionadas</span></p>
+<p class="small" data-l="routeNote">La línea es esquemática; no representa una ruta vial ni un itinerario sugerido.</p>
+<div class="time-form"><label for="departure" data-l="departure">Fecha y hora de salida</label><input id="departure" type="datetime-local"><label for="arrival" data-l="arrival">Fecha y hora de llegada</label><input id="arrival" type="datetime-local"><p class="small" id="timeHint" aria-live="polite"></p></div>
+<button class="primary" type="button" id="calcButton" disabled data-l="pending">Calcular costo (pendiente)</button></aside>
+</div>
+<section class="tag-card inventory"><div class="card-heading"><div><h2 data-l="inventory">Catálogo de ubicaciones</h2><p id="coverage"></p></div><span id="lastCheck" class="small"></span></div>
+<div class="filters"><div><label for="portalSearch" data-l="search">Buscar punto de cobro</label><input id="portalSearch" type="search" placeholder="Código, autopista o tramo" data-lp="placeholder"></div><div><label for="concessionFilter" data-l="concession">Concesión</label><select id="concessionFilter"><option value="all" data-l="all">Todas</option></select></div></div>
+<p id="dataStatus" class="small" aria-live="polite" data-l="loadingData">Cargando datos geográficos…</p>
+<div class="table-wrap"><table><thead><tr><th data-l="point">Punto / tramo</th><th data-l="concession">Concesión</th><th data-l="direction">Sentido</th><th data-l="match">Vínculo tarifario</th><th><span class="visually-hidden" data-l="actions">Acciones</span></th></tr></thead><tbody id="portalRows"></tbody></table></div>
+<details><summary data-l="coverageTitle">Cobertura por concesión y datos pendientes</summary><ul id="coverageList"></ul><p data-l="coverageNote" class="small">Las asociaciones son candidatas, no constituyen una validación del cobro. Sin ubicación o identidad confirmadas, no se estima una tarifa.</p></details>
+</section>
+</main>
+</body></html>
