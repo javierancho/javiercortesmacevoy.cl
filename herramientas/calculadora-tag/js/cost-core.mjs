@@ -67,3 +67,15 @@ export function ambiguousCandidates(candidates){
  }
  return ids;
 }
+
+// A weak geographic match can indicate a neighbouring road. Keep its tariff
+// visible as a reference, but do not add it to the trip subtotal.
+export const MAX_PRICED_OFFSET = 25;
+export function quoteCandidate(data,candidate,pass,category,isAmbiguous=false){
+ if(isAmbiguous)return {state:"ambiguous"};
+ const q=quotePass(data,candidate.point,pass,category);
+ if(q.state==="priced"&&(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>MAX_PRICED_OFFSET)){
+  return {...q,state:"uncertainLocation",reference:{min:q.amountHundredths,max:q.amountHundredths}};
+ }
+ return q;
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {readFileSync} from "node:fs";
-import {fuelCost,passTime,quotePass,directionHint,ambiguousCandidates} from "../js/cost-core.mjs";
+import {fuelCost,passTime,quotePass,quoteCandidate,directionHint,ambiguousCandidates} from "../js/cost-core.mjs";
 import {matchCandidates} from "../js/route-core.mjs";
 const data=JSON.parse(readFileSync(new URL("../data/tariff-estimates.json",import.meta.url)));
 const geo=JSON.parse(readFileSync(new URL("../data/portal-geo-catalog.json",import.meta.url)));
@@ -52,4 +52,12 @@ test("direction and ambiguous pairs do not add both directions",()=>{
 test("public snapshot has 106 mapped locations and all amounts finite",()=>{
  assert.equal(Object.keys(data.points).length,106);
  for(const v of Object.values(data.points))for(const p of v.periods)for(const c of Object.values(p.charges))assert.ok(Number.isInteger(typeof c==="number"?c:c.amountHundredths));
+});
+
+test("weak geographic matches are priced only as references",()=>{
+ const time=pass("2026-12-24","12:00");
+ assert.equal(quoteCandidate(data,{point:north[0],offsetMeters:5},time,"1").state,"priced");
+ const q=quoteCandidate(data,{point:north[0],offsetMeters:36},time,"1");
+ assert.equal(q.state,"uncertainLocation");assert.equal(q.reference.min,18100);
+ assert.equal(quoteCandidate(data,{point:north[0],offsetMeters:5},time,"1",true).state,"ambiguous");
 });
