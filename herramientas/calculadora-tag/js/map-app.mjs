@@ -1,5 +1,5 @@
 import {parsePlaces,parseRoute,matchCandidates,civilDuration,googleMapsUrl} from "./route-core.mjs?v=20261224-05";
-import {fuelCost,passTime,quoteCandidate,directionHint,ambiguousCandidates} from "./cost-core.mjs?v=20261224-06";
+import {fuelCost,passTime,quoteCandidate,directionHint,ambiguousCandidates} from "./cost-core.mjs?v=20261224-07";
 const $=id=>document.getElementById(id);
 const messages={
 es:{
@@ -13,6 +13,8 @@ Object.assign(messages.es,{
 Object.assign(messages.en,{
  vehicle:"Vehicle and fuel",category:"TAG category",cat1:"Car, pickup and similar",cat2:"Bus / truck (2 axles)",cat3:"Higher category truck / bus",cat4:"Motorcycle",fuelPrice:"Fuel price (CLP/litre)",fuelEfficiency:"Fuel economy (km/litre)",priceExample:"E.g. 1300",efficiencyExample:"E.g. 10",fuelHint:"Enter your vehicle fuel price and economy to include fuel. The applicable vehicle category may vary by operator.",costHeading:"Cost estimate",tagCost:"Identified tolls and TAG",fuelCost:"Fuel",totalCost:"Estimated trip cost",partialCost:"Known subtotal (partial)",passAt:"Estimated crossing",priced:"priced",pendingRates:"with no confirmed value",fuelMissing:"Enter price and fuel economy",fuelInvalid:"Price and economy must be positive",litres:"estimated litres",costComplete:"Estimated tolls and fuel",costPartial:"Excludes pending costs",costReady:"Simulate a route to estimate costs.",costNoDate:"Enter departure date and time to apply rates.",costNoData:"Tariff data unavailable.",costNoGeography:"Geographic catalogue unavailable.",costNoCrossings:"No matches: this does not establish a toll-free trip.",tariffCheck:"Last tariff check",sourceRate:"Source",noLinkedRate:"No linked tariff",expired:"No valid tariff for this date",uncertain:"Unconfirmed band schedule",missingBand:"Band price unavailable",ambiguous:"Unconfirmed direction or match",uncertainLocation:"Weak geographic match",noDate:"Enter date and time",noData:"Tariffs unavailable",retained:"Previous value retained",reference:"Reference, not included",lastValid:"Valid until",costNote:"Estimate for a trip with enabled TAG, excluding discounts or surcharges. Points over 25 m away are shown as references, not included. Coverage remains partial.",dateOptional:"Chile local time. Toll crossing times are estimated proportionally along the route.",dateDeparture:"Crossing time is approximated using route duration, without live traffic."
 });
+Object.assign(messages.es,{historical:"Tarifa histórica (2027 sin confirmar)",historicalTotal:"Estimación con valores históricos",historicPartial:"Subtotal parcial con valores históricos",historicalShort:"históricos",confirmed:"vigentes",historyNote:"Incluye tarifas anteriores sin confirmación para 2027. Revisa las fechas de vigencia por pórtico.",annual:"tarifas anuales 2027",january:"vigentes al 1 de enero",tariffLinked:"Tarifa en base",tariffAnnual:"vigente hasta diciembre 2027",tariffJanuary:"vigente solo hasta enero 2027",tariffPending:"2027 pendiente",tariffFile:"Descargar base tarifaria (JSON)",geographyWarning:"Los importes no acreditan que se haya cruzado el pórtico.",previousVerified:"Última comprobación",conditionalDiscount:"Puede aplicar gratuidad de un peaje lateral dentro de 12 h del troncal; no descontada."});
+Object.assign(messages.en,{historical:"Historical tariff (2027 unconfirmed)",historicalTotal:"Estimate with historical rates",historicPartial:"Partial subtotal with historical rates",historicalShort:"historical",confirmed:"valid",historyNote:"Includes earlier tariffs not confirmed for 2027. Check validity dates for each toll point.",annual:"2027 annual tariffs",january:"valid on January 1",tariffLinked:"Rate in database",tariffAnnual:"valid through December 2027",tariffJanuary:"valid through January 2027 only",tariffPending:"2027 pending",tariffFile:"Download tariff database (JSON)",geographyWarning:"Tariffs do not establish that a toll point was crossed.",previousVerified:"Last verification",conditionalDiscount:"One lateral toll may be free within 12 hours of the main toll; not deducted."});
 let language="es";try{language=localStorage.getItem("siteLanguage")==="en"?"en":"es"}catch{}
 const t=k=>messages[language][k]??k;
 const el=(name,cls,txt)=>{const e=document.createElement(name);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
@@ -81,22 +83,22 @@ function renderCosts(){
  const dt=readTime(),validDate=["valid","departure"].includes(dt.state),category=$("vehicleCategory").value;
  const price=$("fuelPrice").valueAsNumber,eff=$("fuelEfficiency").valueAsNumber, fuel=route?fuelCost(route.distance,price,eff):null;
  const amb=ambiguousCandidates(candidates),quotes=new Map(),seconds=dt.state==="valid"?dt.minutes*60:route?.duration;
- let totalCents=0,priced=0;
+ let totalCents=0,priced=0,historical=0;
  for(const c of candidates){
   const pass=validDate?passTime($("departureDate").value,$("departureTime").value,seconds,c.alongMeters,c.geometryMeters):null;
   let q=quoteCandidate(tariffs,c,pass,category,amb.has(c.point.id));
-  if(q.state==="priced"){priced++;totalCents+=q.amountHundredths;}
+  if(q.state==="priced"){priced++;if(q.historical)historical++;totalCents+=q.amountHundredths;}
   quotes.set(c.point.id,{pass,q});
  }
  const allPriced=!!route&&!!catalog&&!!tariffs&&candidates.length>0&&priced===candidates.length;
  const anyKnown=priced>0||!!fuel;
  $("tagCost").textContent=priced?money(totalCents/100):"—";
- $("tagCoverage").textContent=route&&catalog?priced+"/"+candidates.length+" "+t("priced")+(candidates.length>priced?" · "+(candidates.length-priced)+" "+t("pendingRates"):""):"";
+ $("tagCoverage").textContent=route&&catalog?(priced-historical)+"/"+candidates.length+" "+t("confirmed")+(historical?" · "+historical+" "+t("historicalShort"):"")+(candidates.length>priced?" · "+(candidates.length-priced)+" "+t("pendingRates"):""):"";
  $("fuelCost").textContent=fuel?money(fuel.cost):"—";
  $("fuelLitres").textContent=fuel?fmt(fuel.litres,2)+" "+t("litres"):route?t(($("fuelPrice").value||$("fuelEfficiency").value)&&(!(price>0)||!(eff>0))?"fuelMissing":"fuelMissing"):"";
- $("totalLabel").textContent=t(allPriced&&fuel?"totalCost":"partialCost");
+ $("totalLabel").textContent=t(historical?(allPriced&&fuel?"historicalTotal":"historicPartial"):(allPriced&&fuel?"totalCost":"partialCost"));
  $("totalCost").textContent=anyKnown?money(totalCents/100+(fuel?.cost??0)):"—";
- $("totalStatus").textContent=anyKnown?t(allPriced&&fuel?"costComplete":"costPartial"):"";
+ $("totalStatus").textContent=anyKnown?t(historical?"historyNote":allPriced&&fuel?"costComplete":"costPartial"):"";
  const warnings=[];
  if(!route)warnings.push(t("costReady"));
  else{if(!validDate)warnings.push(t("costNoDate"));if(!catalog)warnings.push(t("costNoGeography"));else if(!candidates.length)warnings.push(t("costNoCrossings"));if(tariffFailed)warnings.push(t("costNoData"));}
@@ -110,6 +112,8 @@ function passCostElement(entry){
  if(pass)box.append(el("small","",t("passAt")+" "+pass.date+" "+pass.time));
  if(q.state==="priced"){
   box.append(el("strong","",moneyRate(q.amountHundredths)),el("small","",q.band));
+  if(q.historical)box.append(el("small","pass-pending",t("historical")+" · "+t("lastValid")+" "+q.referenceDate+" · "+t("previousVerified")+" "+formatCheck(q.lastConfirmedAtUtc)));
+  if(q.note)box.append(el("small","",t("conditionalDiscount")));
   if(q.status==="retained")box.append(el("small","pass-pending",t("retained")+" · "+formatCheck(q.lastConfirmedAtUtc)));
  }else{
   box.append(el("small","pass-pending",t(q.state==="unlinked"?"noLinkedRate":q.state)));
@@ -130,8 +134,8 @@ function renderRows(){
  const list=$("portalRows");list.replaceChildren();const shown=visible(),selected=new Set(candidates.map(c=>c.point.id));
  $("dataStatus").textContent=loadFailed?t("dataError"):!catalog?t("loadingData"):shown.length?shown.length+" "+t("locationsLabel"):t("noResults");
  for(const p of shown){const tr=el("tr",selected.has(p.id)?"selected-row":"");const a=el("td");a.append(el("strong","",title(p)),el("small","",sourceName(p)));
- const status=el("td");status.append(el("span","match"+(p.tariffRecordId?" linked":""),t(p.tariffRecordId?"candidate":"unmatched")));const ops=el("td"),b=el("button","locate",t("locate"));b.type="button";b.disabled=!map;b.onclick=()=>locate(p);ops.append(b);tr.append(a,el("td","",names.get(p.concession)),el("td","",direction(p)),status,ops);list.append(tr);}
- if(catalog){$("pointCount").textContent=points.length;$("coverage").textContent=catalog.summary.linkedRecords+" "+t("records")+" · "+catalog.summary.approved+" "+t("approved");const dates=Object.values(catalog.sources).map(s=>s.retrievedAtUtc).filter(Boolean).sort();$("lastCheck").textContent=t("lastCheck")+": "+(dates.at(-1)?new Date(dates.at(-1)).toLocaleString(language==="es"?"es-CL":"en-US",{timeZone:"America/Santiago",dateStyle:"short",timeStyle:"short"}):"—");$("coverageList").replaceChildren(...catalog.coverage.map(c=>el("li","",c.name+": "+c.locations+" "+t("locationsLabel")+", "+(c.locations-c.linkedRecords)+" "+t("unlinked")+(c.tariffIntegration==="pending"?" · "+t("pendingIntegration"):c.pendingRecords?" · "+c.pendingRecords+" "+t("coveragePending"):""))));$("coverageNotices").replaceChildren(...catalog.notices.map(n=>el("li","",n)));}
+ const status=el("td"),linked=!!tariffs?.points[p.id];status.append(el("span","match"+(linked?" linked":""),t(linked?"tariffLinked":"unmatched")));const ops=el("td"),b=el("button","locate",t("locate"));b.type="button";b.disabled=!map;b.onclick=()=>locate(p);ops.append(b);tr.append(a,el("td","",names.get(p.concession)),el("td","",direction(p)),status,ops);list.append(tr);}
+ if(catalog){$("pointCount").textContent=points.length;const summary=tariffs?.coverageSummary;$("coverage").textContent=summary?summary.current2026+"/"+summary.locations+" "+t("tariffLinked")+" · "+summary.validDec2027+" "+t("annual")+" · "+summary.validJan2027+" "+t("january"):catalog.summary.linkedRecords+" "+t("records");const dates=Object.values(catalog.sources).map(s=>s.retrievedAtUtc).filter(Boolean).sort();$("lastCheck").textContent=t("lastCheck")+": "+(dates.at(-1)?new Date(dates.at(-1)).toLocaleString(language==="es"?"es-CL":"en-US",{timeZone:"America/Santiago",dateStyle:"short",timeStyle:"short"}):"—");$("coverageList").replaceChildren(...(tariffs?.coverageByConcession?tariffs.coverageByConcession.map(c=>el("li","",c.name+": "+c.tariff2026+"/"+c.locations+" "+t("tariffLinked")+" · "+(c.status==="published_2027"?t("tariffAnnual"):c.status==="valid_through_january"?t("tariffJanuary"):t("tariffPending")))):catalog.coverage.map(c=>el("li","",c.name+": "+c.locations+" "+t("locationsLabel")))));$("coverageNotices").replaceChildren(...catalog.notices.map(n=>el("li","",n)));}
 }
 function markerIcon(type,text,size=24){return L.divIcon({className:"marker "+type,html:text,iconSize:[size,size],iconAnchor:[size/2,size/2]});}
 function popup(group){const box=el("div","map-popup");for(const p of group){const row=el("div");row.append(el("strong","",title(p)),el("p","",names.get(p.concession)+" · "+direction(p)+" · "+sourceName(p)));box.append(row);}return box;}
@@ -152,11 +156,10 @@ function initMap(){
  markers=L.layerGroup().addTo(map);lines=L.layerGroup().addTo(map);map.on("zoomend",renderMarkers);render();fit();
 }
 async function loadData(){try{const r=await fetch("data/portal-geo-catalog.json?v=20261224-02");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.publicationStatus!=="GEOGRAPHIC_CANDIDATES"||!Array.isArray(d.points)||d.points.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||p.approvedForCalculation!==false)||new Set(d.points.map(p=>p.id)).size!==d.points.length)throw Error("invalid data");catalog=d;points=d.points.map(p=>({...p,directionHint:directionHint(p)}));names=new Map(d.coverage.map(c=>[c.id,c.name]));for(const c of d.coverage){const option=el("option","",c.name);option.value=c.id;$("concessionFilter").append(option)}if(route)candidates=matchCandidates(route.coords,points);render();fit()}catch(e){loadFailed=true;render();console.warn("Geographic catalogue unavailable",e);}}
-async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261224-05");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;renderRoute();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
+async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261224-07");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;renderRoute();renderRows();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
 for(const key of ["origin","destination"]){$(key+"Input").addEventListener("input",()=>edit(key));$(key+"Search").onclick=()=>explicitLookup(key);$(key+"Choice").onchange=()=>{const a=address[key],v=$(key+"Choice").value;a.choice=v===""?null:Number(v);a.status="";renderAddress(key);invalidate();fit();};}
 $("tripForm").addEventListener("submit",simulate);
-$("clearRoute").onclick=()=>{if(busy)return;async function loadTariffs(){try{const r=await fetch("data/tariff-estimates.json?v=20261224-05");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(d.schemaVersion!==1||!d.points||!d.holidays||!d.lastCheckedAtUtc)throw Error("invalid tariffs");tariffs=d;renderRoute();}catch(e){tariffFailed=true;renderRoute();console.warn("Tariff snapshot unavailable",e);}}
-for(const key of ["origin","destination"]){$(key+"Input").value="";edit(key);}for(const id of ["arrivalDate","arrivalTime","fuelPrice","fuelEfficiency"])$(id).value="";$("vehicleCategory").value="1";defaultDeparture();cache.clear();invalidate();fit();};
+$("clearRoute").onclick=()=>{if(busy)return;for(const key of ["origin","destination"]){$(key+"Input").value="";edit(key);}for(const id of ["arrivalDate","arrivalTime","fuelPrice","fuelEfficiency"])$(id).value="";$("vehicleCategory").value="1";defaultDeparture();cache.clear();invalidate();fit();};
 $("langEs").onclick=()=>setLanguage("es");$("langEn").onclick=()=>setLanguage("en");$("fitMap").onclick=fit;$("portalSearch").addEventListener("input",renderRows);$("concessionFilter").addEventListener("change",renderRows);for(const id of ["departureDate","departureTime","arrivalDate","arrivalTime"])$(id).addEventListener("input",()=>{updateTime();renderRoute();});
 for(const id of ["fuelPrice","fuelEfficiency","vehicleCategory"])$(id).addEventListener("input",renderRoute);
 defaultDeparture();setLanguage(language);loadData();loadTariffs();if(document.readyState==="complete")initMap();else window.addEventListener("load",initMap,{once:true});

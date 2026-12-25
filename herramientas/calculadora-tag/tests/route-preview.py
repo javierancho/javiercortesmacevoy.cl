@@ -15,7 +15,7 @@ def geo(route):
 def osrm(route):
     route.fulfill(json={"code":"Ok","routes":[{"geometry":{"type":"LineString","coordinates":coords},"distance":2300,"duration":360}]})
 with sync_playwright() as pw:
-    browser=getattr(pw,os.environ.get("BROWSER","chromium")).launch()
+    browser=getattr(pw,os.environ.get("BROWSER","chromium")).launch(**({"executable_path":os.environ["BROWSER_EXECUTABLE"]} if os.environ.get("BROWSER_EXECUTABLE") else {}))
     page=browser.new_page(viewport={"width":1440,"height":900})
     errors=[]
     page.on("pageerror",lambda error:errors.append(str(error)))
@@ -39,6 +39,10 @@ with sync_playwright() as pw:
     page.wait_for_function("document.getElementById('routeDistance').textContent.includes('km')")
     assert int(page.locator("#selectedCount").inner_text())>0
     page.wait_for_function("document.getElementById('tagCost').textContent.includes('$')")
+    page.fill("#departureDate","2027-01-04")
+    page.wait_for_function("document.getElementById('tagCost').textContent.includes('$190')")
+    assert "vigentes" in page.locator("#tagCoverage").inner_text()
+    assert page.locator('a[download="tariff-estimates.json"]').count()==1
     page.fill("#fuelPrice","1300")
     page.fill("#fuelEfficiency","10")
     assert page.locator("#fuelCost").inner_text()=="$299"
