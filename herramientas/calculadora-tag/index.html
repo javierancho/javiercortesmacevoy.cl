@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <link rel="stylesheet" href="css/map.css?v=20261224-03">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-<script type="module" src="js/map-app.mjs?v=20261224-03"></script>
+<script type="module" src="js/map-app.mjs?v=20261224-04"></script>
 </head>
 <body>
 <main class="shell tag-page">
@@ -33,7 +33,7 @@
 <div class="tag-layout">
 <section class="tag-card"><div class="card-heading"><div><h2 data-l="map">Mapa del recorrido</h2><p data-l="mapHint">La ruta vial se dibujará automáticamente al simular.</p></div><button class="secondary" type="button" id="fitMap" data-l="fit">Centrar mapa</button></div>
 <div id="tagMap" class="tag-map" role="region" aria-label="Mapa interactivo"><p id="mapFallback" data-l="loading">Cargando mapa…</p></div>
-<p class="small" id="mapStatus" aria-live="polite"></p><div class="legend"><span><i class="dot chosen"></i><span data-l="selected">Pórtico cercano a la ruta</span></span><span><i class="dot other-portal"></i><span data-l="other">Otros pórticos</span></span></div>
+<p class="small" id="mapStatus" aria-live="polite"></p><div class="legend"><span><i class="dot chosen"></i><span data-l="selected">Punto de cobro cercano a la ruta</span></span><span><i class="dot other-portal"></i><span data-l="other">Otros puntos de cobro</span></span></div>
 <p class="source"><a href="https://rest-sit.mop.gob.cl/arcgis/rest/services/CCOP/INFRA_DGC/MapServer/3" target="_blank" rel="noopener">DGC–MOP</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" data-l="fixMap">Corregir mapa</a> · <a href="https://web.costaneranorte.cl/autopista/mapa/" target="_blank" rel="noopener">Costanera Norte</a> · <a href="https://www.vespuciosur.cl/autopista/mapa/" target="_blank" rel="noopener">Vespucio Sur</a></p>
 </section>
 <aside class="tag-card"><div class="card-heading"><h2 data-l="route">Resultados de la simulación</h2></div>
@@ -48,7 +48,7 @@
 <div class="filters"><div><label for="portalSearch" data-l="search">Buscar pórtico</label><input id="portalSearch" type="search" placeholder="Código, autopista o tramo" data-lp="placeholder"></div><div><label for="concessionFilter" data-l="concession">Concesión</label><select id="concessionFilter"><option value="all" data-l="all">Todas</option></select></div></div>
 <p id="dataStatus" class="small" aria-live="polite" data-l="loadingData">Cargando datos geográficos…</p>
 <div class="table-wrap"><table><thead><tr><th data-l="point">Punto / tramo</th><th data-l="concession">Concesión</th><th data-l="direction">Sentido</th><th data-l="match">Vínculo tarifario</th><th><span class="visually-hidden" data-l="actions">Acciones</span></th></tr></thead><tbody id="portalRows"></tbody></table></div>
-<details><summary data-l="coverageTitle">Cobertura por concesión y datos pendientes</summary><ul id="coverageList"></ul><p data-l="coverageNote" class="small">Las asociaciones no constituyen una validación del cobro.</p></details>
+<details><summary data-l="coverageTitle">Cobertura por concesión y datos pendientes</summary><ul id="coverageList"></ul><h3 data-l="notes">Observaciones de cobertura</h3><ul id="coverageNotices"></ul><p data-l="coverageNote" class="small">Las asociaciones no constituyen una validación del cobro.</p></details>
 </details>
 </main>
 </body></html>
