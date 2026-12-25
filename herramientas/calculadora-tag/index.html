@@ -5,9 +5,9 @@
 <meta name="robots" content="noindex"><title>Calculadora de TAG y peajes | Javier Cortés Mac Evoy</title>
 <link rel="stylesheet" href="../../assets/css/home.css?v=20261224-02">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-<link rel="stylesheet" href="css/map.css?v=20261225-09">
+<link rel="stylesheet" href="css/map.css?v=20261225-10">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-<script type="module" src="js/map-app.mjs?v=20261225-09"></script>
+<script type="module" src="js/map-app.mjs?v=20261225-10"></script>
 </head>
 <body>
 <main class="shell tag-page">
@@ -30,7 +30,7 @@
 <p id="timeHint" class="small" aria-live="polite"></p>
 <fieldset id="returnFields" class="return-fields" hidden><legend data-l="returnDeparture">Salida de regreso (opcional)</legend><div class="date-grid"><div><label for="returnDate" data-l="date">Fecha</label><input id="returnDate" type="date"></div><div><label for="returnTime" data-l="time">Hora</label><input id="returnTime" type="time"></div></div><p id="returnTimeHint" class="small" aria-live="polite"></p></fieldset>
 <fieldset class="vehicle-fields"><legend data-l="vehicle">Vehículo y combustible</legend><div class="vehicle-grid">
-<div><label for="vehicleCategory" data-l="category">Categoría TAG</label><select id="vehicleCategory"><option value="1" data-l="cat1">Auto, camioneta y similar</option><option value="2" data-l="cat2">Bus / camión (2 ejes)</option><option value="3" data-l="cat3">Camión / bus de mayor categoría</option><option value="4" data-l="cat4">Motocicleta</option></select></div>
+<div><label for="vehicleCategory" data-l="category">Categoría TAG</label><select id="vehicleCategory"><option value="1" data-l="cat1">Auto, camioneta y similar</option><option value="2" data-l="cat2">Camión (2 ejes)</option><option value="3" data-l="cat3">Camión (más de 2 ejes)</option><option value="4" data-l="cat4">Motocicleta</option><option value="5" data-l="cat5">Bus (2 ejes)</option><option value="6" data-l="cat6">Bus (más de 2 ejes)</option><option value="7" data-l="cat7">Auto con remolque</option></select></div>
 <div><label for="fuelPrice" data-l="fuelPrice">Precio combustible (CLP/litro)</label><input id="fuelPrice" type="number" inputmode="decimal" min="0.01" step="any" placeholder="Ej.: 1300" data-lp="priceExample"></div>
 <div><label for="fuelEfficiency" data-l="fuelEfficiency">Rendimiento (km/litro)</label><input id="fuelEfficiency" type="number" inputmode="decimal" min="0.01" step="any" placeholder="Ej.: 10" data-lp="efficiencyExample"></div></div>
 <p class="small" data-l="fuelHint">Ingresa el precio y rendimiento de tu vehículo para incluir el combustible. La categoría aplicable puede variar según la concesión.</p>
@@ -54,7 +54,7 @@
 <div class="cost-total"><div><span id="totalLabel" data-l="totalCost">Costo estimado del viaje</span><small id="totalStatus"></small></div><strong id="totalCost">—</strong></div>
 <div id="legBreakdown" class="leg-breakdown" hidden></div>
 <div class="share-actions"><button id="shareResult" class="share-primary" type="button" data-l="shareResult" disabled>Compartir resultado</button><button id="copyResult" class="secondary" type="button" data-l="copyResult" disabled>Copiar resumen</button></div>
-<p id="shareFeedback" class="small" role="status" aria-live="polite"></p><textarea id="shareManual" rows="8" readonly data-lp="shareManual" aria-labelledby="shareFeedback" hidden></textarea><p id="costStatus" class="small" role="status"></p><p id="tariffCheck" class="small"></p><p class="small"><a href="data/tariff-estimates.json?v=20261225-03" download="tariff-estimates.json" data-l="tariffFile">Descargar base tarifaria (JSON)</a></p></section>
+<p id="shareFeedback" class="small" role="status" aria-live="polite"></p><textarea id="shareManual" rows="8" readonly data-lp="shareManual" aria-labelledby="shareFeedback" hidden></textarea><p id="costStatus" class="small" role="status"></p><p id="tariffCheck" class="small"></p><p class="small"><a href="data/tariff-estimates.json?v=20261225-10" download="tariff-estimates.json" data-l="tariffFile">Descargar base tarifaria (JSON)</a></p></section>
 <div class="route-box"><div class="endpoint"><b class="endpoint-tag origin">A</b><div><strong data-l="originShort">Origen</strong><p id="originValue">Sin definir</p></div></div><h3 id="outboundHeading" class="leg-heading" data-l="outboundLeg" hidden>Ida</h3><ol id="selectedRoute" class="route-list"></ol><p id="routeEmpty" class="small" data-l="emptyRoute">Simula una ruta para identificar pórticos cercanos.</p><div class="endpoint"><b class="endpoint-tag destination">B</b><div><strong data-l="destinationShort">Destino</strong><p id="destinationValue">Sin definir</p></div></div><div id="returnListBox" hidden><h3 class="leg-heading" data-l="returnLeg">Vuelta</h3><ol id="returnSelectedRoute" class="route-list"></ol><p id="returnEmpty" class="small"></p><div class="endpoint"><b class="endpoint-tag origin">A</b><div><strong data-l="returnDestination">Regreso al origen</strong><p id="returnOriginValue">Sin definir</p></div></div></div></div>
 <p class="count-line"><strong id="selectedCount">—</strong> <span data-l="crossings">coincidencias geográficas</span></p>
 <p class="small" data-l="routeNote">Los pórticos a 45 m o menos del trayecto son candidatos, no cruces confirmados. Pueden existir coincidencias en vías paralelas, duplicados por sentido o pórticos faltantes.</p>
@@ -64,8 +64,9 @@
 <div class="filters"><div><label for="portalSearch" data-l="search">Buscar pórtico</label><input id="portalSearch" type="search" placeholder="Código, autopista o tramo" data-lp="placeholder"></div><div><label for="concessionFilter" data-l="concession">Concesión</label><select id="concessionFilter"><option value="all" data-l="all">Todas</option></select></div></div>
 <p id="dataStatus" class="small" aria-live="polite" data-l="loadingData">Cargando datos geográficos…</p>
 <div class="table-wrap"><table><thead><tr><th data-l="point">Punto / tramo</th><th data-l="concession">Concesión</th><th data-l="direction">Sentido</th><th data-l="match">Vínculo tarifario</th><th><span class="visually-hidden" data-l="actions">Acciones</span></th></tr></thead><tbody id="portalRows"></tbody></table></div>
-<details><summary data-l="coverageTitle">Cobertura por concesión y datos pendientes</summary><ul id="coverageList"></ul><h3 data-l="notes">Observaciones de cobertura</h3><ul id="coverageNotices"></ul><p data-l="coverageNote" class="small">Las asociaciones no constituyen una validación del cobro.</p></details>
+<details><summary data-l="coverageTitle">Cobertura por concesión y datos pendientes</summary><ul id="coverageList"></ul><h3 data-l="notes">Observaciones de cobertura</h3><ul id="coverageNotices"></ul><p class="small"><a href="data/national-coverage-audit.json?v=20261225-10" download="national-coverage-audit.json" data-l="nationalAudit">Descargar auditoría nacional (JSON)</a></p><p data-l="coverageNote" class="small">Las asociaciones no constituyen una validación del cobro.</p></details>
 </details>
 </main>
 <div id="copyToast" class="copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </body></html>
+
