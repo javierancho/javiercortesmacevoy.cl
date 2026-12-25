@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     page.add_init_script("""Object.defineProperty(navigator,"share",{configurable:true,value:async data=>{if(window.__shareReject)throw new Error("unavailable");window.__shared=data;}});
     Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{if(window.__copyReject)throw new Error("unavailable");window.__copied=text;}}});""")
     page.goto(BASE)
-    page.wait_for_function("document.getElementById('pointCount').textContent==='150'")
+    page.wait_for_function("(count)=>Number(document.getElementById('pointCount').textContent)===count",arg=len(catalog["points"]))
     assert page.locator("#shareResult").is_disabled()
     assert page.locator("#copyResult").is_disabled()
     assert page.locator("#departureDate").get_attribute("type")=="date"
@@ -215,6 +215,7 @@ with sync_playwright() as pw:
     for width in [320,390,768,1440]:
         page.set_viewport_size({"width":width,"height":900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
+        assert page.locator(".choice-buttons").evaluate("""el=>{const b=el.getBoundingClientRect();return [...el.querySelectorAll('span')].every(s=>{const r=s.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right+.5&&r.top>=b.top&&r.bottom<=b.bottom+.5})}"""),width
     # Switch back without refetch: one-way charges and miles only.
     page.locator('label:has(input[name=tripMode][value=one])').click()
     assert page.locator("#tagCost").inner_text()=="$1.536"
@@ -236,6 +237,9 @@ with sync_playwright() as pw:
     assert page.locator("#routeDuration").inner_text()=="—"
     assert "Tiempo total de viaje: Sin calcular" in summary
     page.click("#langEn")
+    for width in [320,390,1440]:
+        page.set_viewport_size({"width":width,"height":900})
+        assert page.locator(".choice-buttons").evaluate("""el=>{const b=el.getBoundingClientRect();return [...el.querySelectorAll('span')].every(s=>{const r=s.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right+.5&&r.top>=b.top&&r.bottom<=b.bottom+.5})}"""),width
     page.click("#shareResult")
     assert "Round trip" in page.evaluate("window.__shared.text")
     assert "Total travel time: Not calculated" in page.evaluate("window.__shared.text")
@@ -367,3 +371,4 @@ with sync_playwright() as pw:
     if temp_assets:temp_assets.cleanup()
     browser.close()
 print("UI tests passed: address disambiguation, automatic detection, split date/time, bilingual, responsive.")
+

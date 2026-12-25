@@ -76,6 +76,26 @@ function interurbanBand(period,pass,holidays){
  if(spans.some(([a,b])=>outbound&&(d===a-oneDay&&evening||d===a&&morning)||!outbound&&d===b&&evening))return "PUNTA";
  return "NORMAL";
 }
+function nationalBand(period,pass,holidays,bearing){
+ const m=minutes(pass.time),d=dayStamp(pass.date),day=pass.day;
+ const spans=longWeekends(holidays);
+ if(period.mode==="nogales"){
+  const h=new Set(holidays);
+  const next=new Date(d+oneDay).toISOString().slice(0,10);
+  const extension=day==="thursday"&&h.has(next)&&m>=1020||day==="friday"&&h.has(pass.date)&&m>600&&m<1080||day==="sunday"&&h.has(next)&&m>600&&m<1080||day==="monday"&&h.has(pass.date)&&m>=780;
+  return extension||day==="friday"&&m>=1020||day==="saturday"&&m>600&&m<1080||day==="sunday"&&m>=780?"PUNTA":"NORMAL";
+ }
+ if(period.mode==="coastal_seasonal"){
+  if(!Number.isFinite(bearing)||Math.abs(Math.sin(bearing*Math.PI/180))<.45)return null;
+  const west=Math.sin(bearing*Math.PI/180)<0,summer=pass.date.slice(5)>="12-20"||pass.date.slice(5)<="03-05";
+  const long=spans.find(([a,b])=>d>=a-oneDay&&d<=b);
+  if(long){const [a,b]=long;return west&&(d===a-oneDay&&m>=1080&&m<1320||d===a&&m>=660&&m<840)||!west&&d===b&&m>=1020&&m<1260?"PUNTA":"NORMAL";}
+  if(summer&&(west&&(day==="friday"&&m>=1080&&m<1320||day==="saturday"&&m>=660&&m<840)||!west&&day==="sunday"&&m>=1020&&m<1260))return "PUNTA";
+  if(!summer&&!west&&day==="sunday"&&m>=1020&&m<1140)return "PUNTA";
+  return "NORMAL";
+ }
+ return null;
+}
 // Manual scenarios use published bands only. "peak" means the ordinary peak
 // rate, "high" saturation if available, otherwise the highest published rate.
 export function scenarioBand(period,category,scenario){
@@ -86,7 +106,7 @@ export function scenarioBand(period,category,scenario){
  if(scenario==="high")return bands.find(x=>x.band==="TS")?.band??bands.at(-1).band;
  return null;
 }
-export function quotePass(data,point,pass,category,scenario="auto"){
+export function quotePass(data,point,pass,category,scenario="auto",bearing){
  if(!data)return {state:"noData"};
  const entry=data.points[point.id]??data.matrixRecords?.["avo-i"]?.records?.[point.matrixRecordId];
  if(!entry)return {state:"unlinked"};
@@ -98,8 +118,12 @@ export function quotePass(data,point,pass,category,scenario="auto"){
   if(prior&&pass.date.slice(0,4)==="2027"){period=prior;historical=true;}
   else return {state:"expired",reference:prior?range(prior,category,prior.lastConfirmedAtUtc):null,referenceDate:prior?.to,source:prior?.source};
  }
- const result={source:period.source,historical,referenceDate:historical?period.to:undefined,lastConfirmedAtUtc:period.lastConfirmedAtUtc,note:period.note};
+ if(period.categorySchema!=="national-7"){category=category==="5"?"2":category==="6"?"3":category;}
+ historical=historical||!!period.retainedHistorical;
+ const result={source:period.source,historical,referenceDate:period.retainedHistorical?period.referenceDate:historical?period.to:undefined,lastConfirmedAtUtc:period.lastConfirmedAtUtc,note:period.note};
  const updated=period.lastConfirmedAtUtc??data.lastCheckedAtUtc;
+ if(period.suspensionStartTime&&pass.date==="2026-01-18"&&minutes(pass.time)>=minutes(period.suspensionStartTime))return {...result,source:"https://www.bcn.cl/leychile/Navegar?idNorma=1225733",historical:false,referenceDate:undefined,state:"priced",band:"FLAT",amountHundredths:0,status:"extracted"};
+ if(period.mode==="uncertain_matrix"||period.mode==="uncertain_schedule"&&scenario==="auto")return {...result,state:"uncertain",reference:range(period,category,updated)};
  if(scenario!=="auto"){
   const band=scenarioBand(period,category,scenario),charge=band?value(period.charges["TAG/"+category+"/"+band],updated):null;
   return charge?{...result,...charge,state:"priced",band,scenario}: {...result,state:"missingBand",reference:range(period,category,updated)};
@@ -107,11 +131,21 @@ export function quotePass(data,point,pass,category,scenario="auto"){
  const year=pass.date.slice(0,4),holidays=data.holidays[year];
  const isHoliday=period.holidayMode!=="weekday_literal"&&holidays?.includes(pass.date),day=isHoliday?"holiday":pass.day;
  const tags=[day,...(!isHoliday&&!["saturday","sunday"].includes(day)?["weekday"]:[])];
- const special=["route78","route68"].includes(period.mode);
+ const fiscal=period.mode==="fiscal_weekend",special=["route78","route68"].includes(period.mode),nationalSpecial=["nogales","coastal_seasonal"].includes(period.mode);
  const applicable=period.schedule.filter(w=>w.days.some(d=>tags.includes(d))&&minutes(w.start)<=minutes(pass.time)&&minutes(pass.time)<minutes(w.end));
- if((special||period.schedule.length&&period.holidayMode!=="weekday_literal")&&!holidays)return {...result,state:"uncertain",reference:range(period,category,updated)};
+ if((special||nationalSpecial||fiscal||period.schedule.length&&period.holidayMode!=="weekday_literal")&&!holidays)return {...result,state:"uncertain",reference:range(period,category,updated)};
  if(period.mode==="weekday_only"&&!tags.includes("weekday")||new Set(applicable.map(w=>w.band)).size>1)return {...result,state:"uncertain",reference:range(period,category,updated)};
- const band=special?interurbanBand(period,pass,[...(data.holidays[String(Number(year)-1)]??[]),...holidays,...(data.holidays[String(Number(year)+1)]??[])]):applicable[0]?.band??period.defaultBand;
+ let fiscalBand;
+ if(fiscal){
+  const light=["1","4","7"].includes(category),d=dayStamp(pass.date),m=minutes(pass.time),hs=new Set(holidays),day=pass.day;
+  const dateOf=offset=>new Date(d+offset*oneDay).toISOString().slice(0,10);
+  const friHoliday=day==="friday"&&hs.has(pass.date);
+  const prior=day==="thursday"&&light&&hs.has(dateOf(1))&&m>=1020;
+  const holidayEnd=day==="monday"&&hs.has(pass.date)||day==="tuesday"&&hs.has(pass.date)&&hs.has(dateOf(-1));
+  fiscalBand=day==="saturday"||day==="sunday"||friHoliday||prior||holidayEnd||light&&day==="friday"&&m>=1020?"PUNTA":"NORMAL";
+ }
+ const band=fiscal?fiscalBand:nationalSpecial?nationalBand(period,pass,[...(data.holidays[String(Number(year)-1)]??[]),...holidays,...(data.holidays[String(Number(year)+1)]??[])],bearing):special?interurbanBand(period,pass,[...(data.holidays[String(Number(year)-1)]??[]),...holidays,...(data.holidays[String(Number(year)+1)]??[])]):applicable[0]?.band??period.defaultBand;
+ if(!band)return {...result,state:"uncertain",reference:range(period,category,updated)};
  const charge=value(period.charges["TAG/"+category+"/"+band],updated);
  if(!charge)return {...result,state:"missingBand",band,reference:range(period,category,updated)};
  return {...result,...charge,state:"priced",band};
@@ -122,7 +156,9 @@ export function ambiguousCandidates(candidates){
  for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
   const a=candidates[i],b=candidates[j];if(b.alongMeters-a.alongMeters>95)break;
   if(a.point.concession!==b.point.concession)continue;
-  const p=a.point,q=b.point,dist=Math.hypot((p.lat-q.lat)*111195,(p.lon-q.lon)*111195*Math.cos(p.lat*Math.PI/180));
+  const p=a.point,q=b.point;if((p.national||q.national)&&p.chargeGroup!==q.chargeGroup)continue;
+  if((p.national||q.national)&&!p.chargeGroup&&p.name!==q.name)continue;
+  const dist=Math.hypot((p.lat-q.lat)*111195,(p.lon-q.lon)*111195*Math.cos(p.lat*Math.PI/180));
   if(dist>95)continue;
   const da=p.tariffRecordId?.split("|").find(x=>["NS","SN","OP","PO","ES-K","K-ES"].includes(x)),db=q.tariffRecordId?.split("|").find(x=>["NS","SN","OP","PO","ES-K","K-ES"].includes(x));
   // Record direction is the penultimate component for regular gantries; prefer it to axis.
@@ -136,7 +172,11 @@ export function ambiguousCandidates(candidates){
 // published value merely because the route is not sufficiently close.
 export const MAX_PRICED_OFFSET = 25;
 export function quoteCandidate(data,candidate,pass,category,isAmbiguous=false,scenario="auto"){
- const q=quotePass(data,candidate.point,pass,category,scenario);
- const crossing=isAmbiguous?"ambiguous":candidate.crossingEvidence==="avo_operator_access"?"probable":(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>MAX_PRICED_OFFSET)?"uncertainLocation":"probable";
+ const q=quotePass(data,candidate.point,pass,category,scenario,candidate.travelBearing);
+ const p=candidate.point, lateral=p.national&&/lateral/i.test(p.tollType??""), ramp=/ramp|exit/i.test(candidate.stepType??"");
+ const mainline=/ruta\s*5(?:\s*(?:sur|norte))?|panamericana|autopista/i.test(candidate.roadName??"");
+ const maxOffset=p.national&&!lateral&&/troncal/i.test(p.tollType??"")?45:MAX_PRICED_OFFSET;
+ const crossing=p.referenceOnly||lateral&&!ramp&&(mainline||candidate.offsetMeters>12)?"uncertainLocation":isAmbiguous?"ambiguous":candidate.crossingEvidence==="avo_operator_access"?"probable":(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>maxOffset)?"uncertainLocation":"probable";
  return {...q,crossing};
 }
+

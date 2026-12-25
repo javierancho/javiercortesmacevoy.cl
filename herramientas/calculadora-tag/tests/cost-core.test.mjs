@@ -51,8 +51,8 @@ test("direction and ambiguous pairs do not add both directions",()=>{
  const b={...a,id:"d",tariffRecordId:"vespucio-sur|PO|1.1"};
  assert.equal(ambiguousCandidates([{point:a,alongMeters:3},{point:b,alongMeters:9}]).size,2);
 });
-test("public snapshot has 150 mapped locations and all amounts finite",()=>{
- assert.equal(Object.keys(data.points).length,150);
+test("national snapshot has all linked locations and finite amounts",()=>{
+ assert.equal(Object.keys(data.points).length,geo.summary.linkedRecords); assert.ok(geo.points.length>=335);
  for(const v of Object.values(data.points))for(const p of v.periods)for(const c of Object.values(p.charges))assert.ok(Number.isInteger(typeof c==="number"?c:c.amountHundredths));
 });
 
@@ -69,8 +69,8 @@ test("2027 Lampa all five northbound rates and historical date distinctions",()=
  assert.deepEqual(q("2027-01-04","12:00").map(x=>x.amountHundredths),[19000,22900,41600,51000,90000]);
  assert.deepEqual(q("2027-01-04","18:00").map(x=>x.amountHundredths),[38000,45800,83200,102000,90000]);
  assert.ok(q("2027-01-04","12:00").every(x=>x.historical===false));
- assert.equal(data.coverageSummary.validDec2027,82);
- assert.equal(data.coverageSummary.validJan2027,87);
+ assert.ok(data.coverageSummary.validDec2027>=82);
+ assert.ok(data.coverageSummary.validJan2027>=87);
  assert.equal(Object.keys(data.unmappedRecords).length,0);
  const ll=geo.points.find(p=>p.concession==="los-libertadores");
  assert.equal(quotePass(data,ll,pass("2027-01-31","12:00"),"1").historical,false);
@@ -90,14 +90,15 @@ test("Ruta 78 seasonal and weekend rates respect direction; Ruta 68 historical r
  assert.equal(rate(r,"2027-01-04","12:00").amountHundredths,270000);
 });
 
-test("every fixed tariff for 2026 and 2027 dates, all four vehicle classes and every quarter-hour is priced",()=>{
+test("legacy fixed tariffs stay priced for all covered dates, four vehicle classes and quarter-hours",()=>{
  const dates=["2026-12-01","2026-12-16","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2027-01-01","2027-01-04","2027-01-09","2027-01-10","2027-03-25","2027-03-26","2027-07-16","2027-12-31"];
  let count=0;
- for(const p of geo.points)for(const date of dates)for(let slot=0;slot<96;slot++)for(const cat of ["1","2","3","4"]){
+ const legacy=geo.points.filter(p=>!p.national);
+ for(const p of legacy)for(const date of dates)for(let slot=0;slot<96;slot++)for(const cat of ["1","2","3","4"]){
  const time=String(Math.floor(slot/4)).padStart(2,"0")+":"+String(slot%4*15).padStart(2,"0");
  const q=quotePass(data,p,pass(date,time),cat);assert.equal(q.state,"priced",p.id+" "+date+" "+time+" "+cat);assert.ok(Number.isInteger(q.amountHundredths)&&q.amountHundredths>=0);count++;
  }
- assert.equal(count,150*17*96*4);
+ assert.equal(count,legacy.length*17*96*4);
 });
 test("published AVO matrix has 39 route pairs, one fixed charge and two per-km records",()=>{
  const records=Object.values(data.matrixRecords["avo-i"].records);assert.equal(records.length,42);
@@ -113,9 +114,10 @@ test("manual scenarios use only published bands and keep real tariff provenance"
  assert.deepEqual(["low","peak","high"].map(m=>q(p14,m).amountHundredths),[48335,96670,96670]);
  assert.equal(q(p14,"high").band,"TBP");
  assert.deepEqual(["low","peak","high"].map(m=>q(north[0],m,"2027-01-04").amountHundredths),[19000,38000,38000]);
- const flat=geo.points.find(p=>Object.values(data.points[p.id].periods[0].charges).length===4&&data.points[p.id].periods[0].charges["TAG/1/FLAT"]);
+ const flat=geo.points.find(p=>Object.values(data.points[p.id]?.periods[0]?.charges??{}).length===4&&data.points[p.id].periods[0].charges["TAG/1/FLAT"]);
  assert.ok(flat);assert.ok(["low","peak","high"].every(m=>q(flat,m).band==="FLAT"));
  assert.equal(q(p15,"high","2027-01-04").historical,true);
  assert.equal(q(p15,"high","2028-01-04").state,"expired");
  assert.equal(q(p15,"auto").amountHundredths,14068);
 });
+

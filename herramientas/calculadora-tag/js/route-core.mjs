@@ -39,20 +39,22 @@ export function matchCandidates(coords, points, radius=MAX_CANDIDATE_DISTANCE, s
     const start=along, ss=[];
     for(let i=1;i<step.coords.length;i++){
       const a=step.coords[i-1], b=step.coords[i], v=xy(b,a), len=Math.hypot(...v);
-      if(len>0){ss.push({a,v,len,along,roadName:step.name,stepType:step.type,stepStart:start});along+=len;}
+      if(len>0){ss.push({a,b,v,len,along,roadName:step.name,stepType:step.type,stepStart:start});along+=len;}
     }
     for(const seg of ss)segments.push({...seg,stepEnd:along});
   }
   const found=[];
   for(const p of points){
     if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon))continue;
-    let best=null;const hint=bearingVector(p.directionHint);
+    let best=null;const hint=bearingVector(p.directionHint),pointRadius=p.national?Math.max(radius,/troncal/i.test(p.tollType??"")?130:65):radius;
+    const latPad=pointRadius/110000,lonPad=latPad/Math.cos(p.lat*rad);
     for(const s of segments){
+      if(p.lat<Math.min(s.a[1],s.b[1])-latPad||p.lat>Math.max(s.a[1],s.b[1])+latPad||p.lon<Math.min(s.a[0],s.b[0])-lonPad||p.lon>Math.max(s.a[0],s.b[0])+lonPad)continue;
       const alignment=hint?(s.v[0]*hint[0]+s.v[1]*hint[1])/s.len:null;
       if(alignment!==null&&alignment<0.30)continue;
       const u=xy([p.lon,p.lat],s.a), f=Math.max(0,Math.min(1,(u[0]*s.v[0]+u[1]*s.v[1])/(s.len*s.len)));
       const d=Math.hypot(u[0]-f*s.v[0],u[1]-f*s.v[1]),at=s.along+f*s.len;
-      if(d<=radius && (!best || d<best.offsetMeters)) best={point:p,offsetMeters:d,alongMeters:at,geometryMeters:along,alignment,roadName:s.roadName,stepType:s.stepType,stepStart:s.stepStart,stepEnd:s.stepEnd};
+      if(d<=pointRadius && (!best || d<best.offsetMeters)) best={point:p,offsetMeters:d,alongMeters:at,geometryMeters:along,alignment,travelBearing:(Math.atan2(s.v[0],s.v[1])/rad+360)%360,roadName:s.roadName,stepType:s.stepType,stepStart:s.stepStart,stepEnd:s.stepEnd};
     }
     // The three Costanera lateral gantries charge entry/exit, not the mainline.
     if(best&&p.concession==="costanera-norte"&&["EP","EV","SB"].includes(p.code)&&/autopista costanera norte/i.test(best.roadName)&&Math.min(best.alongMeters-best.stepStart,best.stepEnd-best.alongMeters)>150)continue;
@@ -63,6 +65,10 @@ export function matchCandidates(coords, points, radius=MAX_CANDIDATE_DISTANCE, s
   // the nearest actual trajectory for each passage, never sum adjacent aliases.
   const filtered=[];
   for(const c of found.sort((a,b)=>a.alongMeters-b.alongMeters)){
+    if(c.point.chargeGroup){
+      const idx=filtered.findIndex(x=>x.point.chargeGroup===c.point.chargeGroup&&Math.abs(x.alongMeters-c.alongMeters)<600);
+      if(idx>=0){if(c.offsetMeters<filtered[idx].offsetMeters)filtered[idx]=c;continue;}
+    }
     if(c.point.concession==="costanera-norte"&&/^P8\./.test(c.point.code)){
       const idx=filtered.findIndex(x=>x.point.concession==="costanera-norte"&&/^P8\./.test(x.point.code)&&x.point.direction===c.point.direction&&Math.abs(x.alongMeters-c.alongMeters)<500);
       if(idx>=0){if(c.offsetMeters<filtered[idx].offsetMeters)filtered[idx]=c;continue;}
@@ -139,3 +145,4 @@ export function googleMapsUrl(from,to,roundTrip=false) {
   if(roundTrip){params.set("destination",from);params.set("waypoints",to);}
   return 'https://www.google.com/maps/dir/?'+params;
 }
+

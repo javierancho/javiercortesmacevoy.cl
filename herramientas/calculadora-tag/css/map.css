@@ -33,3 +33,7 @@
 
 /* Independent travel times, matching the route colors. */
 .route-metrics .outbound-metric{border-left:4px solid #1558bd}.route-metrics .return-metric{border-left:4px solid #cc6415}.route-metrics .total-time-metric{background:#17334c;border-color:#17334c}.route-metrics .total-time-metric span{color:#e1edf7}.route-metrics .total-time-metric strong{color:#fff}.route-metrics .trip-duration-hint{grid-column:1/-1;margin:0 0 2px}.route-metrics strong{font-variant-numeric:tabular-nums}
+
+
+/* Keep both trip choices within their frame at every width and in both languages. */
+.choice-buttons{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box;max-width:100%;gap:4px;padding:4px}.choice-buttons label{display:block;min-width:0}.choice-buttons span{box-sizing:border-box;width:100%;white-space:normal;overflow-wrap:anywhere;padding:8px 12px}
