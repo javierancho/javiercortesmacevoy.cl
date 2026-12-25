@@ -51,17 +51,17 @@ test("direction and ambiguous pairs do not add both directions",()=>{
  const b={...a,id:"d",tariffRecordId:"vespucio-sur|PO|1.1"};
  assert.equal(ambiguousCandidates([{point:a,alongMeters:3},{point:b,alongMeters:9}]).size,2);
 });
-test("public snapshot has 132 mapped locations and all amounts finite",()=>{
- assert.equal(Object.keys(data.points).length,132);
+test("public snapshot has 150 mapped locations and all amounts finite",()=>{
+ assert.equal(Object.keys(data.points).length,150);
  for(const v of Object.values(data.points))for(const p of v.periods)for(const c of Object.values(p.charges))assert.ok(Number.isInteger(typeof c==="number"?c:c.amountHundredths));
 });
 
-test("weak geographic matches are priced only as references",()=>{
+test("weak geographic matches retain prices and report crossing separately",()=>{
  const time=pass("2026-12-24","12:00");
  assert.equal(quoteCandidate(data,{point:north[0],offsetMeters:5},time,"1").state,"priced");
  const q=quoteCandidate(data,{point:north[0],offsetMeters:36},time,"1");
- assert.equal(q.state,"uncertainLocation");assert.equal(q.reference.min,18100);
- assert.equal(quoteCandidate(data,{point:north[0],offsetMeters:5},time,"1",true).state,"ambiguous");
+ assert.equal(q.state,"priced");assert.equal(q.crossing,"uncertainLocation");assert.equal(q.amountHundredths,18100);
+ assert.equal(quoteCandidate(data,{point:north[0],offsetMeters:5},time,"1",true).crossing,"ambiguous");
 });
 
 test("2027 Lampa all five northbound rates and historical date distinctions",()=>{
@@ -69,9 +69,9 @@ test("2027 Lampa all five northbound rates and historical date distinctions",()=
  assert.deepEqual(q("2027-01-04","12:00").map(x=>x.amountHundredths),[19000,22900,41600,51000,90000]);
  assert.deepEqual(q("2027-01-04","18:00").map(x=>x.amountHundredths),[38000,45800,83200,102000,90000]);
  assert.ok(q("2027-01-04","12:00").every(x=>x.historical===false));
- assert.equal(data.coverageSummary.validDec2027,74);
- assert.equal(data.coverageSummary.validJan2027,79);
- assert.equal(Object.keys(data.unmappedRecords).length,7);
+ assert.equal(data.coverageSummary.validDec2027,82);
+ assert.equal(data.coverageSummary.validJan2027,87);
+ assert.equal(Object.keys(data.unmappedRecords).length,0);
  const ll=geo.points.find(p=>p.concession==="los-libertadores");
  assert.equal(quotePass(data,ll,pass("2027-01-31","12:00"),"1").historical,false);
  assert.equal(quotePass(data,ll,pass("2027-02-01","12:00"),"1").historical,true);
@@ -88,4 +88,19 @@ test("Ruta 78 seasonal and weekend rates respect direction; Ruta 68 historical r
  assert.equal(rate(r,"2026-12-25","18:00").amountHundredths,400000);
  assert.equal(rate(r,"2027-01-04","12:00").historical,true);
  assert.equal(rate(r,"2027-01-04","12:00").amountHundredths,270000);
+});
+
+test("every fixed tariff for 2026 and 2027 dates, all four vehicle classes and every quarter-hour is priced",()=>{
+ const dates=["2026-12-01","2026-12-16","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2027-01-01","2027-01-04","2027-01-09","2027-01-10","2027-03-25","2027-03-26","2027-07-16","2027-12-31"];
+ let count=0;
+ for(const p of geo.points)for(const date of dates)for(let slot=0;slot<96;slot++)for(const cat of ["1","2","3","4"]){
+ const time=String(Math.floor(slot/4)).padStart(2,"0")+":"+String(slot%4*15).padStart(2,"0");
+ const q=quotePass(data,p,pass(date,time),cat);assert.equal(q.state,"priced",p.id+" "+date+" "+time+" "+cat);assert.ok(Number.isInteger(q.amountHundredths)&&q.amountHundredths>=0);count++;
+ }
+ assert.equal(count,150*17*96*4);
+});
+test("published AVO matrix has 39 route pairs, one fixed charge and two per-km records",()=>{
+ const records=Object.values(data.matrixRecords["avo-i"].records);assert.equal(records.length,42);
+ assert.equal(records.filter(r=>r.metadata.model==="entry_exit").length,39);assert.equal(records.filter(r=>r.metadata.model==="area_fixed").length,1);
+ for(const r of records)for(const period of r.periods)assert.equal(Object.keys(period.charges).length,8);
 });

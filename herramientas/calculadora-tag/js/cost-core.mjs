@@ -15,11 +15,25 @@ export function passTime(date,time,durationSeconds,alongMeters,geometryMeters){
  const iso=d.toISOString();
  return {date:iso.slice(0,10),time:iso.slice(11,16),day:dayNames[d.getUTCDay()]};
 }
+// OP/PO are concession directions, NOT compass directions around a ring road.
+// These local corridor headings follow the named tariff sections and the
+// order of the operator / OSM toll locations. Opposite lanes get inverse vectors.
+const vnHeadings={P1:345,P17:165,P16:335,P2:155,P3:345,P4:165,P5:25,P6:205,P7:55,P8:250,P9:70,P10:80,P12:115,P13:295,P14:145,P15:325};
+const vsHeadings={"1.1":300,"1.3":120,"2.1":290,"2.2":110,"3.1":270,"3.2":90,"3.3":290,"3.4":110,"4.1":235,"4.2":35,"4.3":65,"5.1":190,"5.2":10,"5.3":195,"5.4":15};
 export function directionHint(point){
  const id=point.tariffRecordId??"";
- if(point.directionHint)return point.directionHint;
+ if(point.directionHint!==undefined)return point.directionHint;
  if(point.concession==="autopista-central"){const dir=id.split("|")[2];return dir==="NS"?"southbound":dir==="SN"?"northbound":undefined;}
- if(point.concession==="ruta-78")return point.direction==="ascendente"?"westbound":point.direction==="descendente"?"eastbound":undefined;
+ if(point.concession==="vespucio-norte"&&Number.isFinite(vnHeadings[point.code]))return vnHeadings[point.code];
+ if(point.concession==="vespucio-sur"&&Number.isFinite(vsHeadings[point.code]))return vsHeadings[point.code];
+ if(point.concession==="tunel-san-cristobal")return point.direction==="ES-K"?165:point.direction==="K-ES"?345:undefined;
+ if(point.concession==="acceso-nororiente"){
+  if(["INT_327","INT_329"].includes(point.code))return 300;
+  if(["INT_328","INT_330"].includes(point.code))return 120;
+  if(point.code==="INT_331")return 135;
+  if(point.code==="INT_332")return 315;
+ }
+ if(point.concession==="ruta-78")return point.direction==="ascendente"?240:point.direction==="descendente"?60:undefined;
  if(point.concession==="ruta-maipo")return point.code==="INT_345"?"southbound":point.code==="INT_346"?"northbound":undefined;
  if(point.concession==="costanera-norte"){const dir=id.split("|")[2];return dir==="OP"?"westbound":dir==="PO"?"eastbound":undefined;}
 }
@@ -64,7 +78,7 @@ function interurbanBand(period,pass,holidays){
 }
 export function quotePass(data,point,pass,category){
  if(!data)return {state:"noData"};
- const entry=data.points[point.id];
+ const entry=data.points[point.id]??data.matrixRecords?.["avo-i"]?.records?.[point.matrixRecordId];
  if(!entry)return {state:"unlinked"};
  if(!pass)return {state:"noDate"};
  let period=entry.periods.find(p=>p.from<=pass.date&&pass.date<=p.to);
@@ -99,19 +113,16 @@ export function ambiguousCandidates(candidates){
   const da=p.tariffRecordId?.split("|").find(x=>["NS","SN","OP","PO","ES-K","K-ES"].includes(x)),db=q.tariffRecordId?.split("|").find(x=>["NS","SN","OP","PO","ES-K","K-ES"].includes(x));
   // Record direction is the penultimate component for regular gantries; prefer it to axis.
   const dira=p.tariffRecordId?.split("|").at(-2)??da,dirb=q.tariffRecordId?.split("|").at(-2)??db;
-  if(p.tariffRecordId&&p.tariffRecordId===q.tariffRecordId||dira&&dirb&&dira!==dirb&&!p.directionHint&&!q.directionHint||p.direction&&q.direction&&p.direction!==q.direction&&!p.directionHint&&!q.directionHint){ids.add(p.id);ids.add(q.id);}
+  if(p.tariffRecordId&&p.tariffRecordId===q.tariffRecordId||dira&&dirb&&dira!==dirb&&p.directionHint===undefined&&q.directionHint===undefined||p.direction&&q.direction&&p.direction!==q.direction&&p.directionHint===undefined&&q.directionHint===undefined){ids.add(p.id);ids.add(q.id);}
  }
  return ids;
 }
 
-// A weak geographic match can indicate a neighbouring road. Keep its tariff
-// visible as a reference, but do not add it to the trip subtotal.
+// A tariff and a crossing are distinct evidence. Never discard or hide a
+// published value merely because the route is not sufficiently close.
 export const MAX_PRICED_OFFSET = 25;
 export function quoteCandidate(data,candidate,pass,category,isAmbiguous=false){
  const q=quotePass(data,candidate.point,pass,category);
- if(isAmbiguous)return {...q,state:"ambiguous",reference:q.state==="priced"?{min:q.amountHundredths,max:q.amountHundredths}:q.reference};
- if(q.state==="priced"&&(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>MAX_PRICED_OFFSET)){
-  return {...q,state:"uncertainLocation",reference:{min:q.amountHundredths,max:q.amountHundredths}};
- }
- return q;
+ const crossing=isAmbiguous?"ambiguous":candidate.crossingEvidence==="avo_operator_access"?"probable":(!Number.isFinite(candidate.offsetMeters)||candidate.offsetMeters>MAX_PRICED_OFFSET)?"uncertainLocation":"probable";
+ return {...q,crossing};
 }
