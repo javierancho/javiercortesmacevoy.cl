@@ -31,18 +31,18 @@ test("Lampa geographic direction hint excludes opposite carriageway candidate",(
  assert.deepEqual(matchCandidates([[-70.7,-33.32],[-70.7,-33.28]],points).map(c=>c.point.id),["north"]);
  assert.deepEqual(matchCandidates([[-70.7,-33.28],[-70.7,-33.32]],points).map(c=>c.point.id),["south"]);
 });
-test("extended catalogue has 150 distinct linked locations",async()=>{
+test("national catalogue has distinct locations and preserves Lampa links",async()=>{
  const {readFile}=await import('node:fs/promises');
  const c=JSON.parse(await readFile(new URL('../data/portal-geo-catalog.json',import.meta.url),'utf8'));
- assert.equal(c.points.length,150);
- assert.equal(new Set(c.points.map(p=>p.id)).size,150);
+ assert.ok(c.points.length>=335);
+ assert.equal(new Set(c.points.map(p=>p.id)).size,c.points.length);
  const l=c.points.filter(p=>p.concession==="nueva-aconcagua"&&/^INT_33[5-9]|^INT_34[0-4]/.test(p.code));
  assert.equal(l.length,10);
  assert.equal(l.filter(p=>p.directionHint==="northbound").length,5);
  assert.equal(l.filter(p=>p.directionHint==="southbound").length,5);
  assert.ok(l.every(p=>p.kind==="electronic"&&!p.approvedForCalculation&&p.tariffRecordId));
  assert.equal(c.summary.approved,0);
- assert.equal(c.summary.linkedRecords,150);
+ assert.equal(c.summary.linkedRecords+c.summary.unlinkedLocations,c.points.length);
 });
 
 import {readFileSync} from "node:fs";
@@ -71,3 +71,4 @@ test("Google Maps round trip uses destination as waypoint",()=>{
  assert.equal(u.searchParams.get("destination"),"Inicio, Chile");
  assert.equal(u.searchParams.get("waypoints"),"Destino, Chile");
 });
+
