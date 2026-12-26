@@ -14,7 +14,8 @@ Se conservan COPYING, FREEDOOM-COPYING.txt, FREEDOOM-CREDITS.txt y README.md.
 Los archivos freedoom1.wad, websockets-doom.js y websockets-doom.wasm
 se conservaron sin modificaciones del paquete suministrado.
 La adaptación añade lanzador bilingüe, interfaz, controles y persistencia local.
-Los efectos y la música del IWAD suministrado se habilitan mediante el motor.
+Los efectos del IWAD suministrado se habilitan mediante el motor.
+La música permanece desactivada: el sintetizador del port bloquea el inicio.
 Se inicializa y reanuda Web Audio desde las interacciones del usuario.
 El lanzador incluye joystick virtual, disparo multitáctil y control de audio.
 

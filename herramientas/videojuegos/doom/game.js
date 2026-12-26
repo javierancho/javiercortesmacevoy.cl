@@ -336,7 +336,7 @@
     if(typeof WebAssembly==="undefined"){fail(Error("WebAssembly unavailable"));return;}
     setPhase("loading");progress.hidden=false;progress.value=0;
     try{
-      const [wad,cfg]=await Promise.all([downloadWad(),fetch("default.cfg?v=20261226-02").then(r=>{if(!r.ok)throw Error("Config HTTP "+r.status);return r.arrayBuffer();})]);
+      const [wad,cfg]=await Promise.all([downloadWad(),fetch("default.cfg?v=20261226-03").then(r=>{if(!r.ok)throw Error("Config HTTP "+r.status);return r.arrayBuffer();})]);
       if(wad.length!==28795076||String.fromCharCode(...wad.subarray(0,4))!=="IWAD")throw Error("Freedoom IWAD is invalid or incomplete");
       wadBytes=wad;configBytes=new Uint8Array(cfg);
       progress.removeAttribute("value");setPhase("engine");
@@ -346,7 +346,7 @@
   }
   function start(){
     setPhase("starting");canvas.focus({preventScroll:true});
-    const args=["-iwad","freedoom1.wad","-window","-nogui","-nomusicpacks","-config","default.cfg","-savedir","/savefiles"];
+    const args=["-iwad","freedoom1.wad","-window","-nogui","-nomusic","-config","default.cfg","-savedir","/savefiles"];
     prepareAudio();
     try{
       if(typeof callMain==="function")callMain(args);
