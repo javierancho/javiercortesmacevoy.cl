@@ -21,6 +21,9 @@ p{margin:0;color:var(--muted)}
 .game-card{max-width:460px;border-radius:var(--radius);overflow:hidden;background:white;border:1px solid var(--border);display:flex;flex-direction:column}
 .game-card-body{padding:20px;display:grid;gap:10px}.game-card h2{margin:0}.game-card p{font-size:14px}.game-card .button{justify-self:start;margin-top:4px}
 .game-cover{width:100%;aspect-ratio:16/9;display:grid;place-items:center;background:radial-gradient(ellipse at 65% 35%,#a14e31 0,#693a33 20%,#282b37 57%,#171c29 100%);color:#fff;padding:20px;position:relative;overflow:hidden}
+.game-cover.has-cover-image{padding:0;background:#171c29}
+.game-cover img{display:block;width:100%;height:100%;object-fit:contain}
+.game-cover .cover-pixel-art{image-rendering:pixelated}
 .game-cover strong{font-size:clamp(35px,8vw,57px);text-transform:uppercase;letter-spacing:-.045em;text-shadow:0 4px 18px #000b}
 .game-meta{color:var(--muted);font-size:12px;font-weight:650}
 @media(max-width:650px){.shell{width:calc(100% - 28px)}.header-inner{min-height:60px;gap:9px;flex-wrap:wrap;padding:8px 0}.brand{font-size:13px;white-space:normal}.brand-mark{width:34px;height:34px;flex:none}.header-link{font-size:12px}.language-switch{margin-left:auto}.page-heading{padding:22px 0 16px}.game-card{max-width:none}}
