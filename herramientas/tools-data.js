@@ -116,6 +116,25 @@ const SITE_TOOLS = [
     ]
   },
   {
+    categoryKey: "cat_games",
+    categoryEs: "Videojuegos",
+    categoryEn: "Games",
+    iconClass: "games",
+    tools: [
+      {
+        key: "tool_games",
+        titleEs: "Zona de juegos",
+        titleEn: "Gaming Zone",
+        descriptionEs: "Juegos de código abierto en tu navegador. Comienza con Freedoom.",
+        descriptionEn: "Open-source games in your browser. Start with Freedoom.",
+        icon: "gamepad",
+        url: "herramientas/videojuegos/",
+        analyticsTool: "Zona de juegos",
+        analyticsEvent: "acceso_herramienta"
+      }
+    ]
+  },
+  {
     categoryKey: "cat_other",
     categoryEs: "Otros",
     categoryEn: "Other",

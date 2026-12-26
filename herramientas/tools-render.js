@@ -13,6 +13,7 @@ const TOOL_ICONS = {
   car:[["path",{d:"m5 11 2-5h10l2 5M5 18v2m14-2v2M4 14h3m10 0h3"}],["rect",{x:3,y:11,width:18,height:7,rx:2}]],
   qr:[["rect",{x:3,y:3,width:6,height:6,rx:1}],["rect",{x:15,y:3,width:6,height:6,rx:1}],["rect",{x:3,y:15,width:6,height:6,rx:1}],["path",{d:"M15 15h3v3h3v3h-6v-3m-3-15v3m0 3v3H9m6 0h6m-9 3v6"}]],
   lock:[["rect",{x:4,y:10,width:16,height:11,rx:2}],["path",{d:"M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"}]],
+  gamepad:[["rect",{x:2.5,y:7,width:19,height:10,rx:4}],["path",{d:"M6 12h5M8.5 9.5v5M15.5 10.5h.01M18 13.5h.01"}]],
   dice:[["rect",{x:3,y:3,width:18,height:18,rx:4}],["path",{d:"M7.5 7.5h.01m9 0h.01M12 12h.01m-4.5 4.5h.01m9 0h.01","stroke-width":3}]],
   arrow:[["path",{d:"M7 17 17 7M7 7h10v10"}]],
   default:[["rect",{x:3,y:3,width:7,height:7,rx:1}],["rect",{x:14,y:3,width:7,height:7,rx:1}],["rect",{x:3,y:14,width:7,height:7,rx:1}],["rect",{x:14,y:14,width:7,height:7,rx:1}]]

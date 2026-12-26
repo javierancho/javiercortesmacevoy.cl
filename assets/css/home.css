@@ -56,6 +56,7 @@ button,input{font:inherit}
 .tool-card.sc{--app-color:#23734f;--app-soft:#e7f5ec}
 .tool-card.fin{--app-color:#7043b3;--app-soft:#f2eafc}
 .tool-card.mobility{--app-color:#087f7a;--app-soft:#e1f5f1}
+.tool-card.games{--app-color:#a13c58;--app-soft:#fbeaf0}
 .tool-card.other{--app-color:#a16223;--app-soft:#fbf0e1}
 .tool-card:hover{border-color:#9fb7db;box-shadow:0 9px 24px rgba(21,53,81,.085);transform:translateY(-2px)}
 .app-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px}
@@ -86,7 +87,7 @@ button,input{font:inherit}
 @media(max-width:700px){
   html{scroll-padding-top:115px}.shell{width:calc(100% - 28px)}
   .header-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0 12px;min-height:0}
-  .brand{gap:8px;white-space:normal}.brand-mark{width:30px;height:30px;border-radius:7px}
+  .brand{gap:8px;white-space:normal}.brand-mark{width:34px;height:34px;flex:none;border-radius:7px}
   .language-switch{justify-self:end;grid-column:2;grid-row:1}
   .navigation{grid-column:1/-1;grid-row:2;margin:0;gap:0;justify-content:space-between;padding:2px 0 0}
   .navigation a{font-size:12px}
