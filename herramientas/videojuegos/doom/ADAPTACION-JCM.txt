@@ -25,3 +25,8 @@ ni de Freedoom.
 
 En el servidor, freedoom1.wad se distribuye en cuatro partes; el lanzador
 reconstruye exactamente los bytes del IWAD original antes de iniciar el motor.
+
+Entrada táctil nativa y conexión directa a los callbacks SDL del motor.
+Modo de salida de audio móvil mediante el flujo Web Audio original.
+audio-test.wav es una conversión sin cambios de las muestras PCM del
+efecto DSPISTOL del mismo IWAD suministrado (licencia BSD 3-Clause).

@@ -48,3 +48,5 @@
  .player:fullscreen .secondary-pad,.player.theater .secondary-pad{max-width:270px;margin:0 auto;position:relative;pointer-events:auto}
  .player:fullscreen .secondary-pad .pad-btn,.player.theater .secondary-pad .pad-btn{min-height:28px;padding:2px;font-size:10px}
 }
+
+.audio-check{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;font-size:12px;color:var(--navy)}.audio-test-btn{font:650 12px/1.25 system-ui;color:#23466e;background:#f2f6fb;border:1px solid #bacbe0;border-radius:8px;padding:8px 12px;min-height:36px}.audio-check details{margin-left:auto;max-width:100%;font-size:12px}.audio-check details summary{cursor:pointer}.audio-check p{white-space:normal;overflow-wrap:anywhere;font-size:11px;color:var(--navy)}@media(max-width:650px){.audio-check details{margin-left:0}}

@@ -1,8 +1,8 @@
 "use strict";
 (() => {
   const strings={
-    es:{catalogue:"Zona de juegos",language:"Idioma",back:"Volver a juegos",subtitle:"Acción retro en primera persona, con el motor Chocolate Doom.",load:"Cargar juego",loading:"Cargando recursos",engine:"Inicializando motor",ready:"Listo para jugar",play:"Jugar",starting:"Iniciando partida",playing:"En juego",initial:"Listo para cargar",failed:"No se pudo iniciar. Recarga e intenta nuevamente.",retry:"Recargar",loadHint:"Carga inicial aproximada de 35 MB. El juego se ejecuta en tu propio navegador.",readyHint:"Pulsa Jugar para iniciar.",details:"Detalles técnicos",touch:"Controles táctiles",sound:"Sonido",soundEnable:"Activar sonido",soundMute:"Silenciar",soundUnavailable:"Activar sonido",moveStick:"Joystick: mover y girar",fullscreen:"Pantalla completa",exitFullscreen:"Salir de pantalla completa",left:"Girar a la izquierda",right:"Girar a la derecha",up:"Avanzar",down:"Retroceder",strafeL:"Lateral I",strafeR:"Lateral D",fire:"Disparar",use:"Usar",run:"Correr",enter:"Entrar",menu:"Menú",controls:"Controles",movement:"Mover / girar",strafe:"Desplazar lateralmente",weapons:"Cambiar arma",touchHint:"Usa el joystick con el pulgar izquierdo y mantén pulsado Disparar con el derecho. Puedes guardar desde el menú.",credits:"Créditos y licencias",about:"Freedoom utiliza contenido original de libre distribución. No incluye los recursos comerciales de Doom. El motor Chocolate Doom se publica bajo GPLv2 y el contenido Freedoom bajo BSD de 3 cláusulas.",port:"Port web original",engineSource:"Código fuente del motor",authors:"Autores de Freedoom",saveReady:"Las partidas guardadas desde el menú se conservan en este navegador.",saved:"Partida guardada en este navegador.",saveError:"No se pudo guardar localmente: comprueba el almacenamiento del navegador.",fileError:"Abre el juego desde un servidor HTTP(S), no como archivo local."},
-    en:{catalogue:"Gaming Zone",language:"Language",back:"Back to games",subtitle:"Retro first-person action powered by Chocolate Doom.",load:"Load game",loading:"Loading assets",engine:"Initializing engine",ready:"Ready to play",play:"Play",starting:"Starting game",playing:"Playing",initial:"Ready to load",failed:"Unable to start. Reload and try again.",retry:"Reload",loadHint:"The initial download is about 35 MB. The game runs on your own browser.",readyHint:"Press Play to start.",details:"Technical details",touch:"Touch controls",sound:"Sound",soundEnable:"Enable sound",soundMute:"Mute sound",soundUnavailable:"Enable sound",moveStick:"Joystick: move and turn",fullscreen:"Fullscreen",exitFullscreen:"Exit fullscreen",left:"Turn left",right:"Turn right",up:"Move forward",down:"Move backward",strafeL:"Strafe L",strafeR:"Strafe R",fire:"Fire",use:"Use",run:"Run",enter:"Enter",menu:"Menu",controls:"Controls",movement:"Move / turn",strafe:"Strafe",weapons:"Change weapon",touchHint:"Move the joystick with your left thumb and hold Fire with your right. Save from the game menu.",credits:"Credits and licenses",about:"Freedoom uses its own freely distributed content and does not include commercial Doom assets. Chocolate Doom is licensed under GPLv2 and Freedoom content under the 3-clause BSD license.",port:"Original web port",engineSource:"Engine source code",authors:"Freedoom authors",saveReady:"Games saved from the menu are stored in this browser.",saved:"Game saved in this browser.",saveError:"Could not save locally: check browser storage.",fileError:"Open the game via HTTP(S), not as a local file."}
+    es:{catalogue:"Zona de juegos",language:"Idioma",back:"Volver a juegos",subtitle:"Acción retro en primera persona, con el motor Chocolate Doom.",load:"Cargar juego",loading:"Cargando recursos",engine:"Inicializando motor",ready:"Listo para jugar",play:"Jugar",starting:"Iniciando partida",playing:"En juego",initial:"Listo para cargar",failed:"No se pudo iniciar. Recarga e intenta nuevamente.",retry:"Recargar",loadHint:"Carga inicial aproximada de 35 MB. El juego se ejecuta en tu propio navegador.",readyHint:"Pulsa Jugar para iniciar.",details:"Detalles técnicos",touch:"Controles táctiles",sound:"Sonido",soundEnable:"Activar sonido",soundMute:"Silenciar",soundUnavailable:"Activar sonido",soundMode:"Audio móvil",audioTest:"Probar sonido",audioDiagnostics:"Diagnóstico",testStarted:"Prueba iniciada. ¿Se escucha?",testFailed:"El navegador no pudo reproducir la prueba.",diagInput:"Entrada",diagAudio:"Audio",diagSignal:"Bloques con señal",moveStick:"Joystick: mover y girar",fullscreen:"Pantalla completa",exitFullscreen:"Salir de pantalla completa",left:"Girar a la izquierda",right:"Girar a la derecha",up:"Avanzar",down:"Retroceder",strafeL:"Lateral I",strafeR:"Lateral D",fire:"Disparar",use:"Usar",run:"Correr",enter:"Entrar",menu:"Menú",controls:"Controles",movement:"Mover / girar",strafe:"Desplazar lateralmente",weapons:"Cambiar arma",touchHint:"Usa el joystick con el pulgar izquierdo y mantén pulsado Disparar con el derecho. Puedes guardar desde el menú.",credits:"Créditos y licencias",about:"Freedoom utiliza contenido original de libre distribución. No incluye los recursos comerciales de Doom. El motor Chocolate Doom se publica bajo GPLv2 y el contenido Freedoom bajo BSD de 3 cláusulas.",port:"Port web original",engineSource:"Código fuente del motor",authors:"Autores de Freedoom",saveReady:"Las partidas guardadas desde el menú se conservan en este navegador.",saved:"Partida guardada en este navegador.",saveError:"No se pudo guardar localmente: comprueba el almacenamiento del navegador.",fileError:"Abre el juego desde un servidor HTTP(S), no como archivo local."},
+    en:{catalogue:"Gaming Zone",language:"Language",back:"Back to games",subtitle:"Retro first-person action powered by Chocolate Doom.",load:"Load game",loading:"Loading assets",engine:"Initializing engine",ready:"Ready to play",play:"Play",starting:"Starting game",playing:"Playing",initial:"Ready to load",failed:"Unable to start. Reload and try again.",retry:"Reload",loadHint:"The initial download is about 35 MB. The game runs on your own browser.",readyHint:"Press Play to start.",details:"Technical details",touch:"Touch controls",sound:"Sound",soundEnable:"Enable sound",soundMute:"Mute sound",soundUnavailable:"Enable sound",soundMode:"Mobile audio",audioTest:"Test sound",audioDiagnostics:"Diagnostics",testStarted:"Test started. Can you hear it?",testFailed:"The browser could not play the test.",diagInput:"Input",diagAudio:"Audio",diagSignal:"Blocks with signal",moveStick:"Joystick: move and turn",fullscreen:"Fullscreen",exitFullscreen:"Exit fullscreen",left:"Turn left",right:"Turn right",up:"Move forward",down:"Move backward",strafeL:"Strafe L",strafeR:"Strafe R",fire:"Fire",use:"Use",run:"Run",enter:"Enter",menu:"Menu",controls:"Controls",movement:"Move / turn",strafe:"Strafe",weapons:"Change weapon",touchHint:"Move the joystick with your left thumb and hold Fire with your right. Save from the game menu.",credits:"Credits and licenses",about:"Freedoom uses its own freely distributed content and does not include commercial Doom assets. Chocolate Doom is licensed under GPLv2 and Freedoom content under the 3-clause BSD license.",port:"Original web port",engineSource:"Engine source code",authors:"Freedoom authors",saveReady:"Games saved from the menu are stored in this browser.",saved:"Game saved in this browser.",saveError:"Could not save locally: check browser storage.",fileError:"Open the game via HTTP(S), not as a local file."}
   };
   const $=id=>document.getElementById(id);
   const canvas=$("canvas"), player=$("player"), boot=$("boot"), bootBtn=$("bootBtn"), pad=$("pad"), progress=$("progress");
@@ -10,22 +10,40 @@
   let phase="initial", saveState="", progressPct=null, touchEnabled=matchMedia("(any-pointer:coarse)").matches||((typeof navigator!=="undefined"?navigator.maxTouchPoints:0)||0)>0, running=false, logCount=0;
   let wadBytes=null, configBytes=null, saveSnapshot="", saveTimer=null;
   let nativeFullscreen=false, theater=false, fsReady=false;
-  const joystick=$("joystick"), joyKnob=$("joyKnob"), soundToggle=$("soundToggle");
+  const joystick=$("joystick"), joyKnob=$("joyKnob"), soundToggle=$("soundToggle"), soundMode=$("soundMode");
+  const streamAudio=$("streamAudio"), testSfx=$("testSfx"), audioTestStatus=$("audioTestStatus");
+  const nativeTouch="ontouchstart" in window;
+  const mobileAudioPreferred=matchMedia("(pointer:coarse)").matches||/iPhone|iPad|iPod|Android/i.test(typeof navigator!=="undefined"?navigator.userAgent||"":"");
   let joyPointer=null, joyDirections=new Set(), pressSequence=0;
-  let audioWanted=true, watchedAudioContext=null;
+  const touchContacts=new Map();
+  let audioWanted=true, watchedAudioContext=null, audioRoute="direct", routeGeneration=0, mediaDestination=null, mediaContext=null;
+  let meteredNode=null, audioFrames=0, audioNonzero=0, audioPeak=0, lastMeterUpdate=0, inputCount=0, inputSource="none";
   const audioBackend=()=>window.Module?.SDL2;
   const currentContext=()=>audioBackend()?.audioContext;
-
-  // A mobile browser may suspend the Web Audio device until a real user gesture.
-  // Use the SDL mixer context itself, rather than duplicating game sounds.
+  const outputNode=()=>audioBackend()?.audio?.scriptProcessorNode;
+  function updateDiagnostics(){
+    const ctx=currentContext();
+    $("diagnosticStatus").textContent=SiteLang.t("diagInput")+": "+inputSource+" ("+inputCount+") · "+SiteLang.t("diagAudio")+": "+(ctx?.state||"—")+" / "+audioRoute+" · "+SiteLang.t("diagSignal")+": "+audioNonzero+"/"+audioFrames;
+  }
   function updateSoundControl(){
-    const ctx=currentContext(), output=Boolean(audioBackend()?.audio?.scriptProcessorNode);
+    const ctx=currentContext(), output=Boolean(outputNode());
     const active=Boolean(audioWanted&&ctx?.state==="running"&&output);
     soundToggle.disabled=phase!=="playing";
+    soundMode.disabled=phase!=="playing"||!ctx?.createMediaStreamDestination||!output;
     soundToggle.textContent=SiteLang.t(phase!=="playing"?"sound":active?"soundMute":"soundEnable");
     soundToggle.setAttribute("aria-pressed",String(active));
+    soundMode.setAttribute("aria-pressed",String(audioRoute==="mobile"||audioRoute==="pending"));
     soundToggle.setAttribute("data-audio-state",ctx?.state||"unavailable");
     soundToggle.setAttribute("data-audio-output",String(output));
+    soundToggle.setAttribute("data-audio-route",audioRoute);
+    soundToggle.setAttribute("data-audio-frames",String(audioFrames));
+    soundToggle.setAttribute("data-audio-nonzero",String(audioNonzero));
+    soundToggle.setAttribute("data-audio-peak",String(audioPeak));
+    updateDiagnostics();
+  }
+  function setPlaybackSession(){
+    // Available in newer Safari versions. No microphone or permissions needed.
+    try{if(typeof navigator!=="undefined"&&navigator.audioSession)navigator.audioSession.type="playback";}catch(_){}
   }
   function watchAudio(ctx){
     if(ctx&&ctx!==watchedAudioContext){
@@ -35,9 +53,8 @@
     return ctx;
   }
   function prepareAudio(){
-    // Called synchronously from the trusted Play click before callMain().
-    // SDL will reuse this AudioContext when it opens its audio device.
     if(!window.Module)return;
+    setPlaybackSession();
     try{
       const Ctor=window.AudioContext||window.webkitAudioContext;
       if(!Ctor)return;
@@ -49,34 +66,94 @@
   }
   function resumeAudio(){
     if(!audioWanted)return;
+    setPlaybackSession();
     const ctx=watchAudio(currentContext());
     if(!ctx||ctx.state==="closed")return;
     try{
-      // Call resume inside a real click/touch-end; never await before starting.
+      streamAudio.muted=false;
       if(ctx.state!=="running")Promise.resolve(ctx.resume()).then(updateSoundControl).catch(e=>{log("Audio resume: "+(e?.message||e));updateSoundControl();});
-      else updateSoundControl();
+      if(audioRoute==="mobile"&&streamAudio.paused)Promise.resolve(streamAudio.play()).catch(e=>log("Mobile audio: "+(e?.message||e)));
+      updateSoundControl();
     }catch(e){log("Audio resume: "+(e?.message||e));updateSoundControl();}
+  }
+  function directAudio(){
+    ++routeGeneration;
+    const ctx=currentContext(),node=outputNode();
+    audioRoute="direct";
+    try{
+      streamAudio.pause();streamAudio.srcObject=null;
+      if(ctx&&node){node.disconnect();node.connect(ctx.destination);}
+    }catch(e){log("Direct audio: "+(e?.message||e));}
+    updateSoundControl();
+  }
+  function mobileAudio(){
+    const ctx=currentContext(),node=outputNode();if(!ctx?.createMediaStreamDestination||!node)return;
+    setPlaybackSession();
+    const generation=++routeGeneration;
+    try{
+      if(!mediaDestination||mediaContext!==ctx){mediaDestination=ctx.createMediaStreamDestination();mediaContext=ctx;}
+      // Keep native output until the HTML audio element actually starts.
+      node.connect(mediaDestination);
+      streamAudio.srcObject=mediaDestination.stream;
+      streamAudio.muted=!audioWanted;
+      audioRoute="pending";updateSoundControl();
+      const focusedPlay=streamAudio.play();
+      Promise.resolve(focusedPlay).then(()=>{
+        if(generation!==routeGeneration)return;
+        try{node.disconnect(ctx.destination);}catch(_){node.disconnect();node.connect(mediaDestination);}
+        audioRoute="mobile";updateSoundControl();
+      }).catch(e=>{if(generation===routeGeneration){log("Mobile audio fallback: "+(e?.message||e));directAudio();}});
+      setTimeout(()=>{if(generation===routeGeneration&&audioRoute==="pending"){log("Mobile audio timeout; using direct output");directAudio();}},3000);
+    }catch(e){log("Mobile audio: "+(e?.message||e));directAudio();}
+  }
+  function installAudioMeter(){
+    const node=outputNode();if(!node||node===meteredNode||typeof node.onaudioprocess!=="function")return;
+    meteredNode=node;
+    const original=node.onaudioprocess;
+    node.onaudioprocess=function(e){
+      original.call(this,e);
+      try{
+        const buffer=e.outputBuffer;let peak=0;
+        for(let c=0;c<buffer.numberOfChannels;c++){
+          const samples=buffer.getChannelData(c);
+          for(let i=0;i<samples.length;i+=4)peak=Math.max(peak,Math.abs(samples[i]));
+        }
+        audioFrames++;
+        if(peak>.0001)audioNonzero++;
+        audioPeak=Math.max(audioPeak,peak);
+        if(Date.now()-lastMeterUpdate>350){lastMeterUpdate=Date.now();updateSoundControl();}
+      }catch(_){}
+    };
   }
   soundToggle.addEventListener("click",()=>{
     if(phase!=="playing")return;
     const ctx=currentContext();
-    if(audioWanted&&ctx?.state==="running"&&audioBackend()?.audio?.scriptProcessorNode){
-      audioWanted=false;
-      try{Promise.resolve(ctx.suspend()).then(updateSoundControl).catch(e=>{audioWanted=true;log(e);updateSoundControl();});}catch(e){audioWanted=true;log(e);}
+    if(audioWanted&&ctx?.state==="running"&&outputNode()){
+      audioWanted=false;streamAudio.muted=true;
+      try{Promise.resolve(ctx.suspend()).then(updateSoundControl).catch(e=>{audioWanted=true;streamAudio.muted=false;log(e);updateSoundControl();});}catch(e){audioWanted=true;streamAudio.muted=false;log(e);}
       updateSoundControl();
     }else{
       audioWanted=true;
       if(ctx)resumeAudio();else prepareAudio();
-      updateSoundControl();
     }
   });
-  // Safari/iOS treats touch-end/click as activation; a synthetic key event
-  // from an on-screen control must not be relied on to unlock audio.
+  soundMode.addEventListener("click",()=>{
+    if(phase!=="playing")return;
+    audioWanted=true;resumeAudio();
+    if(audioRoute==="direct")mobileAudio();else directAudio();
+  });
+  $("audioTest").addEventListener("click",()=>{
+    setPlaybackSession();
+    try{
+      testSfx.muted=false;
+      testSfx.currentTime=0;
+      Promise.resolve(testSfx.play()).then(()=>{audioTestStatus.textContent=SiteLang.t("testStarted");}).catch(()=>{audioTestStatus.textContent=SiteLang.t("testFailed");});
+    }catch(_){audioTestStatus.textContent=SiteLang.t("testFailed");}
+  });
   function unlockOnGesture(e){
-    if(e.isTrusted!==false&&phase==="playing"&&audioWanted&&currentContext()?.state!=="running")resumeAudio();
+    if(e.isTrusted!==false&&phase==="playing"&&audioWanted&&(currentContext()?.state!=="running"||(audioRoute==="mobile"&&streamAudio.paused)))resumeAudio();
   }
-  for(const event of ["pointerup","touchend","keydown"])document.addEventListener(event,unlockOnGesture,{capture:true,passive:true});
-
+  for(const event of ["pointerup","touchend","keydown","click"])document.addEventListener(event,unlockOnGesture,{capture:true,passive:true});
 
   function log(message) {
     if(logCount++>=250)return;
@@ -144,9 +221,29 @@
   };
   function send(type,name){
     const k=KEY[name];if(!k||phase!=="playing")return;
-    const ev=new KeyboardEvent(type,{key:k[0],code:k[1],keyCode:k[2],which:k[2],bubbles:true,cancelable:true});
+    const down=type==="keydown", ctrl=name==="Control"?down:[...held.values()].some(v=>v.name==="Control");
+    const shift=name==="Shift"?down:running;
+    const payload={key:k[0],code:k[1],keyCode:k[2],which:k[2],charCode:0,
+      timeStamp:typeof performance!=="undefined"?performance.now():Date.now(),
+      location:name==="Control"||name==="Shift"?1:0,ctrlKey:ctrl,shiftKey:shift,altKey:false,metaKey:false,repeat:false,
+      char:"",locale:"",preventDefault(){}};
+    // The Emscripten port publishes its registered SDL keyboard callbacks.
+    // Direct delivery avoids iOS Safari's read-only synthetic keyCode fields
+    // and does not depend on DOM focus, bubbling, or compatibility events.
+    const handlers=(window.JSEvents?.eventHandlers||[]).filter(h=>h.eventTypeString===type&&typeof h.handlerFunc==="function");
+    if(handlers.length){
+      try{
+        for(const handler of handlers)handler.handlerFunc(payload);
+        inputSource="SDL";inputCount++;
+        player.setAttribute("data-input-source",inputSource);player.setAttribute("data-input-count",String(inputCount));updateDiagnostics();
+        return;
+      }catch(e){log("Direct input fallback: "+(e?.message||e));}
+    }
+    const ev=new KeyboardEvent(type,{...payload,bubbles:true,cancelable:true});
     try{Object.defineProperty(ev,"keyCode",{get:()=>k[2]});Object.defineProperty(ev,"which",{get:()=>k[2]});}catch(_){}
     canvas.dispatchEvent(ev);
+    inputSource="DOM";inputCount++;
+    player.setAttribute("data-input-source",inputSource);player.setAttribute("data-input-count",String(inputCount));updateDiagnostics();
   }
   function hold(el,name,id){
     if(held.has(id))return;
@@ -170,10 +267,10 @@
     joyDirections.clear();
     joyKnob.style.setProperty("--joy-x","0px");joyKnob.style.setProperty("--joy-y","0px");
     joystick.classList.remove("on");
-    if(pointer!==null){try{joystick.releasePointerCapture(pointer);}catch(_){}}
+    if(typeof pointer==="number"){try{joystick.releasePointerCapture(pointer);}catch(_){}}
   }
   function releaseAll(){
-    resetJoystick();
+    resetJoystick();touchContacts.clear();
     for(const id of [...held.keys()])release(id);
     if(running){send("keyup","Shift");running=false;$("runToggle").classList.remove("on");}
     updateLanguage();
@@ -198,7 +295,7 @@
     joyDirections=next;
   }
   joystick.addEventListener("pointerdown",e=>{
-    if(phase!=="playing"||joyPointer!==null)return;
+    if(phase!=="playing"||joyPointer!==null||(nativeTouch&&e.pointerType==="touch"))return;
     if(e.pointerType==="mouse"&&e.button!==0)return;
     e.preventDefault();joyPointer=e.pointerId;canvas.focus({preventScroll:true});
     try{joystick.setPointerCapture(e.pointerId);}catch(_){}
@@ -214,7 +311,7 @@
   document.querySelectorAll(".pad-btn[data-key]").forEach(el=>{
     const name=el.dataset.key, pointers=new Map();
     el.addEventListener("pointerdown",e=>{
-      if(phase!=="playing"||(e.pointerType==="mouse"&&e.button!==0))return;
+      if(phase!=="playing"||(nativeTouch&&e.pointerType==="touch")||(e.pointerType==="mouse"&&e.button!==0))return;
       e.preventDefault();canvas.focus({preventScroll:true});
       const old=pointers.get(e.pointerId);if(old)release(old);
       const token="button:"+(++pressSequence);
@@ -235,6 +332,57 @@
       }
     });
   });
+  // Use native Touch Events for iOS / touch-enabled browsers. Pointer-based
+  // controls remain for mouse, pen, and browsers without native Touch Events.
+  function touchEvent(t,e){
+    return {pointerId:"touch:"+t.identifier,clientX:t.clientX,clientY:t.clientY,preventDefault:()=>e.preventDefault()};
+  }
+  function touchStart(e){
+    let handled=false;
+    for(const t of Array.from(e.changedTouches||[])){
+      const target=t.target;
+      const stick=target?.closest?.("#joystick"),button=target?.closest?.(".pad-btn[data-key]");
+      if(phase!=="playing"||(!stick&&!button))continue;
+      handled=true;
+      if(touchContacts.has(t.identifier))continue;
+      if(stick){
+        if(joyPointer!==null)continue;
+        const point=touchEvent(t,e);joyPointer=point.pointerId;
+        touchContacts.set(t.identifier,{type:"joystick"});
+        moveJoystick(point);
+      }else{
+        const token="touch-button:"+(++pressSequence);
+        touchContacts.set(t.identifier,{type:"button",token});
+        hold(button,button.dataset.key,token);
+      }
+    }
+    if(handled){e.preventDefault();e.stopPropagation();}
+  }
+  function touchMove(e){
+    let handled=false;
+    for(const t of Array.from(e.changedTouches||[])){
+      const contact=touchContacts.get(t.identifier);if(!contact)continue;
+      handled=true;
+      if(contact.type==="joystick")moveJoystick(touchEvent(t,e));
+    }
+    if(handled){e.preventDefault();e.stopPropagation();}
+  }
+  function touchFinish(e){
+    let handled=false;
+    for(const t of Array.from(e.changedTouches||[])){
+      const contact=touchContacts.get(t.identifier);if(!contact)continue;
+      handled=true;touchContacts.delete(t.identifier);
+      if(contact.type==="joystick"){if(joyPointer==="touch:"+t.identifier)resetJoystick();}
+      else if(e.type==="touchend")releaseTap(contact.token);else release(contact.token);
+    }
+    if(handled){e.preventDefault();e.stopPropagation();resumeAudio();}
+  }
+  const touchOptions={capture:true,passive:false};
+  document.addEventListener("touchstart",touchStart,touchOptions);
+  document.addEventListener("touchmove",touchMove,touchOptions);
+  document.addEventListener("touchend",touchFinish,touchOptions);
+  document.addEventListener("touchcancel",touchFinish,touchOptions);
+
   $("runToggle").addEventListener("click",()=>{
     if(phase!=="playing")return;running=!running;
     $("runToggle").classList.toggle("on",running);send(running?"keydown":"keyup","Shift");updateLanguage();
@@ -353,7 +501,9 @@
       else if(typeof window.Module.callMain==="function")window.Module.callMain(args);
       else throw Error("Engine entry point unavailable");
       boot.hidden=true;setPhase("playing");applyTouch();
-      watchAudio(currentContext());resumeAudio();updateSoundControl();
+      watchAudio(currentContext());installAudioMeter();resumeAudio();
+      if(mobileAudioPreferred)mobileAudio();
+      updateSoundControl();
       log("Web Audio: "+(currentContext()?.state||"unavailable")+", SDL output: "+Boolean(audioBackend()?.audio?.scriptProcessorNode));
       canvas.focus({preventScroll:true});saveTimer=setInterval(persistSaves,1800);
     }catch(e){fail(e);}
