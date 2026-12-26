@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Juega Freedoom en el navegador con el motor Chocolate Doom.">
+  <title>Freedoom | Javier Cortés Mac Evoy</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="game.css">
+  <script defer src="../shared.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="shell header-inner">
+  <a class="brand" href="../../../"><span class="brand-mark" aria-hidden="true">JC</span>Javier Cortés Mac Evoy</a>
+  <a class="header-link" href="../" data-i18n="catalogue">Zona de juegos</a>
+  <div class="language-switch" role="group" data-i18n-aria="language" aria-label="Idioma">
+    <button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</div></header>
+<main class="shell">
+  <div class="page-heading game-heading">
+    <div><a class="breadcrumb" href="../" data-i18n="back">Volver a juegos</a><h1>Freedoom: Phase 1</h1><p data-i18n="subtitle">Acción retro en primera persona, con el motor Chocolate Doom.</p></div>
+  </div>
+  <section id="player" class="player" aria-label="Juego Freedoom">
+    <div class="player-bar">
+      <span id="playerStatus" role="status" aria-live="polite">Listo para cargar</span>
+      <div class="player-actions">
+        <button id="touchToggle" type="button" class="player-btn" aria-pressed="false" data-i18n="touch">Controles táctiles</button>
+        <button id="fullscreen" type="button" class="player-btn" aria-pressed="false" data-i18n="fullscreen">Pantalla completa</button>
+      </div>
+    </div>
+    <div id="screen" class="screen">
+      <canvas id="canvas" tabindex="-1" aria-label="Freedoom"></canvas>
+      <div id="boot" class="boot">
+        <div class="boot-inner">
+          <h2 class="game-title">FREEDOOM</h2><span class="phase">PHASE 1</span>
+          <p id="bootHint" data-i18n="loadHint">Carga inicial aproximada de 35 MB. El juego se ejecuta en tu propio navegador.</p>
+          <progress id="progress" max="100" value="0" hidden></progress>
+          <button id="bootBtn" type="button" class="button button-primary" data-i18n="load">Cargar juego</button>
+          <details id="diagnostics" hidden><summary data-i18n="details">Detalles técnicos</summary><pre id="log"></pre></details>
+        </div>
+      </div>
+    </div>
+    <div id="pad" class="pad" hidden>
+      <div class="pad-row primary-pad">
+        <div class="pad-movement">
+          <button class="pad-btn" data-key="ArrowLeft" type="button" aria-label="Izquierda" data-i18n-aria="left">↶</button>
+          <button class="pad-btn" data-key="ArrowUp" type="button" aria-label="Avanzar" data-i18n-aria="up">↑</button>
+          <button class="pad-btn" data-key="ArrowRight" type="button" aria-label="Derecha" data-i18n-aria="right">↷</button>
+          <button class="pad-btn smaller" data-key="Comma" type="button" data-i18n="strafeL">Lateral I</button>
+          <button class="pad-btn" data-key="ArrowDown" type="button" aria-label="Retroceder" data-i18n-aria="down">↓</button>
+          <button class="pad-btn smaller" data-key="Period" type="button" data-i18n="strafeR">Lateral D</button>
+        </div>
+        <div class="pad-actions">
+          <button class="pad-btn fire" data-key="Control" type="button" data-i18n="fire">Disparar</button>
+          <button class="pad-btn" data-key="Space" type="button" data-i18n="use">Usar</button>
+          <button class="pad-btn" id="runToggle" type="button" aria-pressed="false" data-i18n="run">Correr</button>
+          <button class="pad-btn" data-key="Enter" type="button" data-i18n="enter">Entrar</button>
+        </div>
+      </div>
+      <div class="pad-row secondary-pad">
+        <button class="pad-btn small" data-key="Digit1" type="button">1</button><button class="pad-btn small" data-key="Digit2" type="button">2</button>
+        <button class="pad-btn small" data-key="Digit3" type="button">3</button><button class="pad-btn small" data-key="Digit4" type="button">4</button>
+        <button class="pad-btn small" data-key="Digit5" type="button">5</button><button class="pad-btn small" data-key="Digit6" type="button">6</button>
+        <button class="pad-btn small" data-key="Digit7" type="button">7</button><button class="pad-btn small" data-key="Escape" type="button" data-i18n="menu">Menú</button>
+      </div>
+    </div>
+  </section>
+  <p class="screen-note" id="saveStatus" role="status" aria-live="polite"></p>
+  <div class="info-grid">
+    <section class="info-card"><h2 data-i18n="controls">Controles</h2>
+      <dl class="controls-list">
+        <div><dt data-i18n="movement">Mover / girar</dt><dd>↑ ↓ ← →</dd></div>
+        <div><dt data-i18n="strafe">Desplazar lateralmente</dt><dd>, / .</dd></div>
+        <div><dt data-i18n="fire">Disparar</dt><dd>Ctrl</dd></div>
+        <div><dt data-i18n="use">Usar</dt><dd>Space</dd></div>
+        <div><dt data-i18n="run">Correr</dt><dd>Shift</dd></div>
+        <div><dt data-i18n="weapons">Cambiar arma</dt><dd>1–7</dd></div>
+        <div><dt data-i18n="menu">Menú</dt><dd>Esc</dd></div>
+      </dl><p class="info-note" data-i18n="touchHint">En teléfono o tablet, activa los controles táctiles. Puedes guardar desde el menú del juego.</p>
+    </section>
+    <section class="info-card"><h2 data-i18n="credits">Créditos y licencias</h2>
+      <p data-i18n="about">Freedoom utiliza contenido original de libre distribución. No incluye los recursos comerciales de Doom. El motor Chocolate Doom se publica bajo GPLv2 y el contenido Freedoom bajo BSD de 3 cláusulas.</p>
+      <div class="license-links">
+        <a href="https://github.com/danborden1/doom-web" target="_blank" rel="noopener noreferrer" data-i18n="port">Port web original</a>
+        <a href="https://github.com/Saketh-Chandra/doom-wasm-pwa/tree/a77edfd8bbc7" target="_blank" rel="noopener noreferrer" data-i18n="engineSource">Código fuente del motor</a>
+        <a href="https://github.com/freedoom/freedoom" target="_blank" rel="noopener noreferrer">Freedoom</a>
+        <a href="COPYING" target="_blank" rel="noopener noreferrer">GPLv2</a>
+        <a href="FREEDOOM-COPYING.txt" target="_blank" rel="noopener noreferrer">BSD-3-Clause</a>
+        <a href="FREEDOOM-CREDITS.txt" target="_blank" rel="noopener noreferrer" data-i18n="authors">Autores de Freedoom</a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="site-footer"><div class="shell">© 2026 Javier Cortés Mac Evoy</div></footer>
+</body>
+</html>

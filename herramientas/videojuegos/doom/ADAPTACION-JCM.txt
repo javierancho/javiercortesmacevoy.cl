@@ -1,0 +1,25 @@
+Freedoom: Phase 1 — adaptación para javiercortesmacevoy.cl
+
+Base suministrada: doom-web-main.zip, commit e0ba81004e27e7d66141925dfebb091a558e2fe8
+Proyecto web original: https://github.com/danborden1/doom-web
+Motor: Chocolate Doom, compilado a WebAssembly; GPLv2 (COPYING).
+Fuente correspondiente al motor:
+https://github.com/Saketh-Chandra/doom-wasm-pwa/tree/a77edfd8bbc7
+Compilación original: Saketh-Chandra/doom-wasm-pwa, gh-pages, commit
+5b1e1fe7385b6f0b19d60dece6adbf88f6842e20.
+Contenido: Freedoom Phase 1 v0.13.0, BSD 3-Clause.
+https://github.com/freedoom/freedoom
+Se conservan COPYING, FREEDOOM-COPYING.txt, FREEDOOM-CREDITS.txt y README.md.
+
+Los archivos freedoom1.wad, websockets-doom.js y websockets-doom.wasm
+se conservaron sin modificaciones del paquete suministrado.
+La adaptación añade lanzador bilingüe, interfaz, controles y persistencia local.
+La música permanece desactivada mediante -nomusic, igual que el port original.
+Los efectos de sonido permanecen habilitados.
+
+Conserva los avisos de licencia y el acceso al código correspondiente si
+redistribuyes este juego. La adaptación no es una distribución oficial de Doom
+ni de Freedoom.
+
+En el servidor, freedoom1.wad se distribuye en cuatro partes; el lanzador
+reconstruye exactamente los bytes del IWAD original antes de iniciar el motor.
