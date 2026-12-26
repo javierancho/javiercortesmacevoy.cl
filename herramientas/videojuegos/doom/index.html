@@ -6,9 +6,9 @@
   <meta name="description" content="Juega Freedoom en el navegador con el motor Chocolate Doom.">
   <title>Freedoom | Javier Cortés Mac Evoy</title>
   <link rel="stylesheet" href="../shared.css">
-  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="game.css?v=20261226-02">
   <script defer src="../shared.js"></script>
-  <script defer src="game.js"></script>
+  <script defer src="game.js?v=20261226-02"></script>
 </head>
 <body>
 <header class="site-header"><div class="shell header-inner">
@@ -27,6 +27,7 @@
       <span id="playerStatus" role="status" aria-live="polite">Listo para cargar</span>
       <div class="player-actions">
         <button id="touchToggle" type="button" class="player-btn" aria-pressed="false" data-i18n="touch">Controles táctiles</button>
+        <button id="soundToggle" type="button" class="player-btn" aria-pressed="false" disabled data-i18n="sound">Sonido</button>
         <button id="fullscreen" type="button" class="player-btn" aria-pressed="false" data-i18n="fullscreen">Pantalla completa</button>
       </div>
     </div>
@@ -45,18 +46,22 @@
     <div id="pad" class="pad" hidden>
       <div class="pad-row primary-pad">
         <div class="pad-movement">
-          <button class="pad-btn" data-key="ArrowLeft" type="button" aria-label="Izquierda" data-i18n-aria="left">↶</button>
-          <button class="pad-btn" data-key="ArrowUp" type="button" aria-label="Avanzar" data-i18n-aria="up">↑</button>
-          <button class="pad-btn" data-key="ArrowRight" type="button" aria-label="Derecha" data-i18n-aria="right">↷</button>
-          <button class="pad-btn smaller" data-key="Comma" type="button" data-i18n="strafeL">Lateral I</button>
-          <button class="pad-btn" data-key="ArrowDown" type="button" aria-label="Retroceder" data-i18n-aria="down">↓</button>
-          <button class="pad-btn smaller" data-key="Period" type="button" data-i18n="strafeR">Lateral D</button>
+          <div class="joystick" id="joystick" role="group" aria-label="Joystick: mover y girar" data-i18n-aria="moveStick">
+            <span class="joy-dir joy-up" aria-hidden="true">↑</span>
+            <span class="joy-dir joy-down" aria-hidden="true">↓</span>
+            <span class="joy-dir joy-left" aria-hidden="true">←</span>
+            <span class="joy-dir joy-right" aria-hidden="true">→</span>
+            <span class="joy-knob" id="joyKnob" aria-hidden="true"></span>
+          </div>
+          <span class="pad-label" data-i18n="movement">Mover / girar</span>
         </div>
         <div class="pad-actions">
           <button class="pad-btn fire" data-key="Control" type="button" data-i18n="fire">Disparar</button>
-          <button class="pad-btn" data-key="Space" type="button" data-i18n="use">Usar</button>
-          <button class="pad-btn" id="runToggle" type="button" aria-pressed="false" data-i18n="run">Correr</button>
-          <button class="pad-btn" data-key="Enter" type="button" data-i18n="enter">Entrar</button>
+          <div class="pad-utility">
+            <button class="pad-btn" data-key="Space" type="button" data-i18n="use">Usar</button>
+            <button class="pad-btn" data-key="Enter" type="button" data-i18n="enter">Entrar</button>
+            <button class="pad-btn" id="runToggle" type="button" aria-pressed="false" data-i18n="run">Correr</button>
+          </div>
         </div>
       </div>
       <div class="pad-row secondary-pad">
@@ -78,7 +83,7 @@
         <div><dt data-i18n="run">Correr</dt><dd>Shift</dd></div>
         <div><dt data-i18n="weapons">Cambiar arma</dt><dd>1–7</dd></div>
         <div><dt data-i18n="menu">Menú</dt><dd>Esc</dd></div>
-      </dl><p class="info-note" data-i18n="touchHint">En teléfono o tablet, activa los controles táctiles. Puedes guardar desde el menú del juego.</p>
+      </dl><p class="info-note" data-i18n="touchHint">Usa el joystick con el pulgar izquierdo y mantén pulsado Disparar con el derecho. Puedes guardar desde el menú.</p>
     </section>
     <section class="info-card"><h2 data-i18n="credits">Créditos y licencias</h2>
       <p data-i18n="about">Freedoom utiliza contenido original de libre distribución. No incluye los recursos comerciales de Doom. El motor Chocolate Doom se publica bajo GPLv2 y el contenido Freedoom bajo BSD de 3 cláusulas.</p>

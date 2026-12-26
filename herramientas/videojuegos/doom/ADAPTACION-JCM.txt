@@ -14,8 +14,9 @@ Se conservan COPYING, FREEDOOM-COPYING.txt, FREEDOOM-CREDITS.txt y README.md.
 Los archivos freedoom1.wad, websockets-doom.js y websockets-doom.wasm
 se conservaron sin modificaciones del paquete suministrado.
 La adaptación añade lanzador bilingüe, interfaz, controles y persistencia local.
-La música permanece desactivada mediante -nomusic, igual que el port original.
-Los efectos de sonido permanecen habilitados.
+Los efectos y la música del IWAD suministrado se habilitan mediante el motor.
+Se inicializa y reanuda Web Audio desde las interacciones del usuario.
+El lanzador incluye joystick virtual, disparo multitáctil y control de audio.
 
 Conserva los avisos de licencia y el acceso al código correspondiente si
 redistribuyes este juego. La adaptación no es una distribución oficial de Doom
