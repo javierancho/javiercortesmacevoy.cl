@@ -29,7 +29,61 @@ function dinSelection(s,forChart=false){
  const segment=seg==="pharma"?"productos capítulo 30 (farmacéuticos)":"carga general sin partidas del capítulo 30";
  return {...sel,unit:"USD/kg bruto",basis:"grossKg",description:segment+" · "+sel.band.replace("-","–")+" kg brutos",proxy:seg==="pharma",kind:"air"};
 }
+
+// PAVA: pool adjacent increasing blocks, weighting by their declaration counts.
+function dinDecreasing(rates,weights){
+ const blocks=[];
+ rates.forEach((rate,i)=>{
+   blocks.push({start:i,end:i,weight:weights[i],sum:rate*weights[i]});
+   while(blocks.length>1){
+     const b=blocks.at(-1),a=blocks.at(-2);
+     if(a.sum/a.weight>=b.sum/b.weight)break;
+     blocks.splice(-2,2,{start:a.start,end:b.end,weight:a.weight+b.weight,sum:a.sum+b.sum});
+   }
+ });
+ const fitted=[];
+ for(const b of blocks)for(let i=b.start;i<=b.end;i++)fitted[i]=b.sum/b.weight;
+ return fitted;
+}
+const dinAirCurves=new WeakMap();
+function dinAirCurve(s){
+ if(typeof DIN_DATA==="undefined"||s.destinationCountry!=="CL"||!s.originCountry||(s.shipCountry&&s.shipCountry!==s.originCountry)||!["air","courier"].includes(s.mode))return null;
+ const prefix=[s.originCountry,s.mode==="air"?"4":"11",s.load==="temp"?"pharma":"general"].join("|")+"|";
+ let cache=dinAirCurves.get(DIN_DATA);if(!cache){cache=new Map();dinAirCurves.set(DIN_DATA,cache)}
+ if(cache.has(prefix))return cache.get(prefix);
+ const bands=["0-45","45-100","100-300","300-500","500-1000","1000-3000","3000-6000","6000-12000","12000+"],limits=[0,45,100,300,500,1000,3000,6000,12000];
+ const entries=bands.flatMap((band,i)=>{
+   const record=DIN_DATA.freight[prefix+band];
+   if(!record||record[0][0]<10||record[0][4]<3)return [];
+   const recent=!!record[2]&&record[2][0]>=100&&record[2][4]>=3;
+   return [{band,limit:limits[i],q:recent?record[2]:record[0],recent}];
+ });
+ if(!entries.length){cache.set(prefix,null);return null}
+ const rates=[1,2,3].map(k=>dinDecreasing(entries.map(e=>e.q[k]),entries.map(e=>e.q[0])));
+ const sample=entries.reduce((sum,e)=>sum+e.q[0],0);
+ const curve={entries,rates,sample};cache.set(prefix,curve);return curve;
+}
+function dinAirCost(curve,quantity){
+ const {entries,rates}=curve;
+ let c=0;
+ for(let i=1;i<entries.length&&entries[i].limit<=quantity;i++)c=i;
+ return rates.map(rate=>Math.min(rate[c]*quantity,...entries.slice(c+1).map((e,i)=>rate[c+1+i]*e.limit)));
+}
+function dinAirFreight(s){
+ const curve=dinAirCurve(s),qty=units(s,"chargeKg");
+ if(!curve||!(qty>0))return null;
+ const values=dinAirCost(curve,qty),{entries,sample}=curve;
+ const segment=s.load==="temp"?"productos capítulo 30 (farmacéuticos)":"carga general sin partidas del capítulo 30";
+ const windows=entries.map(e=>e.band+" kg: "+(e.recent?"3":"12")+" meses, n="+fmt(e.q[0],0)).join("; ");
+ const reasons=["Flete declarado hasta ingreso a Chile; puede incorporar manipulación. Los gastos terminales estimados por separado pueden solaparse. País de origen de mercancía, no puerto de embarque."];
+ if(s.load==="temp")reasons.push("Partidas farmacéuticas del capítulo 30 como comparador; la DIN no identifica transporte 15–25 °C ni acredita acondicionamiento térmico.");
+ if(qty>units(s,"grossKg"))reasons.push("El peso volumétrico supera al bruto: se aplica una tarifa por kg bruto declarado al peso facturable.");
+ if(entries.length<9)reasons.push("Algunos tramos no tienen muestra suficiente; solo se usan los tramos exactos válidos.");
+ const note="Aduanas Chile · "+segment+". "+fmt(sample,0)+" declaraciones en ventanas seleccionadas. Regresión isotónica decreciente ponderada por declaraciones sobre P25, P50 y P75 de tramos exactos; se aplica al peso facturable el menor costo entre su tramo y los mínimos de tramos superiores. Los resultados suavizados no son percentiles observados puros. Ventanas: "+windows+". "+reasons.join(" ");
+ return marketResult(values,dinSourceIds(),note,"Orientativa · evidencia DIN suavizada","historical","chargeKg",qty,{route:s.originCountry+" → CL · "+segment,method:"Regresión isotónica ponderada y mínimo por tramo",rangeType:"Escenarios suavizados a partir de P25 / P50 / P75 observados",sample,partial:true,partialReason:reasons.join(" "),evidence:[...values.map((v,i)=>({title:["Bajo · P25 suavizado","Base · P50 suavizado","Alto · P75 suavizado"][i],value:"USD "+fmt(v/qty,4)+"/kg facturable",detail:"Tarifa efectiva; no percentil observado puro"})),{title:"Muestra y ventanas por tramo",value:fmt(sample,0)+" declaraciones",detail:DIN_DATA.meta.start+" a "+DIN_DATA.meta.end+" · "+windows}]});
+}
 function dinFreight(s){
+ const smoothed=dinAirFreight(s);if(smoothed)return smoothed;
  const d=dinSelection(s);if(!d)return null;
  const q=d.record[2]||d.record[0],recent=!!d.record[2],period=(recent?DIN_DATA.meta.months.at(-3):DIN_DATA.meta.start)+" a "+DIN_DATA.meta.end;
  let qty=units(s,d.basis),factor=1;if(!(qty>0))return null;
@@ -44,9 +98,9 @@ function dinFreight(s){
    if(s.load==="temp")reasons.push("No se identifica el servicio a 15–25 °C ni su costo adicional.");
  }
  if(q[0]<30||q[4]<4&&!recent)reasons.push("Muestra limitada; percentiles de carácter orientativo.");
- const factorText=factor>1?" Ajuste dimensional: "+factor.toFixed(3)+" × el costo por kg bruto.":"";
+ const factorText=factor>1?" Ajuste dimensional: "+fmt(factor,3)+" × el costo por kg bruto.":"";
  const note="Aduanas Chile · "+q[0]+" declaraciones comparables, "+period+" ("+q[4]+" meses con registros). "+d.description+". P25 / mediana / P75 empíricos." +factorText+" "+notes.join(" ")+" Flete declarado hasta ingreso a Chile; puede incorporar manipulación. Los gastos terminales estimados por separado pueden solaparse y el total es conservador. País de origen de la mercancía, no puerto de embarque.";
- return marketResult(q.slice(1,4).map(x=>x*qty*factor),dinSourceIds(),note+(reasons.length?" "+reasons.join(" "):""),reasons.length?"Orientativa · evidencia DIN":"Histórico DIN · muestra "+(q[0]>=30?"suficiente":"limitada"),"historical",d.basis,qty,{route:s.originCountry+" → CL · "+d.description,method:"P25 / mediana / P75 declarados",rangeType:"Distribución empírica "+(recent?"últimos 3 meses disponibles":"últimos 12 meses disponibles"),sample:q[0],partial:reasons.length>0,partialReason:reasons.join(" "),evidence:[{title:"P25 · Bajo",value:"USD "+q[1].toFixed(2),detail:d.unit},{title:"P50 · Base",value:"USD "+q[2].toFixed(2),detail:d.unit},{title:"P75 · Alto",value:"USD "+q[3].toFixed(2),detail:d.unit},{title:"Muestra",value:q[0].toLocaleString("es-CL"),detail:period}]});
+ return marketResult(q.slice(1,4).map(x=>x*qty*factor),dinSourceIds(),note+(reasons.length?" "+reasons.join(" "):""),reasons.length?"Orientativa · evidencia DIN":"Histórico DIN · muestra "+(q[0]>=30?"suficiente":"limitada"),"historical",d.basis,qty,{route:s.originCountry+" → CL · "+d.description,method:"P25 / mediana / P75 declarados",rangeType:"Distribución empírica "+(recent?"últimos 3 meses disponibles":"últimos 12 meses disponibles"),sample:q[0],partial:reasons.length>0,partialReason:reasons.join(" "),evidence:[{title:"P25 · Bajo",value:"USD "+fmt(q[1],2),detail:d.unit},{title:"P50 · Base",value:"USD "+fmt(q[2],2),detail:d.unit},{title:"P75 · Alto",value:"USD "+fmt(q[3],2),detail:d.unit},{title:"Muestra",value:q[0].toLocaleString("es-CL"),detail:period}]});
 }
 function dinInsurance(s,preCif,scenario){
  if(typeof DIN_DATA==="undefined"||s.destinationCountry!=="CL"||!(preCif>0))return null;
@@ -55,9 +109,9 @@ function dinInsurance(s,preCif,scenario){
  const route=DIN_DATA.insurance[[s.originCountry,mode,seg].join("|")],national=!route||route[0]<30;
  const q=national?DIN_DATA.insurance[["CL-all",mode,seg].join("|")]:route;
  if(!q)return null;
- const pct=q[scenario+1],amt=preCif*pct/100,limited=s.load==="temp",scope=national?"Chile · todos los orígenes":"Origen seleccionado → Chile";
- const note="Prima efectiva declarada positiva (COD_SEG=0) / (FOB + flete). "+scope+"; "+q[0]+" declaraciones, "+DIN_DATA.meta.start+" a "+DIN_DATA.meta.end+". "+pct.toFixed(4)+"% de la base previa al seguro. Excluye seguros teóricos y sin seguro."+(limited?" No acredita cobertura por desviaciones térmicas.":"");
- return marketResult([amt,amt,amt],dinSourceIds(),note,national?"Histórico DIN · comparador nacional":"Histórico DIN · país de origen","historical","fixed",1,{sample:q[0],method:"Percentiles de seguro efectivo / CFR",partial:limited,partialReason:limited?"No confirma cobertura por desviaciones térmicas.":"",calculation:{criterion:"Prima histórica × base antes de seguro",formula:"USD "+fmt(preCif,2)+"\n× "+fmt(pct,4)+"%\n("+q[0]+" declaraciones)"}});
+ const pct=q[scenario+1],prima=preCif*pct/100,amt=Math.max(prima,MIN_INSURANCE_USD),limited=s.load==="temp",scope=national?"Chile · todos los orígenes":"Origen seleccionado → Chile";
+ const note="Prima efectiva declarada positiva (COD_SEG=0) / (FOB + flete). "+scope+"; "+q[0]+" declaraciones, "+DIN_DATA.meta.start+" a "+DIN_DATA.meta.end+". "+fmt(pct,4)+"% de la base previa al seguro. Excluye seguros teóricos y sin seguro."+(limited?" No acredita cobertura por desviaciones térmicas.":"")+(prima<MIN_INSURANCE_USD?" Se aplica prima mínima de USD "+fmt(MIN_INSURANCE_USD,0)+" (supuesto del simulador).":"");
+ return marketResult([amt,amt,amt],dinSourceIds(),note,national?"Histórico DIN · comparador nacional":"Histórico DIN · país de origen","historical","fixed",1,{sample:q[0],method:"Percentiles de seguro efectivo / CFR",partial:limited,partialReason:limited?"No confirma cobertura por desviaciones térmicas.":"",calculation:{criterion:"Prima histórica con mínimo",formula:"Máx. (USD "+fmt(MIN_INSURANCE_USD,0)+"; USD "+fmt(preCif,2)+"\n× "+fmt(pct,4)+"%)\n("+fmt(q[0],0)+" declaraciones)"+(prima<MIN_INSURANCE_USD?"\nMínimo aplicado":"")}});
 }
 
 
