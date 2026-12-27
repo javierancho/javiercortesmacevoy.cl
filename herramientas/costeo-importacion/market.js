@@ -1,4 +1,6 @@
 /* Instantánea de referencia; nunca realiza cotizaciones ni consultas de tarifas en vivo. */
+// Prima mínima: supuesto del simulador, no una tarifa publicada.
+const MIN_INSURANCE_USD=25;
 const MARKET_DATE="2026-12-27";
 const MARKET_SOURCES={
  dinOfficial:["Servicio Nacional de Aduanas · registros de importaciones","Ventana móvil según última publicación","https://datos.gob.cl/organization/servicio_nacional_de_aduanas?tags=IMPORTACION","Agregados estadísticos, actualización mensual según publicación de archivos DIN; no datos en tiempo real."],
@@ -78,7 +80,17 @@ function marketResult(values,ids,note,confidence="Orientativa",kind="market",bas
 const gatewayCounts={CLSAI:{SHANGHAI:10,SHENZHEN:5,GUANGZHOU:4,QINGDAO:4,NINGBO:3,TIANJIN:2,ZHANJIANG:2,DALIAN:1},CLVAP:{SHANGHAI:6,SHENZHEN:3,QINGDAO:2,ZHANJIANG:1,GUANGZHOU:1},CLIQQ:{SHENZHEN:5,SHANGHAI:4,GUANGZHOU:3,ZHANJIANG:2,FUZHOU:2,QINGDAO:2}};
 const gatewayAliases={CNSHA:"SHANGHAI",CNSZX:"SHENZHEN",CNCAN:"GUANGZHOU",CNQDG:"QINGDAO",CNNGB:"NINGBO",CNTSN:"TIANJIN",CNDLC:"DALIAN"};
 const waymoreRoutes={CLSAI:{SHANGHAI:[[2300,3200],[3300,4300],[3400,4600]],NINGBO:[[2300,3100],[3250,4250],[3350,4500]],SHENZHEN:[[2200,3000],[3150,4150],[3300,4400]],QINGDAO:[[2400,3300],[3400,4400],[3500,4700]]},CLVAP:{SHANGHAI:[[2400,3300],[3400,4400],[3500,4700]]},CLIQQ:{SHANGHAI:[[2500,3400],[3500,4500],[3600,4800]]}};
+function ownFreightHistory(s,ds){
+ const op=marketPort(s.originTerminal),dp=marketPort(s.destinationTerminal),qty=units(s,defaultBasis(s.mode));
+ // A historical dataset is not a quote: at least five unique comparable operations over three complete months.
+ if(!s.demo&&Array.isArray(ds)&&qty!==null&&qty>0){
+   const h=historyFilter({...s,historyWindow:3,historyBasis:"auto",demo:false},ds);
+   if(h.summary.n>=5)return marketResult([h.summary.p25,h.summary.median,h.summary.p75].map(v=>v*qty),[],"P25 / mediana / P75 de "+h.summary.n+" observaciones aportadas, "+h.start+" a "+h.end+". Misma ruta, base, equipo y condición.","Histórico comparable","historical",h.basis,qty,{route:op+" → "+dp,method:"P25 / mediana / P75",rangeType:"Distribución de registros aportados",sample:h.summary.n});
+ }
+ return null;
+}
 function estimateFreight(s,ds){
+ const own=ownFreightHistory(s,ds);if(own)return own;
  const din=reeferBudget(s,dinFreight(s));if(din)return din;
  const exact=freightReference(s,ds);if(exact)return exact;
  const from=s.shipCountry||s.originCountry,to=s.destinationCountry,qty=units(s,defaultBasis(s.mode));
@@ -149,11 +161,6 @@ function dryEquipment(s){return ["20","40","40HC"].includes(s.containerType)}
 function freightReference(s,ds){
  const from=s.shipCountry||s.originCountry,to=s.destinationCountry,op=marketPort(s.originTerminal),dp=marketPort(s.destinationTerminal);
  const qty=units(s,defaultBasis(s.mode));
- // A historical dataset is not a quote: at least five unique comparable operations over three complete months.
- if(!s.demo&&Array.isArray(ds)&&qty!==null&&qty>0){
-   const h=historyFilter({...s,historyWindow:3,historyBasis:"auto",demo:false},ds);
-   if(h.summary.n>=5)return marketResult([h.summary.p25,h.summary.median,h.summary.p75].map(v=>v*qty),[],"P25 / mediana / P75 de "+h.summary.n+" observaciones aportadas, "+h.start+" a "+h.end+". Misma ruta, base, equipo y condición.","Histórico comparable","historical",h.basis,qty,{route:op+" → "+dp,method:"P25 / mediana / P75",rangeType:"Distribución de registros aportados",sample:h.summary.n});
- }
  if(qty===null||qty<=0)return null;
  // Apply the historical IATA Economics 25–60% premium as an explicit model,
  // not as a quoted rate or a current route-specific surcharge.
@@ -298,8 +305,8 @@ function localReference(s,id,preCif,scenario){
  }
  if(id==="insurance"&&preCif!==null&&["general","temp"].includes(s.load)&&["air","fcl","lcl"].includes(s.mode)){
    // Premium r * 110% * (value pre-insurance + premium): solve without double counting.
-   const r=[.004,.007,.01][scenario]*1.1,amt=preCif*r/(1-r);
-   const est=make([amt,amt,amt],["insurance"],"Prima referencial ICC A "+([.4,.7,1][scenario])+"% sobre 110% de la base CIF estimada (cálculo algebraico); no certifica cobertura.");
+   const r=[.004,.007,.01][scenario]*1.1,prima=preCif*r/(1-r),amt=Math.max(prima,MIN_INSURANCE_USD);
+   const est=audit(make([amt,amt,amt],["insurance"],"Prima referencial ICC A "+f([.4,.7,1][scenario],1)+"% sobre 110% de la base CIF estimada (cálculo algebraico); no certifica cobertura."+(prima<MIN_INSURANCE_USD?" Se aplica prima mínima de USD "+f(MIN_INSURANCE_USD,0)+" (supuesto del simulador).":"")),"Prima ICC A con mínimo","Máx. (USD "+f(MIN_INSURANCE_USD,0)+"; "+usdN(preCif)+" × "+f(r,5)+" / (1 − "+f(r,5)+"))"+(prima<MIN_INSURANCE_USD?"\nMínimo aplicado":""));
    if(s.load==="temp")return {...est,partial:true,partialReason:"Seguro estándar de carga como base; no se ha valorado una cobertura específica por desviaciones de temperatura.",confidence:"Provisional · seguro estándar",note:est.note+" No confirma cobertura térmica."};
    return est;
  }
@@ -320,16 +327,16 @@ function localReference(s,id,preCif,scenario){
       const amount=39.42+(kg<=25?20.62:kg<=125?27.32:Math.ceil(kg/125)*16.38);
       // The published tariff shows zero ordinary storage for days 0–3; the
       // temperature surcharge uses assumed one/two/three days, not a price sensitivity.
-      return audit(make([1,2,3].map(days=>amount+Math.max(39,.037*kg*days)),["aero"],"Aerosan 2026: USD 39,42 documentación + movilización por tramo de peso. Bodega 15–25 °C: USD 0,037/kg/día + 16% del almacenaje (USD 0 en primeros 3 días), mínimo USD 39 por guía. Bajo/base/alto = 1/2/3 días de manejo ordinario; una guía. No incluye inspecciones, demoras ni retiro terrestre.","Tarifa de operador · supuestos 1–3 días","official"),"Documentos + manipulación + térmico","USD 39,42 doc.\n+ "+usdN(amount-39.42)+" movilización\n+ máx.(39; 0,037 × "+f(kg)+" kg × "+(scenario+1)+" d)");
+      return {...audit(make([1,2,3].map(days=>(amount+Math.max(39,.037*kg*days))*1.19),["aero"],"Aerosan 2026: USD 39,42 documentación + movilización por tramo de peso. Bodega 15–25 °C: USD 0,037/kg/día + 16% del almacenaje (USD 0 en primeros 3 días), mínimo USD 39 por guía. Bajo/base/alto = 1/2/3 días de manejo ordinario; una guía. No incluye inspecciones, demoras ni retiro terrestre. IVA 19% incluido en el importe bruto.","Tarifa de operador · supuestos 1–3 días","official"),"Documentos + manipulación + térmico (neto)","USD 39,42 doc.\n+ "+usdN(amount-39.42)+" movilización\n+ máx.(39; 0,037 × "+f(kg)+" kg × "+(scenario+1)+" d)"),localVatRate:19};
    }
    if(s.mode==="air"&&kg!==null&&kg>0&&s.load==="general"&&(!dp||dp==="SCL")){
       const amount=39.42+(kg<=25?20.62:kg<=125?27.32:Math.ceil(kg/125)*16.38);
-      return audit(make(pointRange(amount),["aero"],"Tarifa 2026, una guía y recepción/retiro en 0–3 días. Fórmula por peso; sin rango publicado; valor fijo. Sin almacenaje adicional; vigencia no renovada.","Tarifa de operador · alcance limitado","official"),"Documentos + movilización","USD 39,42 doc.\n+ "+(kg>125?"USD 16,38 × "+Math.ceil(kg/125)+" tramos":usdN(amount-39.42)+" tramo peso"));
+      return {...audit(make(pointRange(amount*1.19),["aero"],"Tarifa 2026, una guía y recepción/retiro en 0–3 días. Fórmula por peso; sin rango publicado; valor fijo. Sin almacenaje adicional; vigencia no renovada. IVA 19% incluido en el importe bruto.","Tarifa de operador · alcance limitado","official"),"Documentos + movilización (neto)","USD 39,42 doc.\n+ "+(kg>125?"USD 16,38 × "+Math.ceil(kg/125)+" tramos":usdN(amount-39.42)+" tramo peso")),localVatRate:19};
    }
  }
  if(id==="broker"&&to==="CL"&&preCif!==null){
    const fee=Math.max([100,250,400][scenario],preCif*[.005,.01,.015][scenario]);
-   return {...make([fee*1.19,fee*1.19,fee*1.19],["broker","sii"],"Mayor entre mínimo supuesto USD "+[100,250,400][scenario]+" y "+[.5,1,1.5][scenario]+"% CIF; IVA 19% incluido como supuesto de honorario gravado."),localVatRate:19};
+   return {...make([fee*1.19,fee*1.19,fee*1.19],["broker","sii"],"Mayor entre mínimo supuesto USD "+[100,250,400][scenario]+" y "+f([.5,1,1.5][scenario],1)+"% CIF; IVA 19% incluido como supuesto de honorario gravado."),localVatRate:19};
  }
  return null;
 }

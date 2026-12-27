@@ -219,10 +219,10 @@ details.pending-detail>summary{color:var(--red)!important}
 </div>
 <div id="toast" class="toast hide" role="status"></div>
 
-<script src="din-data.js?v=14"></script>
-<script src="din-model.js?v=14"></script>
-<script src="market.js?v=14"></script>
-<script src="din-sync.js?v=14"></script>
+<script src="din-data.js?v=15"></script>
+<script src="din-model.js?v=15"></script>
+<script src="market.js?v=15"></script>
+<script src="din-sync.js?v=15"></script>
 <script id="engine">
 "use strict";
 const VERSION=1;
@@ -264,8 +264,8 @@ const cents=x=>Number.isFinite(x)?Math.round((x+Number.EPSILON)*100)/100:null;
 const fmt=(x,d=2)=>Number.isFinite(x)?new Intl.NumberFormat("es-CL",{maximumFractionDigits:d,minimumFractionDigits:0}).format(x):"—";
 const esc=x=>String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 function uid(){return Math.random().toString(36).slice(2,11)}
-function today(){return new Date().toISOString().slice(0,10)}
-function lastMonth(){return new Date().toISOString().slice(0,7)}
+function today(){const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Santiago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return parts.year+"-"+parts.month+"-"+parts.day}
+function lastMonth(){return today().slice(0,7)}
 function allocDefaults(term,place=defaultPlace(term)){
  place=defaultPlace(term);
  const inc=new Set(),exc=new Set();
@@ -368,7 +368,7 @@ function units(s,b){
    default:return null;
  }
 }
-function invoice(s){const fx=rateUSD(s,s.invoiceCurrency);return fx===null||!nonneg(s.invoiceTotal)?null:cents(Number(s.invoiceTotal)*fx)}
+function invoice(s){const fx=rateUSD(s,s.invoiceCurrency);return fx===null||!nonneg(s.invoiceTotal)||Number(s.invoiceTotal)<=0?null:cents(Number(s.invoiceTotal)*fx)}
 function rowCost(s,r){if(r.alloc==="exclude")return 0;let u=units(s,r.basis),fx=rateUSD(s,r.currency);if(r.basis==="pct")fx=1;if(u===null||fx===null||!nonneg(r.rate))return null;return Number(r.rate)*u*fx}
 function calc(s,variant=1,ds=typeof dataset==="undefined"?[]:dataset){
  const issues=[],problems=[],coverage=[],warnings=[],knownRows=[];
@@ -397,7 +397,7 @@ function calc(s,variant=1,ds=typeof dataset==="undefined"?[]:dataset){
    if(s.mode==="fcl"&&dryEquipment(s))warnings.push("El equipo seco no proporciona control activo de temperatura: el flete presupuestado excluye acondicionamiento térmico. Verifica el embalaje calificado o selecciona reefer.");
  }
  const inv=invoice(s),ar=effectiveDuty(s),vatRate=s.customs.vat,other=0;
- if(!nonneg(s.invoiceTotal))issue(3,"invoiceTotal","Ingresa el valor total de la mercancía.");
+ if(!nonneg(s.invoiceTotal)||Number(s.invoiceTotal)<=0)issue(3,"invoiceTotal","Ingresa un valor de factura mayor que cero.");
  if(rateUSD(s,s.invoiceCurrency)===null)issue(3,"invoiceCurrency","Moneda sin paridad incorporada. Selecciona una moneda disponible.");
  if(!validMode(s.term,s.mode))issue(3,"term","Selecciona un Incoterm compatible con la modalidad.");
  if(s.term!=="DDP"&&(!nonneg(ar)||Number(ar)>100))issue(4,"customs.duty","Ingresa una tasa ad valorem válida entre 0 y 100%.");
@@ -442,6 +442,7 @@ function calc(s,variant=1,ds=typeof dataset==="undefined"?[]:dataset){
  if(routeReady&&pickupExcluded){warnings.push("EXW/FCA: no se modela el retiro en origen. Puede integrar el CIF real y aumentar los impuestos; el presupuesto excluye dicho retiro y su efecto tributario.");}
  if(routeReady&&s.term==="FAS")warnings.push("FAS: se asume que la manipulación y embarque adicionales están a cargo del comprador; la asignación concreta depende del contrato.");
  if(s.destinationCountry!=="CL"&&s.destinationCountry){warnings.push("Destino distinto de Chile: se aplica una fórmula genérica con tasas definidas por el usuario, no una validación tributaria local.");if(routeReady)cifLimited=true;}
+ if(s.destinationCountry==="CL"){warnings.push("Si no puedes acreditar el seguro, Aduanas puede aplicar un seguro teórico de 2% sobre el valor FOB. Verifica la norma vigente.");if(["fcl","lcl"].includes(s.mode))warnings.push("Los cargos marítimos FCL o LCL pueden estar afectos a IVA local; no se incluye porque no está confirmado.");}
  if(s.customs.applyDuty===false)warnings.push("Ad valorem simulado al 0% por selección del usuario. La preferencia requiere elegibilidad arancelaria y acreditar el origen conforme al acuerdo o régimen aplicable.");
  warnings.push("Arancel e IVA referenciales. Verifica clasificación HS, prueba de origen y régimen aplicable. El IVA es crédito fiscal potencial solo si se cumplen los requisitos; no se descuenta del desembolso.");
  warnings.push("Incoterm indica responsabilidades básicas; no identifica todos los cargos de la factura o del contrato de transporte. Se asume que la manipulación adicional en destino es posterior al desembarco. Si el contrato la incorpora en el flete hasta ingreso, no se debe volver a agregar.");
@@ -542,6 +543,7 @@ function demoRecords(){
 <script id="ui">
 const $=s=>document.querySelector(s),view=$("#view");
 let state=makeBlank(),dataset=demoRecords(),scenarios=[],tab="form",importStatus="",storageOK=true,generated=false;
+const fieldErrors=new Map();
 const STORE="jcm-import-review-v01";
 try{let raw=localStorage.getItem(STORE);if(raw){let x=JSON.parse(raw);if(x.schema===VERSION&&x.state&&Array.isArray(x.state.rows)&&Array.isArray(x.dataset)&&Array.isArray(x.scenarios)){state=migrateState(x.state);dataset=x.dataset;scenarios=x.scenarios.map(it=>({...it,state:migrateState(it.state)}));}}}catch(e){storageOK=false}
 if(dataset.some(r=>r.demo)&&!dataset.some(r=>r.demo&&r.concept==="pickup"))dataset=dataset.concat(demoRecords().filter(r=>r.concept==="pickup"));
@@ -596,10 +598,10 @@ function totalsDetails(c){
  const ddp=!c.buyerTax,items=[
   ["Valor comercial",c.inv],["Logística adicional sin IVA local identificado",c.logisticsExVat],["Costo de importación antes de impuestos",ddp?"No desglosable en DDP":c.netBeforeTax],
   ["Base CIF estimada (solo referencia)",c.cif],["Ad valorem ("+fmt(Number(effectiveDuty(state)),2)+"%)",ddp?"Incluido en factura":c.duties],
-  ["Costo con arancel, sin IVA identificado",ddp?"No desglosable en DDP":c.netWithDuty],["IVA de importación",ddp?"Incluido en factura":c.vat],["IVA local identificado en el honorario de agente",ddp?"No desglosable en DDP":c.localVat],
+  ["Costo con arancel, sin IVA identificado",ddp?"No desglosable en DDP":c.netWithDuty],["IVA de importación",ddp?"Incluido en factura":c.vat],["IVA local · terminal aéreo",ddp?"No desglosable en DDP":(c.knownRows.find(r=>r.id==="destTerminal")?.localVat||0)],["IVA local · agente de aduanas",ddp?"No desglosable en DDP":(c.knownRows.find(r=>r.id==="broker")?.localVat||0)],
   ["IVA total identificado",ddp?"No desglosable en DDP":c.vatTotal],[c.complete?"Desembolso total estimado":"Subtotal identificado (parcial)",c.complete?c.gross:c.knownSubtotal]
  ];
- return '<table class="totals-breakdown"><thead><tr><th>Concepto</th><th class="align-right">USD</th>'+(state.invoiceCurrency!=="USD"?'<th class="align-right">'+esc(state.invoiceCurrency)+' equivalente</th>':"")+'</tr></thead><tbody>'+items.map(([lab,n],i)=>'<tr class="'+([2,5,8,9].includes(i)?"totals-highlight":"")+'"><td>'+esc(lab)+'</td><td class="align-right num">'+esc(typeof n==="string"?n:n===null?"—":usd(n))+'</td>'+(state.invoiceCurrency!=="USD"?'<td class="align-right num">'+esc(typeof n==="number"?inOriginalCurrency(n):"—")+'</td>':"")+'</tr>').join("")+'</tbody></table><p class="small">El IVA local que ya estaba incluido en el honorario de agente se reclasifica, no se agrega de nuevo. El IVA puede ser crédito fiscal si se cumplen los requisitos. El arancel es costo salvo preferencia o régimen aplicable. No incluye retiros terrestres adicionales ni gastos extraordinarios. En DDP los impuestos incorporados en la factura no se pueden separar sin desglose.</p>';
+ return '<table class="totals-breakdown"><thead><tr><th>Concepto</th><th class="align-right">USD</th>'+(state.invoiceCurrency!=="USD"?'<th class="align-right">'+esc(state.invoiceCurrency)+' equivalente</th>':"")+'</tr></thead><tbody>'+items.map(([lab,n],i)=>'<tr class="'+([2,5,9,10].includes(i)?"totals-highlight":"")+'"><td>'+esc(lab)+'</td><td class="align-right num">'+esc(typeof n==="string"?n:n===null?"—":usd(n))+'</td>'+(state.invoiceCurrency!=="USD"?'<td class="align-right num">'+esc(typeof n==="number"?inOriginalCurrency(n):"—")+'</td>':"")+'</tr>').join("")+'</tbody></table><p class="small">El IVA local incluido en el terminal aéreo chileno y el honorario del agente se reclasifica, no se agrega de nuevo. Los cargos marítimos pueden estar afectos a IVA; no se incluye porque no está confirmado. El IVA puede ser crédito fiscal si se cumplen los requisitos. El arancel es costo salvo preferencia o régimen aplicable. No incluye retiros terrestres adicionales ni gastos extraordinarios. En DDP los impuestos incorporados en la factura no se pueden separar sin desglose.</p>';
 }
 function historySVG(h,compact=false){
  if(!h.months.length)return '<div class="empty">Sin observaciones comparables para esta ruta, modalidad, categoría de carga y unidad de cobro.</div>';
@@ -675,7 +677,7 @@ function cargoForm(s){
 function purchaseForm(s){
  let body=grid(field("Valor total de la mercancía ("+s.invoiceCurrency+")","invoiceTotal",s.invoiceTotal,'placeholder="Ingresar valor de factura"',"number","Valor comercial global según el Incoterm; no es necesario detallar productos.")+curSelect("Moneda de factura","invoiceCurrency",s.invoiceCurrency),2);
  if(s.invoiceCurrency!=="USD"){const x=rateUSD(s,s.invoiceCurrency);body+='<div class="step-note">'+(x===null?"Moneda sin paridad incorporada. Selecciona una moneda con paridad disponible.":"Conversión automática: USD "+fmt(x,6)+" por "+esc(s.invoiceCurrency)+". Referencia del 24/12/2026; no dólar aduanero.")+'</div>';}
- if(!nonneg(s.invoiceTotal))return body+'<div class="step-status">Ingresa el valor total para continuar.</div>';
+ if(!nonneg(s.invoiceTotal)||Number(s.invoiceTotal)<=0)return body+'<div class="step-status">Ingresa un valor de factura mayor que cero.</div>';
  const termOptions=Object.fromEntries(TERMS.filter(t=>validMode(t,s.mode)).map(t=>[t,t+" — "+TERM_NAMES[t]]));
  body+=grid(selectField("Incoterm 2020","term",termOptions,s.term,"Define qué costos ya están incluidos en el valor comercial."),2);
  body+='<div class="tax-summary"><span>Valor comercial (USD equivalente)</span><span>'+esc(usd(invoice(s)))+'</span></div>';
@@ -727,7 +729,7 @@ function costFormula(c,item,s=state){
  if(item.id==="vat"){
    const rate=finite(vatRate)?f(Number(vatRate))+"%":"—";
    const importPart=c.vat===null?"IVA importación pendiente":c.cif!==null&&c.duties!==null?"Importación: "+money(cents(c.cif+c.duties))+"\n(CIF + arancel) × "+rate+"\n= "+money(c.vat):"Importación: "+money(c.vat)+" (tasa "+rate+")";
-   const localPart=c.localVat>0?"\n+ IVA agente "+money(c.localVat)+" (19%)":"";
+   const localPart=[["terminal aéreo","destTerminal"],["agente","broker"]].map(([label,id])=>{const v=c.knownRows.find(r=>r.id===id)?.localVat||0;return v>0?"\n+ IVA "+label+" "+money(v)+" (19%)":""}).join("");
    return result("IVA importación · "+rate,importPart+localPart);
  }
  if(!r||r.val===null)return result(r?.dependency?"Base pendiente":"Sin referencia",r?.dependency?"Depende de la base de cálculo.":"Sin importe estimable.");
@@ -742,8 +744,9 @@ function costFormula(c,item,s=state){
  }
  if(r.calculation)return r.calculation;
  if(item.id==="freight"){
-   if(r.source==="historical"&&r.note.includes("Ajuste dimensional")){const gross=Number(s.grossKg),charge=units(s,"chargeKg"),factor=charge/gross;return result("Tarifa DIN × kg bruto × ajuste","USD "+f(r.rate/factor,4)+" / kg bruto\n× "+f(gross,2)+" kg × "+f(factor,3));}
+   if(r.ids.includes("dinOfficial")&&r.basis==="grossKg"&&units(s,"chargeKg")>r.unitCount){const gross=Number(s.grossKg),charge=units(s,"chargeKg"),factor=charge/gross;return result("Tarifa DIN × kg bruto × ajuste","USD "+f(r.rate/factor,4)+" / kg bruto\n× "+f(gross,2)+" kg × "+f(factor,3));}
    const unitsName=unitLabel(r.basis),q=r.unitCount;
+   if(r.method==="Regresión isotónica ponderada y mínimo por tramo")return result("Tarifa DIN suavizada efectiva × peso facturable","USD "+f(r.rate,8)+" / kg facturable\n× "+f(q,8)+" kg facturable");
    return result("Tarifa efectiva × cantidad","USD "+f(r.rate,4)+" / "+unitsName+"\n× "+f(q,4)+" "+unitsName+(q===1?"":""));
  }
  return result("Tarifa por operación",money(r.val)+" × 1 operación");
@@ -772,7 +775,7 @@ function processFlow(cs){
  return '<section id="process-flow" class="panel result-flow-panel"><header class="cost-chart-heading"><div><h2>Costos por concepto</h2><p>Importe y porcentaje del desembolso total.</p></div><img class="logistics-art" src="assets/logistics-illustration.webp" alt="Ilustración de un buque portacontenedores, avión de carga y terminal logístico"></header>'+
  '<div class="cost-chart-toolbar"><div><b>'+esc((c.complete?"Desembolso estimado: ":"Subtotal parcial: ")+usd(total))+'</b><small>USD · '+esc(MARKET_SCENARIOS[flowVariant])+' '+(inOriginalCurrency(total)?' · '+esc(inOriginalCurrency(total)):'')+' · ref. = comparador de mercado</small></div><div class="flow-selector no-print" role="group" aria-label="Escenario">'+MARKET_SCENARIOS.map((n,i)=>'<button data-action="flowVariant:'+i+'" aria-pressed="'+(flowVariant===i)+'">'+esc(n)+'</button>').join("")+'</div></div>'+
  '<div class="process-scroll cost-scroll" tabindex="0" aria-label="Gráfico y tabla de cálculo de costos, desplazar horizontalmente si es necesario"><div class="cost-plot-layout"><div class="cost-axis"><div class="cost-axis-ticks">'+ticks+'</div></div><div class="cost-chart"><div class="cost-grid-lines" aria-hidden="true">'+[0,25,50,75,100].map(p=>'<i style="bottom:'+p+'%"></i>').join("")+'</div><div class="cost-columns">'+bars+'</div><div class="cost-groups" aria-hidden="true"><span>Compra</span><span>Origen</span><span>Transporte internacional</span><span>Destino y aduana</span><span>Impuestos</span></div>'+costFormulaTable(c,items)+'</div></div></div>'+
- '<div class="cost-chart-insights"><div><strong>Mayor costo logístico adicional</strong><span>'+esc(largest?largest.label+" · "+usd(largest.value)+(total>0?" ("+fmt(largest.value/total*100,1)+"%)":""):"No identificado o incluido en factura")+'</span></div><div><strong>Seguro estimado</strong><span>'+esc(insurance.label)+'</span><small>'+esc(insurance.note)+'</small></div></div><p class="small cost-chart-foot">El gráfico separa el IVA identificado del honorario del agente. No duplica los conceptos incluidos por Incoterm ni agrega retiros terrestres. El IVA es potencialmente recuperable según el régimen y la documentación; no se descuenta del desembolso.</p><div class="fx-line">'+fxNotice(c)+'</div></section>';
+ '<div class="cost-chart-insights"><div><strong>Mayor costo logístico adicional</strong><span>'+esc(largest?largest.label+" · "+usd(largest.value)+(total>0?" ("+fmt(largest.value/total*100,1)+"%)":""):"No identificado o incluido en factura")+'</span></div><div><strong>Seguro estimado</strong><span>'+esc(insurance.label)+'</span><small>'+esc(insurance.note)+'</small></div></div><p class="small cost-chart-foot">El gráfico separa el IVA identificado de los cargos netos del terminal aéreo y del agente de aduanas. No duplica los conceptos incluidos por Incoterm ni agrega retiros terrestres. El IVA es potencialmente recuperable según el régimen y la documentación; no se descuenta del desembolso.</p><div class="fx-line">'+fxNotice(c)+'</div></section>';
 }
 function closedMonths(asof=today()){
  const d=new Date(asof.slice(0,7)+"-01T00:00:00Z");if(!Number.isFinite(d.getTime()))return closedMonths(MARKET_DATE);
@@ -808,7 +811,7 @@ function dinHistoryPanel(s){
  const applied=dinSelection(s),d=dinSelection(s,true);if(!d)return "";
  const rows=DIN_DATA.meta.months.map((month,i)=>{const [n,p25,value,p75]=d.record[1][i];return{month,n,p25,value,p75}});
  const q=d.record[0],shown=rows.filter(x=>Number.isFinite(x.value)).length;
- const different=applied&&d.record!==applied.record?" Tramo ampliado solo para visualizar la evolución; no es el tramo usado para estimar el flete.":"";
+ const different=d.kind==="air"&&dinAirCurve(s)?" Gráfico de observaciones sin suavizar; la estimación DIN aplica un suavizado de los tramos exactos válidos.":applied&&d.record!==applied.record?" Tramo ampliado solo para visualizar la evolución; no es el tramo usado para estimar el flete.":"";
  return '<div class="hist-series"><h3>Aduanas Chile · '+esc(countryLabel(s.originCountry))+' → Chile</h3><p class="small">'+esc(d.description)+' · '+q[0].toLocaleString("es-CL")+' declaraciones · '+esc(DIN_DATA.meta.start+' a '+DIN_DATA.meta.end)+' · '+shown+'/12 meses con 3 o más observaciones.'+esc(different)+'</p>'+historicalPlot(rows,d.unit,d.kind==="air"?2:0,true)+'<p class="hist-context"><b>Datos observados:</b> P25, mediana y P75 de fletes declarados. '+(d.kind==="air"?"Kg bruto, no cobrable. El país de origen no equivale necesariamente a puerto de salida.":"Contenedor declarado, no contrato FCL confirmado; 40 pies no distingue High Cube.")+' Meses con menos de tres declaraciones no muestran tarifas individuales. '+(s.load==="temp"?"La fuente no documenta el servicio 15–25 °C.":"")+'</p></div>';
 }
 function historicalPanel(){
@@ -862,8 +865,7 @@ function getInsurance(c){
  const r=c.knownRows.find(x=>x.id==="insurance");
  if(!r||r.alloc!=="add")return{label:r?.alloc==="included"?"Incluido en factura":"Fuera del alcance",note:"No se agrega una prima adicional."};
  if(r.val===null)return {label:"Sin base calculable",note:"Depende del flete y el valor asegurable."};
- if(r.source==="historical")return {label:usd(r.val)+(inOriginalCurrency(r.val)?" · "+inOriginalCurrency(r.val):""),note:r.note};
- return {label:usd(r.val)+(inOriginalCurrency(r.val)?" · "+inOriginalCurrency(r.val):""),note:(["0,4%","0,7%","1,0%"][c.variant])+" sobre 110% del CIF estimado · ICC A general"+(state.load==="temp"?"; no acredita cobertura térmica.":".")+" Referencia de Cargo Partner."};
+ return {label:usd(r.val)+(inOriginalCurrency(r.val)?" · "+inOriginalCurrency(r.val):""),note:r.note};
 }
 function evidencePanel(c,cs){
  const active=c.knownRows.filter(r=>r.alloc==="add"),estimated=active.filter(r=>r.val!==null),historical=estimated.filter(r=>r.source==="historical"),freight=c.knownRows.find(r=>r.id==="freight");
@@ -930,7 +932,7 @@ function renderForm(){
 }
 function renderHistory(){
  const s=state,h=historyFilter({...s,historyWindow:3,historyBasis:"auto",demo:false},dataset),x=h.summary;
- const hist='<div class="metric-list">'+metric(String(x.n),"Operaciones comparables")+metric(x.p25===null?"—":usd(x.p25),"P25")+metric(x.median===null?"—":usd(x.median),"Mediana")+metric(x.p75===null?"—":usd(x.p75),"P75")+'</div>'+historySVG(h)+'<p class="small">Filtro exacto de país, terminales, modalidad, clase de carga, base de cobro y equipo. Se utilizan los tres meses calendario completos anteriores al costeo. Con cinco o más registros reales únicos las tarifas se aplican automáticamente. Nunca se usa la serie sintética.</p>';
+ const hist='<div class="metric-list">'+metric(String(x.n),"Operaciones comparables")+metric(x.p25===null?"—":usd(x.p25),"P25")+metric(x.median===null?"—":usd(x.median),"Mediana")+metric(x.p75===null?"—":usd(x.p75),"P75")+'</div>'+historySVG(h)+'<p class="small">Filtro exacto de país, terminales, modalidad, clase de carga, base de cobro y equipo. Se utilizan los tres meses calendario completos anteriores al costeo. Con cinco o más registros reales únicos, el histórico propio tiene prioridad sobre DIN, tarifas de ruta y comparadores, excepto en la operación de ejemplo. Nunca se usa la serie sintética para estimar.</p>';
  const files='<div class="uploadbox"><div style="flex:1;min-width:190px"><strong>Importar registros históricos normalizados</strong><div class="small">CSV por operación y concepto, importes USD. No es una cotización manual; solo bases de operaciones históricas.</div></div><input aria-label="Archivo CSV histórico" type="file" id="historyCsv" accept=".csv,text/csv">'+btn("Descargar plantilla CSV","historyTemplate")+'</div><p class="small">Registros reales disponibles: '+dataset.filter(r=>!r.demo).length+'. Cada importación reemplaza la base local aportada.</p>'+(importStatus?'<div class="notice">'+esc(importStatus)+'</div>':'')+'<details class="detail"><summary>Formato requerido</summary><p><code>date,shipment_id,concept,origin_country,origin_location,destination_country,origin_terminal,destination_terminal,mode,load_type,basis,quantity,cost_usd,source,container_type</code></p><p>Concepto pickup (solo referencia) o freight (flete sin retiros, seguro ni gastos locales). Para FCL: container_type=20/40/40HC/20R/40RH. Para flete: base de cobro container/chargeKg/wm/fixed según modalidad. Fechas YYYY-MM-DD; decimales con punto. Usa importes homogéneos y deduplicados. Los registros se almacenan localmente.</p></details>';
  return panel("Histórico comparable","Referencia por "+unitLabel(h.basis)+" de la ruta seleccionada.",hist,btn("Editar ruta","go:setup"))+panel("Base de datos histórica","Solo conjuntos de operaciones realizadas, no cotizaciones individuales.",files);
 }
@@ -938,7 +940,7 @@ function renderSources(){
  const refs=Object.entries(MARKET_SOURCES).map(([id,r])=>'<tr><td><a href="'+esc(r[2])+'" target="_blank" rel="noopener noreferrer">'+esc(r[0])+'</a></td><td>'+esc(r[1])+'</td><td>'+esc(r[3])+'</td></tr>').join("");
  return dinStatusLine()+panel("Fuentes de estimación","Instantánea consultada el 27 de diciembre de 2026. Las referencias no son cotizaciones vigentes.",'<div class="table-wrap"><table style="min-width:650px"><thead><tr><th>Fuente</th><th>Fecha de referencia</th><th>Uso</th></tr></thead><tbody>'+refs+'</tbody></table></div>')+
  panel("Estadísticas históricas y capacidad","Series separadas de las estimaciones de costos.",'<p>Histórico público: Xeneta (promedio spot aéreo mundial por mes) y Drewry WCI (última lectura de cada mes, '+'<a href="'+HIST_WCI_URL+'" target="_blank" rel="noopener noreferrer">archivo histórico</a>). No representan una ruta individual ni costos totales de importación. Consulta de ocupación: indicador mensual de Xeneta y cancelaciones de salidas de Drewry; no disponibilidad individual ni predicción de ocupación.</p>')+
- panel("Cobertura y metodología","Prioridad: estadísticas DIN comparables, historial aportado, tarifa de ruta/equipo y referencias de mercado.",'<ul><li><b>DIN:</b> '+esc(String(DIN_DATA.meta.allMonths))+' meses procesados ('+esc(DIN_DATA.meta.allStart)+' a '+esc(DIN_DATA.meta.allEnd)+'), '+esc(DIN_DATA.meta.items.toLocaleString('es-CL'))+' líneas de ítems, '+esc(DIN_DATA.meta.valid.toLocaleString('es-CL'))+' declaraciones validadas. Para estimar se usan los últimos tres meses disponibles si hay al menos 30 declaraciones y los tres meses representados; si no, los últimos 12. Muestras de 5–29 operaciones distribuidas en al menos tres meses son orientativas. Los percentiles se calculan sobre declaraciones, no sobre promedios mensuales. Carga general: tipo R sin capítulo 30; farmacéuticos: capítulo 30 íntegro. No hay peso cobrable, volumen, temperatura ni contrato FCL. La estimación FCL es por contenedor declarado no parcial y documento no repetido; no distingue 40 estándar/HC. Los fletes DIN pueden incluir manipulación: los terminales estimados por separado podrían solaparse, por lo que el total es conservador. Reefer: se filtra carga declarada frigorificada y segmento farmacéutico cuando corresponde. Si hay una referencia de naviera superior (por ejemplo ONE congelados Europa–San Antonio), se usa como base prudencial y se aplica la dispersión relativa de DIN; los escenarios resultantes son sensibilidades, no percentiles observados ni cotización. Para LCL se conserva referencia W/M de mercado porque DIN no informa volumen. Para destinos distintos de Chile se conservan comparadores publicados. Seguro: primas efectivas positivas declaradas / (FOB + flete). No confirma cobertura térmica.</li><li><b>Flete sin DIN suficiente:</b> tarifa publicada × kg facturable, W/M o número de contenedores. Sin ruta exacta, se aplica un comparador regional o, en última instancia, comparadores generales hacia Chile. En aéreo, la última referencia es el índice spot mundial de Xeneta de noviembre 2026 (USD 3,50/kg); no refleja una ruta concreta.</li><li><b>Carga aérea a 15–25 °C sin DIN de productos farmacéuticos:</b> se modela una prima histórica de 25–60% (IATA Economics, 2017, códigos CRT/COL/ACT). Base 42,5% como punto medio. No es un estudio reciente ni una cotización farmacéutica, y no incluye embalaje activo o especial.</li><li><b>Marítimo y temperatura:</b> para reefer se priorizan referencias de equipo; si faltan, se utiliza el flete dry más la diferencia histórica de tarifas Hapag-Lloyd de abril 2024. El comparador es de confianza muy baja cuando proviene de otro corredor. FCL seco con carga térmica y LCL térmico solo estiman el flete de carga general y excluyen acondicionamiento y control térmico no cotizados. No equivalen a una cadena térmica validada.</li><li><b>Servicios:</b> cuando no hay tarifa local, se usan tarifas comparativas de declaración y manipulación publicadas por operadores. Se marca confianza baja, no precio del país elegido. Chile: destino y agente según tarifas y referencias publicadas.</li><li><b>Impuestos:</b> valor comercial + logística preingreso = CIF aproximado. Se aplica la tasa efectiva de ad valorem y de IVA. SUBREI identifica acuerdos vigentes con Chile; la prueba de origen y clasificación determinan la preferencia. IVA de importación y el IVA estimado de honorarios se separan como crédito potencial, no se restan de caja. EXW/FCA excluyen retiro y su efecto en CIF; DAP/DPU suponen terminal de destino, DDP incluye impuestos en factura. Para países distintos de Chile, fórmula genérica no validada.</li><li><b>Escenarios:</b> rangos publicados, sensibilidad de supuestos o valor único. No son percentiles sin histórico suficiente. Si no existe comparador defendible, el resultado indica cobertura insuficiente; no se presenta como total.</li><li><b>Límites:</b> sin API de cotizaciones, con agregados DIN hasta octubre 2026; otros comparadores no tienen validación estadística equivalente. No se estiman retiros adicionales, inspecciones, demoras, almacenaje variable, embalaje térmico especial ni descarga final.</li></ul>')+
+ panel("Cobertura y metodología","Prioridad: histórico propio comparable (5 o más operaciones reales), estadísticas DIN, tarifa de ruta/equipo y comparadores de mercado.",'<ul><li><b>DIN:</b> '+esc(String(DIN_DATA.meta.allMonths))+' meses procesados ('+esc(DIN_DATA.meta.allStart)+' a '+esc(DIN_DATA.meta.allEnd)+'), '+esc(DIN_DATA.meta.items.toLocaleString('es-CL'))+' líneas de ítems, '+esc(DIN_DATA.meta.valid.toLocaleString('es-CL'))+' declaraciones validadas. En aéreo y courier, se utilizan los nueve tramos exactos con al menos 10 declaraciones en tres o más meses. Para cada tramo se eligen los últimos tres meses disponibles si contienen al menos 100 declaraciones y los tres meses representados; en caso contrario, los últimos 12. Se ajustan P25, P50 y P75 mediante regresión isotónica decreciente ponderada por declaraciones y se usa el menor costo entre la tarifa del tramo por peso facturable y los mínimos de los tramos superiores. Los escenarios ajustados no son percentiles observados puros; los gráficos históricos muestran datos observados sin suavizar. Si no hay tramos exactos válidos se conserva el respaldo anterior. Para FCL se mantiene el criterio anterior de ventana reciente disponible o 12 meses, con al menos 5 declaraciones distribuidas en tres meses. Los percentiles se calculan sobre declaraciones, no sobre promedios mensuales. Carga general: tipo R sin capítulo 30; farmacéuticos: capítulo 30 íntegro. No hay peso cobrable, volumen, temperatura ni contrato FCL. La estimación FCL es por contenedor declarado no parcial y documento no repetido; no distingue 40 estándar/HC. Los fletes DIN pueden incluir manipulación: los terminales estimados por separado podrían solaparse, por lo que el total es conservador. Reefer: se filtra carga declarada frigorificada y segmento farmacéutico cuando corresponde. Si hay una referencia de naviera superior (por ejemplo ONE congelados Europa–San Antonio), se usa como base prudencial y se aplica la dispersión relativa de DIN; los escenarios resultantes son sensibilidades, no percentiles observados ni cotización. Para LCL se conserva referencia W/M de mercado porque DIN no informa volumen. Para destinos distintos de Chile se conservan comparadores publicados. Seguro: primas efectivas positivas declaradas / (FOB + flete), o respaldo ICC A. Prima mínima USD 25 en todos los escenarios (supuesto del simulador, no tarifa publicada). Si no puedes acreditar el seguro, Aduanas puede aplicar un seguro teórico de 2% sobre el valor FOB. Verifica la norma vigente. Este aviso no modifica el CIF. No confirma cobertura térmica.</li><li><b>Flete sin DIN suficiente:</b> tarifa publicada × kg facturable, W/M o número de contenedores. Sin ruta exacta, se aplica un comparador regional o, en última instancia, comparadores generales hacia Chile. En aéreo, la última referencia es el índice spot mundial de Xeneta de noviembre 2026 (USD 3,50/kg); no refleja una ruta concreta.</li><li><b>Carga aérea a 15–25 °C sin DIN de productos farmacéuticos:</b> se modela una prima histórica de 25–60% (IATA Economics, 2017, códigos CRT/COL/ACT). Base 42,5% como punto medio. No es un estudio reciente ni una cotización farmacéutica, y no incluye embalaje activo o especial.</li><li><b>Marítimo y temperatura:</b> para reefer se priorizan referencias de equipo; si faltan, se utiliza el flete dry más la diferencia histórica de tarifas Hapag-Lloyd de abril 2024. El comparador es de confianza muy baja cuando proviene de otro corredor. FCL seco con carga térmica y LCL térmico solo estiman el flete de carga general y excluyen acondicionamiento y control térmico no cotizados. No equivalen a una cadena térmica validada.</li><li><b>Servicios:</b> cuando no hay tarifa local, se usan tarifas comparativas de declaración y manipulación publicadas por operadores. Se marca confianza baja, no precio del país elegido. Chile: destino y agente según tarifas y referencias publicadas.</li><li><b>Impuestos:</b> valor comercial + logística preingreso = CIF aproximado. Se aplica la tasa efectiva de ad valorem y de IVA. SUBREI identifica acuerdos vigentes con Chile; la prueba de origen y clasificación determinan la preferencia. IVA de importación e IVA local identificado del terminal aéreo chileno (Aerosan) y honorario de agente (19%) se separan como crédito potencial, no se restan de caja. Los cargos marítimos FCL o LCL pueden estar afectos a IVA; no se incluye porque no está confirmado. EXW/FCA excluyen retiro y su efecto en CIF; DAP/DPU suponen terminal de destino, DDP incluye impuestos en factura. Para países distintos de Chile, fórmula genérica no validada.</li><li><b>Escenarios:</b> rangos publicados, sensibilidad de supuestos o valor único. No son percentiles sin histórico suficiente. Si no existe comparador defendible, el resultado indica cobertura insuficiente; no se presenta como total.</li><li><b>Límites:</b> sin API de cotizaciones, con agregados DIN hasta octubre 2026; otros comparadores no tienen validación estadística equivalente. No se estiman retiros adicionales, inspecciones, demoras, almacenaje variable, embalaje térmico especial ni descarga final.</li></ul>')+
  panel("Retiros terrestres","Solo informativo; nunca se suman a los resultados.",'<p>Con cinco o más observaciones comparables de los tres meses completos anteriores, se informa el promedio por unidad. Las referencias de retiro están separadas del flete.</p>'+pickupNote(state))+
  disclose("history-tools","Datos históricos de operaciones (CSV, opcional)",renderHistory());
 }
@@ -948,7 +950,8 @@ function issueTarget(path){
 }
 function markPending(c){
  const fields=new Map(),rows=new Map(),steps=new Map();
- for(const issue of c.issues){
+ const inputIssues=[...fieldErrors].map(([path,message])=>({path,message,step:path==="invoiceTotal"?3:path.startsWith("customs.")?4:2,row:null}));
+ for(const issue of [...c.issues,...inputIssues.filter(x=>!c.issues.some(y=>x.path===y.path&&x.message===y.message))]){
    const target=issueTarget(issue.path);
    if(target){
      const block=target.closest(".field,.inlinecheck,.toggle-field")||target;
@@ -997,7 +1000,7 @@ function render(){
  for(const d of view.querySelectorAll("details[data-detail-id]"))if(opened.includes(d.dataset.detailId))d.open=true;
  if(tab==="form")markPending(calc(state));
  if(scrollX&&view.querySelector(".table-wrap"))view.querySelector(".table-wrap").scrollLeft=scrollX;
- if(activePath){let next=[...view.querySelectorAll("[data-path]")].find(x=>x.dataset.path===activePath);if(next&&next.tagName===focused.tagName){if(next.tagName==="INPUT"&&next.type!=="checkbox"&&focused!==document.activeElement&&activeValue!==null)next.value=activeValue;next.focus({preventScroll:true});if(selection)try{next.setSelectionRange(...selection)}catch(e){}}}
+ if(activePath){let next=[...view.querySelectorAll("[data-path]")].find(x=>x.dataset.path===activePath);if(next&&next.tagName===focused.tagName){if(next.tagName==="INPUT"&&next.type!=="checkbox"&&next.type!=="number"&&focused!==document.activeElement&&activeValue!==null)next.value=activeValue;next.focus({preventScroll:true});if(selection)try{next.setSelectionRange(...selection)}catch(e){}}}
  persist();
 }
 function navigate(t){
@@ -1012,34 +1015,42 @@ function jump(id){if(id==="history-tools"){if(tab!=="sources"){tab="sources";ren
 function cleanValue(el){if(el.type==="checkbox")return el.checked;if(el.type==="number")return el.value===""?null:Number(el.value);if(/(^|\.)((originCountry)|(shipCountry)|(destinationCountry)|(originTerminal)|(destinationTerminal)|(origin))$/.test(el.dataset.path))return el.value.trim().toUpperCase();return el.value;}
 function bindChanges(e){
  const el=e.target,path=el.dataset.path;if(!path)return;
- let val=cleanValue(el);if(el.type==="number"&&val!==null&&(!Number.isFinite(val)||val<0)){el.setCustomValidity("Ingrese un valor no negativo");el.reportValidity();render();return}
- const previous=getVal(state,path);generated=false;
+ let val=cleanValue(el);
+ if(el.type==="number"){
+   const invalid=el.validity.badInput||val!==null&&(!Number.isFinite(val)||val<0);
+   if(invalid){fieldErrors.set(path,path==="invoiceTotal"?"Ingresa un valor de factura mayor que cero.":"Ingresa un número válido no negativo.");val=null;el.value="";}
+   else if(path==="invoiceTotal"&&val===0)fieldErrors.set(path,"Ingresa un valor de factura mayor que cero.");
+   else fieldErrors.delete(path);
+ }
+ const previous=getVal(state,path);generated=false;state.demo=false;
+ const oldResult=document.getElementById("result");if(oldResult)oldResult.remove();
  try{setVal(state,path,val)}catch(err){console.error(err);return}
  if(path==="term"){state.place=allowedPlaces(state.term)[0][0];}
  if(path==="term"||path==="place"){state.rulesSignature=state.term+"|"+state.place;state.customs.confirmed=false;}
- if(path==="destinationCountry"){state.customs.duty=val==="CL"?6:null;state.customs.vat=val==="CL"?19:null;state.customs.applyDuty=true;state.customs.confirmed=false;}
- if(path==="originCountry"){state.customs.confirmed=false;state.customs.applyDuty=true;state.customs.duty=state.destinationCountry==="CL"?6:null;if(state.shipCountry===previous)state.shipCountry="";}
+ if(path==="destinationCountry"){fieldErrors.delete("customs.duty");fieldErrors.delete("customs.vat");state.customs.duty=val==="CL"?6:null;state.customs.vat=val==="CL"?19:null;state.customs.applyDuty=true;state.customs.confirmed=false;}
+ if(path==="originCountry"){fieldErrors.delete("customs.duty");state.customs.confirmed=false;state.customs.applyDuty=true;state.customs.duty=state.destinationCountry==="CL"?6:null;if(state.shipCountry===previous)state.shipCountry="";}
  if(path==="fullContainer"||path==="mode"){
    if(path==="fullContainer")state.mode=val?"fcl":"";
    state.fullContainer=state.mode==="fcl";state.containerDetails=false;
    if(!validMode(state.term,state.mode))state.term="FCA";
-   if(["air","courier"].includes(state.mode))state.divisor=state.mode==="courier"?5000:6000;
+   if(["air","courier"].includes(state.mode)){fieldErrors.delete("divisor");state.divisor=state.mode==="courier"?5000:6000;}
    state.qualified=false;state.lclApproved=false;
  }
  if(path==="load"){state.qualified=false;state.lclApproved=false;}
  if(path==="containerType"&&previous!==val)state.qualified=false;
  if(path.startsWith("customs.")&&!["customs.confirmed","customs.vatRecover","customs.localRecover","customs.taxPay"].includes(path))state.customs.confirmed=false;
- if(el.tagName==="INPUT"&&el.type!=="checkbox"){persist();clearTimeout(refreshTimer);refreshTimer=setTimeout(render,180)}else render();
+ if(el.tagName==="INPUT"&&el.type!=="checkbox"&&!fieldErrors.has(path)){persist();clearTimeout(refreshTimer);refreshTimer=setTimeout(render,180)}else render();
 }
 function csvEscape(x){let v=String(x??"");if(/^[=+@\-]/.test(v)&&!/^[-+]?\d+(\.\d+)?$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 function csv(rows){return "\uFEFF"+rows.map(r=>r.map(csvEscape).join(",")).join("\r\n")}
 function download(name,data,type){const blob=new Blob([data],{type});const obj=URL.createObjectURL(blob);let a=document.createElement("a");a.href=obj;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(obj),800);}
+function costCSV(rows){return "\uFEFF"+rows.map(r=>r.map(x=>{let v=typeof x==="number"?String(x).replace(".",","):String(x??"");if(/^[=+@\-]/.test(v)&&!/^[-+]?\d+(?:[.,]\d+)?$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(";")).join("\r\n")}
 function exportCost(){
  const cs=[0,1,2].map(k=>calc(state,k)),csvrows=[["JCM Import Cost Simulator v0.12",state.demo?"DATOS DE EJEMPLO":"OPERACIÓN PROPIA"],["Fecha del catálogo",MARKET_DATE],["Moneda factura",state.invoiceCurrency],["Valor original",state.invoiceTotal??""],["USD por unidad moneda",rateUSD(state,state.invoiceCurrency)??""],["Acuerdo orientativo",agreementFor(state)||"No identificado / no verificado"],["Tasa efectiva ad valorem (%)",effectiveDuty(state)??""],["Origen mercancía",state.originCountry,"Embarque",state.shipCountry||state.originCountry,"Destino",state.destinationCountry],["Terminal origen",state.originTerminal,"Terminal destino",state.destinationTerminal],["Incoterm",state.term],["Modalidad",MODES[state.mode],LOADS[state.load]],["Contenedor",state.containerType,"Cantidad",state.containers],["Alcance","Excluye retiros terrestres adicionales, descarga final, almacenajes y cargos extraordinarios"],[],["Concepto (sin IVA local identificado)","Bajo USD","Base USD","Alto USD","Asignación","Fuente","Fecha","Tarifa base USD","Unidad","Cantidad","Criterio y URL"]];
  cs[1].knownRows.forEach((r,i)=>csvrows.push([r.name,...cs.map(c=>c.knownRows[i].val===null?"":cents(c.knownRows[i].val-(c.knownRows[i].localVat||0))),r.alloc+(r.partial?" · aproximación de mercado":r.dependency?" · depende de base":""),r.ref,r.asof,r.rate??"",unitLabel(r.basis),r.unitCount??"",r.note+(r.partialReason?" · "+r.partialReason:""),...(r.ids||[]).map(id=>MARKET_SOURCES[id]?.[2]||"")]));
  csvrows.push([],["Totales USD","Bajo","Base","Alto"],...[
- ["Factura",c=>c.inv],["Logística adicional sin IVA local",c=>c.logisticsExVat],["Costo antes de impuestos",c=>c.netBeforeTax],["CIF",c=>c.cif],["Ad valorem",c=>c.buyerTax?c.duties:null],["Costo con arancel sin IVA",c=>c.netWithDuty],["IVA importación",c=>c.vat],["IVA local identificado",c=>c.localVat],["IVA total identificado",c=>c.vatTotal],["Seguro adicional estimado",c=>c.insuranceEstimate],["Subtotal identificado (si parcial)",c=>c.complete?null:c.knownSubtotal],["Desembolso total estimado",c=>c.gross],["Estado",c=>c.complete?(c.approximate?"Presupuesto por aproximación":"Presupuesto referencial"):"Parcial"]].map(([n,f])=>[n,...cs.map(c=>f(c)??"")]),[],["Datos pendientes",...cs[1].issues.map(x=>x.message)],["Cobertura pendiente",...cs[1].coverage.map(x=>x.name+": "+x.message)],["Avisos",...cs[1].warnings]);
- download("JCM_costeo_importacion.csv",csv(csvrows),"text/csv;charset=utf-8");toast("CSV de los tres escenarios generado.");
+ ["Factura",c=>c.inv],["Logística adicional sin IVA local",c=>c.logisticsExVat],["Costo antes de impuestos",c=>c.netBeforeTax],["CIF",c=>c.cif],["Ad valorem",c=>c.buyerTax?c.duties:null],["Costo con arancel sin IVA",c=>c.netWithDuty],["IVA importación",c=>c.vat],["IVA local terminal aéreo",c=>c.knownRows.find(r=>r.id==="destTerminal")?.localVat||0],["IVA local agente de aduanas",c=>c.knownRows.find(r=>r.id==="broker")?.localVat||0],["IVA local identificado",c=>c.localVat],["IVA total identificado",c=>c.vatTotal],["Seguro adicional estimado",c=>c.insuranceEstimate],["Subtotal identificado (si parcial)",c=>c.complete?null:c.knownSubtotal],["Desembolso total estimado",c=>c.gross],["Estado",c=>c.complete?(c.approximate?"Presupuesto por aproximación":"Presupuesto referencial"):"Parcial"]].map(([n,f])=>[n,...cs.map(c=>f(c)??"")]),[],["Datos pendientes",...cs[1].issues.map(x=>x.message)],["Cobertura pendiente",...cs[1].coverage.map(x=>x.name+": "+x.message)],["Avisos",...cs[1].warnings]);
+ download("JCM_costeo_importacion.csv",costCSV(csvrows),"text/csv;charset=utf-8");toast("CSV de los tres escenarios generado.");
 }
 function historyTemplate(){
  download("JCM_plantilla_historicos.csv",csv([
@@ -1052,11 +1063,12 @@ async function loadHistory(file){
  try{const text=await file.text();if(text.length>35e6)throw Error("Archivo demasiado grande para esta revisión (35 MB). Normaliza y reduce previamente.");const {records,errors}=checkRates(parseCSV(text));if(!records.length||errors.length)throw Error((errors.slice(0,5).join(" ")||"No hay registros válidos.")+(errors.length>5?" Hay más errores.":""));dataset=dataset.filter(r=>r.demo).concat(records);importStatus="Se validaron "+records.length+" registros aportados (formato y unicidad). La veracidad comercial y clasificación de la fuente requieren validación externa.";persist();render();toast("Histórico importado.");}
  catch(e){importStatus="Importación rechazada: "+e.message;render();toast("CSV no importado. Revisa las validaciones.");}
 }
+document.addEventListener("input",e=>{if(e.target.type==="number"&&e.target.dataset.path)bindChanges(e)});
 document.addEventListener("change",async e=>{
  if(e.target.id==="capacityDate"){capacityDate=e.target.value||today();document.getElementById("capacity-readout").innerHTML=capacityReadout(capacityDate);return;}
  if(e.target.id==="simulationEmail"){emailRecipient=e.target.value;return;}
  if(e.target.id==="historyCsv"){if(e.target.files[0])await loadHistory(e.target.files[0]);return;}
- bindChanges(e);
+ if(e.target.type!=="number")bindChanges(e);
 });
 document.addEventListener("click",e=>{
  const n=e.target.closest("[data-nav]");if(n){navigate(n.dataset.nav);return}
@@ -1066,7 +1078,7 @@ document.addEventListener("click",e=>{
  case"go":navigate(arg);break;
  case"jump":jump(arg);break;
  case"fix":fixPending(Number(arg));break;
- case"generate":refreshDin();if(!progressiveState(state,calc(state)).finish)break;flowVariant=1;generated=true;tab="form";render();requestAnimationFrame(()=>jump("result"));break;
+ case"generate":refreshDin();if(!progressiveState(state,calc(state)).finish||[...fieldErrors.keys()].some(path=>issueTarget(path)))break;flowVariant=1;generated=true;tab="form";render();requestAnimationFrame(()=>jump("result"));break;
  case"flowVariant":{const k=Number(arg);if([0,1,2].includes(k)){flowVariant=k;const x=view.querySelector(".process-scroll")?.scrollLeft||0;render();if(view.querySelector(".process-scroll"))view.querySelector(".process-scroll").scrollLeft=x;}}break;
  case"historyTemplate":historyTemplate();break;
  case"exportCost":exportCost();break;
@@ -1075,8 +1087,8 @@ document.addEventListener("click",e=>{
 
  }
 });
-$("#newBtn").addEventListener("click",()=>{if(confirm("¿Crear una importación en blanco?")){state=makeBlank();generated=false;navigate("form");toast("Importación en blanco. Las tarifas se estiman automáticamente cuando existe referencia.");}});
-$("#demoBtn").addEventListener("click",()=>{if(confirm("¿Cargar el ejemplo aéreo Alemania–Chile?")){state=makeDemo();dataset=dataset.filter(r=>!r.demo).concat(demoRecords());generated=false;navigate("form");toast("Ejemplo aéreo cargado.");}});
+$("#newBtn").addEventListener("click",()=>{if(confirm("¿Crear una importación en blanco?")){state=makeBlank();fieldErrors.clear();generated=false;navigate("form");toast("Importación en blanco. Las tarifas se estiman automáticamente cuando existe referencia.");}});
+$("#demoBtn").addEventListener("click",()=>{if(confirm("¿Cargar el ejemplo aéreo Alemania–Chile?")){state=makeDemo();fieldErrors.clear();dataset=dataset.filter(r=>!r.demo).concat(demoRecords());generated=false;navigate("form");toast("Ejemplo aéreo cargado.");}});
 
 render();
 refreshDin();
