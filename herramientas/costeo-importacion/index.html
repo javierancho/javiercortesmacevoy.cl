@@ -1000,7 +1000,7 @@ function render(){
  for(const d of view.querySelectorAll("details[data-detail-id]"))if(opened.includes(d.dataset.detailId))d.open=true;
  if(tab==="form")markPending(calc(state));
  if(scrollX&&view.querySelector(".table-wrap"))view.querySelector(".table-wrap").scrollLeft=scrollX;
- if(activePath){let next=[...view.querySelectorAll("[data-path]")].find(x=>x.dataset.path===activePath);if(next&&next.tagName===focused.tagName){if(next.tagName==="INPUT"&&next.type!=="checkbox"&&next.type!=="number"&&focused!==document.activeElement&&activeValue!==null)next.value=activeValue;next.focus({preventScroll:true});if(selection)try{next.setSelectionRange(...selection)}catch(e){}}}
+ if(activePath){let next=[...view.querySelectorAll("[data-path]")].find(x=>x.dataset.path===activePath);if(next&&next.tagName===focused.tagName){const rendered=next.value;next.focus({preventScroll:true});if(next.tagName==="INPUT"&&next.type!=="checkbox"&&focused!==document.activeElement&&activeValue!==null){if(next.type==="number"){if(activeValue===rendered)next.select();else{next.value="";next.value=activeValue}}else next.value=activeValue}if(selection)try{next.setSelectionRange(...selection)}catch(e){}}}
  persist();
 }
 function navigate(t){
@@ -1063,12 +1063,11 @@ async function loadHistory(file){
  try{const text=await file.text();if(text.length>35e6)throw Error("Archivo demasiado grande para esta revisión (35 MB). Normaliza y reduce previamente.");const {records,errors}=checkRates(parseCSV(text));if(!records.length||errors.length)throw Error((errors.slice(0,5).join(" ")||"No hay registros válidos.")+(errors.length>5?" Hay más errores.":""));dataset=dataset.filter(r=>r.demo).concat(records);importStatus="Se validaron "+records.length+" registros aportados (formato y unicidad). La veracidad comercial y clasificación de la fuente requieren validación externa.";persist();render();toast("Histórico importado.");}
  catch(e){importStatus="Importación rechazada: "+e.message;render();toast("CSV no importado. Revisa las validaciones.");}
 }
-document.addEventListener("input",e=>{if(e.target.type==="number"&&e.target.dataset.path)bindChanges(e)});
 document.addEventListener("change",async e=>{
  if(e.target.id==="capacityDate"){capacityDate=e.target.value||today();document.getElementById("capacity-readout").innerHTML=capacityReadout(capacityDate);return;}
  if(e.target.id==="simulationEmail"){emailRecipient=e.target.value;return;}
  if(e.target.id==="historyCsv"){if(e.target.files[0])await loadHistory(e.target.files[0]);return;}
- if(e.target.type!=="number")bindChanges(e);
+ bindChanges(e);
 });
 document.addEventListener("click",e=>{
  const n=e.target.closest("[data-nav]");if(n){navigate(n.dataset.nav);return}
