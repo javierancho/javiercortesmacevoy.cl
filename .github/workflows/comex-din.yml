@@ -29,9 +29,11 @@ jobs:
           python -m pip install 'numpy>=1.26,<3' 'pandas>=2.2,<3' 'pyarrow>=15,<24' 'openpyxl>=3.1,<4'
       - name: Consultar catálogo y construir agregados (sin microdatos)
         run: python scripts/comex-din/sync.py
-      - name: Publicar únicamente los agregados validados
+      - name: Publicar únicamente agregados válidos y estado de la consulta
+        if: always()
         run: |
-          git add -- herramientas/comex-data/din.json
+          if [ -f herramientas/comex-data/din.json ]; then git add -- herramientas/comex-data/din.json; fi
+          if [ -f herramientas/comex-data/status.json ]; then git add -- herramientas/comex-data/status.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
