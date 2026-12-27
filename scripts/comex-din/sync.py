@@ -9,6 +9,8 @@ def get(url, path=None):
     for attempt in range(3):
         try:
             with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'JCM-DIN-Public-Statistics/2.0'}),timeout=90) as response:
+                if response.status==202 or response.headers.get('x-amzn-waf-action'):
+                    raise RuntimeError('El portal requiere una verificación de acceso; descarga automática no autorizada por la fuente.')
                 if urllib.parse.urlparse(response.geturl()).hostname!='datos.gob.cl':
                     raise ValueError('Unexpected redirect '+response.geturl())
                 if path is None:return json.load(response)
@@ -46,12 +48,13 @@ def catalog():
 def main():
     a=argparse.ArgumentParser();a.add_argument('--output',type=pathlib.Path,default=pathlib.Path('herramientas/comex-data/din.json'));a.add_argument('--catalog-only',action='store_true');a.add_argument('--force',action='store_true');args=a.parse_args()
     resources,dictionary=catalog()
+    STATUS['officialEnd']=resources[-1]['month']
     fingerprint=hashlib.sha256(json.dumps([resources,dictionary,2],sort_keys=True).encode()).hexdigest()
     print('Catálogo oficial:',resources[0]['month'],'a',resources[-1]['month'], 'huella', fingerprint,flush=True)
     if args.catalog_only:return
     old=json.loads(args.output.read_text()) if args.output.exists() else {}
     if not args.force and old.get('meta',{}).get('sourceFingerprint')==fingerprint:
-        print('Sin publicaciones nuevas o rectificaciones: se conserva la última base válida.');return
+        STATUS.update(result='no_change',dataEnd=old['meta']['end'],ingestion=old['meta'].get('ingestion','unknown'));print('Sin publicaciones nuevas o rectificaciones: se conserva la última base válida.');return
     with tempfile.TemporaryDirectory(prefix='din-refresh-') as w:
         work=pathlib.Path(w);up=work/'upload';up.mkdir();(work/'din-pilot').mkdir()
         get(dictionary,up/'descripcion-y-estructura-de-datos-.xlsx')
@@ -63,8 +66,18 @@ def main():
         for script in ['parse.py','build.py']:subprocess.run([sys.executable,str(ROOT/script)],cwd=work,check=True)
         data=json.loads((work/'dist/din.json').read_text());meta=data['meta']
         if meta['months']!=[x['month'] for x in resources] or meta['valid']<10000 or not data['freight'] or not data['insurance']:raise ValueError('Base incompleta; actualización rechazada')
-        meta.update(sourceFingerprint=fingerprint,generatedAt=dt.datetime.now(dt.timezone.utc).isoformat(),sourcePublished=resources[-1]['updated'],sourceResources=[{k:r[k] for k in ('month','id','updated')} for r in resources],source='Servicio Nacional de Aduanas de Chile / datos.gob.cl (ODC-BY)')
+        meta.update(ingestion='automatic',sourceFingerprint=fingerprint,generatedAt=dt.datetime.now(dt.timezone.utc).isoformat(),sourcePublished=resources[-1]['updated'],sourceResources=[{k:r[k] for k in ('month','id','updated')} for r in resources],source='Servicio Nacional de Aduanas de Chile / datos.gob.cl (ODC-BY)')
         args.output.parent.mkdir(parents=True,exist_ok=True)
         tmp=args.output.with_suffix('.tmp');tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n');tmp.replace(args.output)
-        print('Agregados publicados localmente:',meta['end'])
-if __name__=='__main__':main()
+        STATUS.update(result='updated',dataEnd=meta['end'],ingestion='automatic');print('Agregados publicados localmente:',meta['end'])
+STATUS={'checkedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'result':'checking'}
+if __name__=='__main__':
+    status_path=pathlib.Path('herramientas/comex-data/status.json')
+    try:main()
+    except Exception as exc:
+        STATUS.update(result='failed',error=str(exc)[:400]);raise
+    finally:
+        if '--catalog-only' not in sys.argv:
+            status_path.parent.mkdir(parents=True,exist_ok=True)
+            status_path.write_text(json.dumps(STATUS,ensure_ascii=False,separators=(',',':'))+'\n')
+
