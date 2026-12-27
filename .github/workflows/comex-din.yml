@@ -1,0 +1,40 @@
+name: Actualizar estadísticas COMEX Chile
+on:
+  schedule:
+    - cron: '35 12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/comex-din.yml'
+      - 'scripts/comex-din/**'
+permissions:
+  contents: write
+concurrency:
+  group: comex-din-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libarchive13t64 || sudo apt-get install -y libarchive13
+          python -m pip install 'numpy>=1.26,<3' 'pandas>=2.2,<3' 'pyarrow>=15,<24' 'openpyxl>=3.1,<4'
+      - name: Consultar catálogo y construir agregados (sin microdatos)
+        run: python scripts/comex-din/sync.py
+      - name: Publicar únicamente los agregados validados
+        run: |
+          git add -- herramientas/comex-data/din.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar agregados mensuales DIN"
+          git pull --rebase origin main
+          git push origin HEAD:main
