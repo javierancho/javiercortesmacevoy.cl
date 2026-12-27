@@ -60,6 +60,27 @@ const SITE_TOOLS = [
     ]
   },
   {
+    categoryKey: "cat_comex",
+    categoryEs: "Comercio exterior",
+    categoryEn: "International trade",
+    iconClass: "sc",
+    tools: [
+      {
+        key: "tool_import_cost",
+        titleEs: "Costeo Importación",
+        titleEn: "Import Cost Calculator",
+        descriptionEs: "Estima fletes, seguros, costos logísticos e impuestos de una importación.",
+        descriptionEn: "Estimate import freight, insurance, logistics costs and taxes.",
+        statusEs: "Versión beta",
+        statusEn: "Beta version",
+        icon: "package",
+        url: "herramientas/costeo-importacion/",
+        analyticsTool: "Costeo Importación",
+        analyticsEvent: "acceso_herramienta"
+      }
+    ]
+  },
+  {
     categoryKey: "cat_finance",
     categoryEs: "Finanzas",
     categoryEn: "Finance",

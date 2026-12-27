@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Simulador de costos de importación internacional con formulario guiado, Incoterms, logística y impuestos.">
+<title>Costeo Importación | Javier Cortés Mac Evoy</title>
+<link rel="canonical" href="https://javiercortesmacevoy.cl/herramientas/costeo-importacion/">
+<style>
+:root{--navy:#14293d;--blue:#176e91;--blue2:#0c4c6b;--teal:#06786e;--text:#162c3c;--muted:#627483;--bg:#f4f7fa;--white:#fff;--line:#dce5eb;--light:#eaf3f7;--amber:#8a5206;--amberbg:#fff6e5;--red:#a52a37;--redbg:#fff0f0;--good:#146c55;--radius:12px;--shadow:0 3px 16px #14334d0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.48 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--blue2);text-decoration:underline;text-underline-offset:3px}button,input,select,textarea{font:inherit}button,a,input,select,textarea{outline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #50a3ca}button{cursor:pointer;border:1px solid var(--line);padding:9px 13px;border-radius:8px;color:var(--text);background:#fff;font-weight:650;white-space:normal}button:hover{border-color:#91adbd;background:var(--light)}button.primary{background:var(--blue2);border-color:var(--blue2);color:white}button.primary:hover{background:#115f82}button.danger{color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}input,select,textarea{width:100%;border:1px solid #c9d6df;border-radius:7px;background:#fff;color:var(--text);min-height:39px;padding:8px 10px}input[type=checkbox]{width:18px;height:18px;min-height:unset;accent-color:var(--blue2)}input[type=number]{font-variant-numeric:tabular-nums}label{font-size:13px;font-weight:700;display:block;color:#364f61;margin-bottom:5px}small,.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.num{font-variant-numeric:tabular-nums}.strong{font-weight:750}.hide{display:none!important}.topbar{background:var(--navy);color:#e6edf4;display:flex;align-items:center;gap:22px;padding:17px 30px;min-height:71px;position:sticky;top:0;z-index:10;box-shadow:0 5px 12px #0b1e3220}.brand{display:flex;align-items:center;gap:12px;white-space:nowrap;color:white;text-decoration:none}.brandmark{border:1px solid #92bdcf;background:#204c63;border-radius:9px;padding:8px 10px;font-weight:850;letter-spacing:.07em;font-size:16px}.brand span:last-child{font-size:14px;font-weight:650}.barline{height:30px;width:1px;background:#476075}.topname{font-weight:650;letter-spacing:.02em}.toplinks{margin-left:auto;display:flex;align-items:center;gap:10px}.toplinks a{color:#d6e7ef;font-size:12px}.version{border:1px solid #728b9e;padding:3px 8px;border-radius:25px;font-size:11px;color:#e8edf1;white-space:nowrap}
+.app{display:grid;grid-template-columns:222px minmax(0,1fr);max-width:1600px;margin:0 auto}.sidebar{padding:25px 14px 20px 20px;position:sticky;top:71px;align-self:start;height:calc(100vh - 71px);overflow:auto}.navtitle{margin:2px 12px 12px;font-size:11px;color:var(--muted);letter-spacing:.065em;text-transform:uppercase;font-weight:740}.navbtn{border:0;background:transparent;text-align:left;width:100%;padding:12px 12px;display:flex;gap:10px;align-items:center;margin:2px 0;color:#4d6373;border-radius:8px;font-size:13px;font-weight:650}.navbtn .navicon{width:20px;text-align:center;font-size:17px;font-weight:800}.navbtn.active{background:#dcecf4;color:var(--blue2);box-shadow:inset 3px 0 0 var(--blue)}.navbtn:hover{background:#e6edf2}.sidefoot{border-top:1px solid var(--line);margin:22px 8px;padding:15px 4px;color:var(--muted);font-size:12px}.sidefoot p{margin:6px 0}.sidefoot a{display:inline-block;margin-top:7px}
+main{padding:27px 32px 40px 16px;min-width:0}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:19px}.heading h1{font-size:30px;line-height:1.15;margin:2px 0 8px;letter-spacing:-.035em}.heading p{color:var(--muted);margin:0;max-width:760px}.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.notice{border:1px solid #e6cd9d;border-left:4px solid #c18425;background:var(--amberbg);color:#684a1c;padding:11px 14px;border-radius:8px;margin:0 0 16px;display:flex;gap:10px;align-items:flex-start;font-size:13px}.notice.green{background:#e9f6f1;color:#235d50;border-color:#bfdfd0;border-left-color:var(--teal)}.notice.red{background:var(--redbg);color:var(--red);border-color:#ebbdc3;border-left-color:var(--red)}.notice ul{margin:6px 0 0;padding-left:20px}.chip{display:inline-block;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:750;background:#edf2f5;color:#506676;white-space:nowrap}.chip.dem{background:#fff1d4;color:#875614}.chip.hist{background:#e4efff;color:#245d9d}.chip.manual{background:#eef1f5;color:#536478}.chip.quote{background:#e0f5eb;color:#246b53}.chip.official{background:#e4f2e7;color:#276139}.chip.pending{background:#ffe9e9;color:#a13535}.chip.included{background:#e2edf2;color:#325d71}.chip.excluded{background:#f1f2f3;color:#6e7b86}.chip.additional{background:#e3f4ef;color:#18715e}
+.panel{padding:20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;min-width:0}.panel-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:16px}.panel h2{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}.panel h3{font-size:15px;margin:0 0 11px}.panel-head p{margin:0;font-size:12px;color:var(--muted)}.title-sub{font-size:12px;color:var(--muted);font-weight:500}.grid{display:grid;gap:13px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.span2{grid-column:span 2}.spanall{grid-column:1/-1}.field .hint{color:var(--muted);font-size:11px;line-height:1.35;margin-top:4px}.inlinecheck{display:flex;align-items:flex-start;gap:9px;margin:7px 0}.inlinecheck label{font-size:13px;margin:1px 0 0;font-weight:580}.subline{border-top:1px solid var(--line);margin:18px 0;padding-top:16px}.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px}.split>.panel{margin-bottom:16px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.kpi{background:white;border-radius:var(--radius);border:1px solid var(--line);padding:15px;box-shadow:var(--shadow);min-width:0}.kpi.main{background:var(--navy);color:#fff;border-color:var(--navy)}.kpi-label{font-size:11px;letter-spacing:.025em;line-height:1.3;color:var(--muted);font-weight:670}.kpi.main .kpi-label,.kpi.main .kpi-sub{color:#bcd1df}.kpi-val{font-size:clamp(18px,2.2vw,27px);line-height:1.24;margin:6px 0 3px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.035em;overflow-wrap:anywhere}.kpi-sub{color:var(--muted);font-size:11px;line-height:1.3}.route-banner{display:grid;grid-template-columns:1fr 35px 1fr;gap:12px;align-items:center;background:#f1f7fa;border:1px solid #d9e7ef;border-radius:10px;padding:14px 18px;margin-bottom:14px}.route-banner .route-place{font-weight:800;font-size:14px;line-height:1.3}.route-banner small{display:block;margin-bottom:2px}.route-banner .arrow{text-align:center;color:var(--blue);font-weight:800;font-size:24px}.segment{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:start;position:relative;padding:10px 0 11px}.segment:not(:last-child):before{content:"";position:absolute;left:7px;top:28px;bottom:-8px;border-left:2px solid #d9e5ed}.dot{width:15px;height:15px;border:3px solid #c7deeb;background:#2b6a87;border-radius:50%;margin-top:3px;z-index:1}.segtitle{font-weight:680;font-size:13px;line-height:1.2}.segdetail{font-size:11px;margin-top:3px;color:var(--muted)}.segcost{font-weight:750;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap;text-align:right}.segbar{height:5px;background:#e9eef2;border-radius:4px;overflow:hidden;margin-top:6px}.segbar i{display:block;height:100%;background:#2d7896;border-radius:4px}.legend{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.chart{display:block;width:100%;height:auto;min-height:200px}.chart-wrap{position:relative;min-height:220px}.bar-line{display:grid;grid-template-columns:minmax(105px,1fr) 1.6fr auto;align-items:center;gap:8px;margin:10px 0;font-size:12px}.bar-track{height:12px;border-radius:3px;background:#eaf0f4;overflow:hidden}.bar-track i{display:block;height:100%;border-radius:3px;background:#347a99}.empty{border:1px dashed #cbd9e3;border-radius:9px;padding:22px;color:var(--muted);text-align:center;background:#fbfdfe}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}.table-wrap table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}thead{background:#eef3f6;color:#3d5667}th{font-weight:740;font-size:11px;letter-spacing:.01em;white-space:nowrap}th,td{padding:10px 9px;border-bottom:1px solid #e2eaf0;vertical-align:middle}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fafcfd}.table-wrap input,.table-wrap select{min-height:33px;padding:6px 7px;font-size:12px}.table-wrap .moneyfield{min-width:83px}.table-wrap .namefield{min-width:135px}.table-wrap .sourcefield{min-width:112px}.table-wrap .currency{min-width:70px}.table-wrap .costtable{min-width:1160px}.costtable td:first-child{min-width:155px}.table-wrap .tiny{min-height:30px;padding:5px 9px;font-size:12px}.align-right{text-align:right}.tax-summary{margin-top:12px;display:flex;justify-content:space-between;gap:10px;background:#f2f7fa;border-radius:8px;padding:11px 14px}.tax-summary span:last-child{font-weight:800}.detail{border-bottom:1px solid var(--line);padding:9px 0}.detail:last-child{border-bottom:0}.detail summary{cursor:pointer;color:var(--blue2);font-weight:650;font-size:13px}.detail p{margin:8px 0 0}.source-note{margin:4px 0 2px;font-size:11px;color:var(--muted)}.uploadbox{border:1px dashed #b8cbd7;background:#f8fbfd;border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.uploadbox input[type=file]{font-size:12px;max-width:380px;background:white}.metric-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}.metric{padding:11px 10px;background:#f6f9fb;border:1px solid #e3ebf1;border-radius:8px}.metric span{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:20px;letter-spacing:-.025em;line-height:1.3;font-variant-numeric:tabular-nums}.link-btn{background:none;border:0;color:var(--blue2);padding:4px;text-decoration:underline}.foot{margin-top:22px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding:16px 3px}.toast{position:fixed;bottom:25px;right:24px;z-index:30;background:var(--navy);color:#fff;padding:11px 16px;border-radius:8px;box-shadow:0 5px 24px #1734473b;max-width:370px;font-size:13px}.foot a{color:var(--muted)}
+@media(max-width:1110px){.app{grid-template-columns:178px minmax(0,1fr)}.sidebar{padding-left:12px}main{padding-right:18px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.heading{flex-wrap:wrap}}
+@media(max-width:720px){.topbar{position:static;padding:12px 15px;gap:9px}.brandmark{padding:5px 8px}.brand span:last-child,.barline,.toplinks a{display:none}.topname{font-size:12px}.version{font-size:10px}.app{display:block}.sidebar{position:sticky;top:0;z-index:8;height:auto;background:var(--bg);padding:5px 8px;border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto}.sidebar .navtitle,.sidefoot{display:none}.navbtn{width:auto;padding:9px 9px;white-space:nowrap;flex-shrink:0;font-size:12px}.navbtn .navicon{display:none}.navbtn.active{box-shadow:inset 0 -3px 0 var(--blue)}main{padding:18px 12px 30px}.heading h1{font-size:25px}.panel{padding:14px}.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}.span2{grid-column:1/-1}.kpi-val{font-size:20px}.kpi{padding:12px}.route-banner{padding:12px;grid-template-columns:1fr 22px 1fr}.metric-list{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-line{grid-template-columns:minmax(80px,1fr) 1fr auto}.panel-head{flex-wrap:wrap}}
+@media(max-width:420px){.grid.g3,.grid.g4{grid-template-columns:1fr}.kpi-val{font-size:18px}.kpi-sub{font-size:10px}.route-banner{gap:5px}.segcost{font-size:12px}}
+@media print{body{background:white;color:#111}.topbar{position:static;color:#111;background:white;border-bottom:1px solid #ccc;padding:10px;box-shadow:none}.brandmark{background:#fff;color:#111;border-color:#999}.brand{color:#111}.topname{color:#111}.version,.toplinks,.sidebar,.actions,.no-print,.toast{display:none!important}.app{display:block}main{padding:0}.heading h1{font-size:20px}.panel,.kpi{box-shadow:none;break-inside:avoid}.kpi.main{background:white;color:#111;border-color:#ccc}.kpi.main .kpi-label,.kpi.main .kpi-sub{color:#444}.split{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(4,1fr)}.notice{color:#333;background:#fff}.foot{margin-top:8px}.panel{padding:10px}.route-banner{color:#111}}
+
+/* Guided one-page form */
+body{font-size:16px}
+.app{grid-template-columns:200px minmax(0,1fr);max-width:1510px}
+main{width:100%;max-width:1210px;padding:28px 32px 40px 20px}
+.heading h1{font-size:32px}.heading p{font-size:14px}
+.navbtn{font-size:14px;padding:13px 12px}
+.panel{padding:24px}.panel h2{font-size:20px}.panel-head p,.field .hint{font-size:13px}
+label,.inlinecheck label{font-size:14px}.field .hint{line-height:1.45}
+input,select{min-height:44px} .small,small{font-size:13px}
+.notice{font-size:14px}.kpi-label,.kpi-sub{font-size:13px}
+.stepnav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;background:#edf3f6;padding:9px;border-radius:12px}
+.stepnav button{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d3e2e9;color:#254c60;font-size:13px;flex:1;justify-content:center;min-width:124px;padding:10px 7px}
+.stepnav button:hover{border-color:#176e91}.stepnav b{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#e0eef4;color:#0c4c6b;font-size:13px}
+.step{scroll-margin-top:90px;background:white;border:1px solid #dce5eb;border-radius:15px;padding:25px;margin:0 0 17px;box-shadow:var(--shadow)}
+.step-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px}
+.step-num{width:42px;height:42px;flex:none;display:grid;place-items:center;background:#e1f0f6;border:1px solid #cce3ed;color:#105577;border-radius:11px;font-size:19px;font-weight:850}
+.step>.grid+.grid{margin-top:14px}.step-head h2{font-size:22px;letter-spacing:-.025em;line-height:1.25;margin:0 0 4px}.step-head p{margin:0;color:#556b7b;font-size:14px}
+.step-note{font-size:13px;padding:11px 14px;margin:17px 0 0;border-left:3px solid #138479;background:#f0f8f6;color:#24594f;border-radius:5px}
+.guide-details{border:1px solid #dce5eb;border-radius:9px;margin-top:16px;padding:0 14px;background:#fafcfd}
+.guide-details>summary{padding:14px 0;font-weight:700;color:#1c526d;cursor:pointer;font-size:14px}
+.guide-details>.detail-content{padding:2px 0 14px}
+.guide-details .panel{box-shadow:none;margin-bottom:10px;padding:16px}
+.product{padding:14px 0;border-bottom:1px solid #e4ebef}.product:last-child{border-bottom:none}.prod-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.cost-group{margin-top:18px}.cost-group-title{font-size:13px;color:#244d60;text-transform:uppercase;letter-spacing:.055em;font-weight:800;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid #dce5eb}
+.cost-item{padding:10px 0;border-bottom:1px solid #e8eef3}.cost-item:last-child{border-bottom:0}
+.cost-compact{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(130px,1fr) minmax(100px,.85fr) minmax(90px,.65fr);gap:13px;align-items:end}
+.cost-concept{align-self:center;font-weight:690;font-size:14px;line-height:1.3}.cost-concept small{display:block;margin-top:4px;font-weight:400}
+.cost-compact .field label{font-size:12px}.cost-compact .field input,.cost-compact .field select{min-height:39px;font-size:14px}
+.cost-amount{padding:8px 0;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;text-align:right}.cost-amount small{font-weight:400;display:block;font-size:12px}
+.cost-item .detail{border:0;margin:0;padding:6px 0 0}.cost-item .detail summary{font-size:12px}.cost-item .detail .grid{padding:12px;background:#f7fafb;border-radius:8px;margin:7px 0}
+.result-action{display:flex;gap:15px;align-items:center;justify-content:space-between;padding:20px;background:#14293d;color:white;border-radius:13px;margin:18px 0}.result-action h2{font-size:21px;margin:0 0 3px}.result-action p{margin:0;color:#c9dbe6;font-size:14px}
+.result-action button{background:#fff;color:#124c69;padding:14px 22px;border:0;font-size:15px;font-weight:800;flex-shrink:0}.result-action button:hover{background:#e4f2f6}
+.result-block{scroll-margin-top:90px;margin-top:25px}.result-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 16px}.result-head h2{font-size:25px;margin:0;letter-spacing:-.035em}.result-head p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.vertical-scroll{overflow-x:auto;padding:8px 0 3px}.vertical-chart{display:grid;align-items:stretch;gap:7px;min-width:650px;padding:0 6px;margin-top:4px}
+.vertical-concept{display:grid;grid-template-rows:50px 174px minmax(54px,auto);text-align:center;min-width:0}
+.chart-value{font-size:13px;font-weight:800;line-height:1.2;align-self:end;padding:0 0 8px;font-variant-numeric:tabular-nums}.chart-value small{display:block;margin-top:4px;font-weight:600;font-size:12px}
+.chart-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #a9bcca;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e6edf1 calc(25% - 1px),#e6edf1 25%)}
+.chart-stage i{display:block;width:68%;max-width:68px;border-radius:7px 7px 0 0;min-height:0}.chart-label{font-size:12px;font-weight:670;line-height:1.25;padding:9px 2px 0;overflow-wrap:anywhere}
+.chart-legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+.result-table{width:100%;border-collapse:collapse;font-size:14px}.result-table th,.result-table td{padding:10px 8px}.result-table th{font-size:13px}
+.scenario-chart .bar-track i{background:#ce7a2f}
+@media(max-width:1110px){.app{grid-template-columns:175px minmax(0,1fr)}main{padding:24px 18px}.step{padding:20px}.cost-compact{gap:8px;grid-template-columns:minmax(125px,1.3fr) minmax(125px,1fr) minmax(95px,.85fr) minmax(80px,.65fr)}}
+@media(max-width:720px){.app{display:block}main{padding:18px 12px}.step{padding:17px 14px;scroll-margin-top:66px}.step-head{gap:10px;margin-bottom:17px}.step-head h2{font-size:19px}.step-num{width:35px;height:35px;font-size:17px}.stepnav{overflow:auto;flex-wrap:nowrap}.stepnav button{min-width:114px;flex:none}.cost-compact{grid-template-columns:1fr 1fr;gap:9px}.cost-concept{grid-column:1/-1}.cost-amount{text-align:left;grid-column:1/-1;padding:0}.cost-item{padding:13px 0}.result-action{flex-wrap:wrap}.result-action button{width:100%}.panel{padding:16px}.guide-details{padding:0 10px}.result-head{flex-wrap:wrap}.vertical-chart{min-width:650px}}
+@media print{.stepnav,.step,.result-action,.form-only,.no-print,.guide-details,.heading,.modeNotice,#modeNotice{display:none!important}.result-block{margin:0}.result-block .panel{break-inside:avoid}.vertical-scroll{overflow:visible}.vertical-chart{min-width:0}.chart-stage i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.vertical-concept{grid-template-rows:42px 125px 55px}.chart-label,.chart-value{font-size:10px}.chart-value small{font-size:9px}}
+
+/* Progressive reveal and switches */
+.step-num{width:auto;min-width:68px;height:36px;font-size:14px;padding:0 10px;border-radius:8px;font-weight:800;white-space:nowrap}
+.step{padding:25px;animation:arrive .18s ease-out}
+@keyframes arrive{from{opacity:.85;transform:translateY(4px)}to{opacity:1;transform:none}}
+.step-head{align-items:flex-start}.step-head h2{font-size:22px}.step-head p{max-width:680px}
+.step-status{margin-top:15px;padding:12px 15px;background:#f3f7f9;border-left:3px solid #82a9bc;border-radius:6px;font-size:14px;color:#426170}
+.progress-mini{display:flex;align-items:center;gap:12px;margin:0 0 16px;color:#536b7b;font-size:13px;font-weight:650}
+.progress-track{height:7px;flex:1;max-width:250px;overflow:hidden;background:#dce8ee;border-radius:9px}.progress-track span{display:block;height:100%;background:#0b887c;border-radius:9px;transition:width .2s}
+.toggle-field{display:flex;gap:14px;align-items:center;justify-content:space-between;border:1px solid #d9e5eb;background:#f7fafc;padding:15px 16px;border-radius:10px;margin-bottom:14px}
+.toggle-field label{font-weight:750;font-size:15px;margin:0;color:#24485d;cursor:pointer}
+.toggle-field small{display:block;color:#5f7585;margin-top:3px;font-weight:400;font-size:13px}
+.switch{appearance:none;-webkit-appearance:none;width:47px!important;height:27px!important;min-height:27px!important;flex:none;display:block;position:relative;background:#a3b4bf!important;border:0!important;border-radius:25px!important;cursor:pointer;padding:0!important;margin:0}
+.switch:before{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;background:white;border-radius:50%;box-shadow:0 1px 4px #0002;transition:transform .16s}
+.switch:checked{background:#087d72!important}.switch:checked:before{transform:translateX(20px)}.switch:focus-visible{outline:3px solid #4a97bf}
+.cap-panel{padding:15px 17px;background:#f1f8f7;border:1px solid #cfe4df;border-radius:10px;margin-top:15px}
+.cap-panel h3{margin:0 0 8px;color:#19584f;font-size:15px}
+.cap-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:11px 0}
+.cap-metric{background:#fff;border:1px solid #d9e8e4;border-radius:8px;padding:12px 10px}.cap-metric small{font-size:12px;display:block}.cap-metric strong{font-size:18px;color:#225c52;font-variant-numeric:tabular-nums}.cap-metric .hint{font-size:12px}
+.benchmark{margin:9px 0 8px;padding:11px 14px;border:1px solid #d9e7e9;border-radius:9px;background:#f6faf9;font-size:13px;color:#345d59}
+.benchmark strong{color:#17594d}.benchmark .actions{margin-top:8px}.benchmark button{font-size:12px;padding:6px 9px}
+.bench-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #dfebe8;padding:7px 0;margin-top:5px}.bench-row b{font-variant-numeric:tabular-nums}
+.cond{margin-top:14px}.cond+.grid{margin-top:13px}.step .grid + .grid{margin-top:13px}
+.next-box{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#f0f6f7;border:1px solid #d7e7eb;padding:13px 15px;margin-top:18px;border-radius:8px;color:#35566a;font-size:14px}
+.result-action .step-num{background:#e1f0f6;color:#105577}
+@media(max-width:720px){.step{padding:17px 14px}.step-num{min-width:58px;height:32px;font-size:12px}.step-head h2{font-size:19px}.cap-metrics{grid-template-columns:1fr}.next-box{flex-wrap:wrap}.toggle-field{padding:12px}.cap-metric strong{font-size:17px}}
+/* Field-level validation, separate from informational notices. */
+.pending-field{color:var(--red)}
+.pending-field label{color:var(--red)!important;font-weight:750}
+.pending-field input:not([type="checkbox"]),.pending-field select{border:1.6px solid #bd3949!important;background:#fff7f7;box-shadow:0 0 0 2px #a52a3710}
+.pending-field input[type="checkbox"]{outline:2px solid #bd3949;outline-offset:2px}
+.pending-text{font-size:12px;line-height:1.4;color:var(--red);font-weight:650;margin-top:5px;grid-column:1/-1}
+.inlinecheck.pending-field,.toggle-field.pending-field{flex-wrap:wrap}
+.inlinecheck.pending-field .pending-text,.toggle-field.pending-field .pending-text{width:100%}
+.pending-step-count{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:5px;color:var(--red);background:var(--redbg);font-size:12px;font-weight:750}
+.cost-item.pending-row{border-left:3px solid #bd3949;background:#fff9f9;padding:10px 12px;border-radius:5px}
+.pending-row .cost-amount{color:var(--red)}
+details.pending-detail>summary{color:var(--red)!important}
+.pending-action{outline:2px solid #bd3949;outline-offset:2px}
+.pending-checklist{background:#fff4f3;border:1px solid #e7abb1;border-left:4px solid #bd3949;border-radius:10px;padding:17px 18px;margin:14px 0 18px;color:#7e2330}
+.pending-checklist>strong{font-size:17px}
+.pending-checklist>p{margin:6px 0 12px;font-size:13px}
+.pending-group{margin-top:12px}
+.pending-group h3{font-size:13px;margin:0 0 5px;color:#7e2330;font-weight:800}
+.pending-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #efd3d5;font-size:13px}
+.pending-entry>span{flex:1;min-width:0}
+.pending-fix{flex:none!important;color:#932735!important;background:white!important;border:1px solid #d7a0a7!important;font-size:12px!important;padding:7px 10px!important}
+.pending-fix:hover{background:#ffe4e5!important}
+@media(max-width:480px){.pending-entry{align-items:flex-start}.pending-checklist{padding:13px}.pending-fix{white-space:normal;max-width:90px}.cost-item.pending-row{padding:9px 7px}}
+/* Three automatic scenarios and reference details. */
+.market-scenarios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.market-scenario{border:1px solid var(--line);border-top:4px solid #307f68;border-radius:10px;padding:15px;background:#f7fbfa;min-width:0}
+.market-scenario.base{border-color:#b7d1dc;border-top-color:#176e91;background:#f3f9fb}
+.market-scenario.high{border-top-color:#bf622c;background:#fff7ef}
+.market-scenario small{font-size:13px;color:var(--muted);font-weight:700}
+.market-scenario>strong{display:block;font-size:clamp(19px,2.2vw,27px);font-variant-numeric:tabular-nums;margin:7px 0;letter-spacing:-.03em;overflow-wrap:anywhere}
+.market-scenario>span{font-size:13px;display:block;color:var(--muted)}
+.scenario-breakdown{display:grid;grid-template-columns:1fr auto;gap:6px 9px;align-items:center;border-top:1px solid #d5e2e6;margin-top:12px;padding-top:12px;font-size:12px}
+.scenario-breakdown b{text-align:right}
+.market-ref{white-space:normal!important;min-width:270px;line-height:1.4}
+.market-ref .small{margin-top:5px}
+.coverage-cell{color:#92521c;font-weight:700}
+@media(max-width:800px){.market-scenarios{grid-template-columns:1fr}.market-scenario>strong{font-size:25px}}
+
+/* Cost chain: one horizontal row, with stable stage colors and honest partial states. */
+.result-flow-panel{padding:23px 20px}
+.flow-headline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.flow-selector{display:flex;gap:4px;background:#eef3f6;padding:4px;border-radius:9px}
+.flow-selector button{border:0;background:transparent;font-size:13px;padding:8px 12px}
+.flow-selector button[aria-pressed=true]{background:white;color:#0e4b66;box-shadow:0 1px 5px #20384924}
+.process-scroll{overflow-x:auto;padding:8px 0 12px;scrollbar-color:#8aa6b8 #e8eef1}
+/* Integrated comparable cost chart */
+.cost-chart-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}
+.cost-chart-heading h2{font-size:clamp(19px,2vw,25px);margin:0 0 4px;color:#17384a}.cost-chart-heading p{color:var(--muted);margin:0}
+.logistics-art{display:block;width:min(34%,315px);height:auto;max-height:112px;object-fit:contain;flex-shrink:0;border-radius:8px}
+.fx-line{font-size:12px;color:#4c6676;padding:8px 1px 0;border-top:1px solid #dfe8ee}
+.cost-chart-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 0 0}
+.cost-chart-toolbar b{display:block;font-size:16px;color:#24465a}.cost-chart-toolbar small{display:block;color:#627683;font-size:12px;margin-top:3px}
+.cost-scroll{padding-top:48px;padding-bottom:5px}.cost-plot-layout{min-width:940px;display:grid;grid-template-columns:60px 1fr;gap:0;--plot-height:238px;--label-height:66px}
+.cost-axis{position:relative;height:var(--plot-height)}.cost-axis-ticks{height:100%;position:relative}.cost-axis-tick{position:absolute;right:0;width:100%;border:0}.cost-axis-tick span{position:absolute;top:0;transform:translateY(-50%);right:8px;font-size:11px;color:#647987;font-variant-numeric:tabular-nums}
+.cost-chart{position:relative}.cost-grid-lines{position:absolute;top:0;left:0;right:0;height:var(--plot-height);pointer-events:none}
+.cost-grid-lines i{position:absolute;left:0;right:0;border-top:1px dashed #d9e4eb}.cost-grid-lines i:first-child{border-top:2px solid #9eb0bd}
+.cost-columns{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0}
+.cost-column{min-width:0;text-align:center;display:flex;flex-direction:column}
+.cost-column-plot{height:var(--plot-height);position:relative}
+.cost-bar{background:var(--bar-color);position:absolute;left:27%;width:46%;height:var(--bar-height);bottom:0;border-radius:6px 6px 0 0;box-shadow:inset 0 2px 0 #ffffff30;display:block}
+.cost-bar.positive{min-height:2px}
+.cost-value{position:absolute;bottom:calc(var(--bar-height) + 8px);left:0;right:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:end;min-height:28px;font-size:12px;line-height:1.2;white-space:nowrap;z-index:2;font-variant-numeric:tabular-nums}
+.cost-value b{font-weight:800;color:#233d4c;background:#fff;padding:1px 3px;border-radius:3px;letter-spacing:-.02em}.cost-value small{color:#59707d;font-weight:600;background:#fff;padding:1px 3px;border-radius:3px;font-size:10px}.cost-value.not-estimated b{color:#a13b2c}
+.cost-column-label{padding:9px 4px 7px;height:var(--label-height);display:flex;align-items:flex-start;justify-content:center;font-size:13px;line-height:1.18;font-weight:650;color:#344f60;overflow-wrap:anywhere}
+.cost-groups{display:grid;grid-template-columns:1fr repeat(4,2fr);text-align:center;border-top:1px solid #e1e9ed}
+.cost-groups span{font-size:12px;font-weight:700;padding:9px 2px;line-height:1.15;border-right:1px solid #d7e2e8;background:#eff5f8;color:#506573}
+.cost-groups span:nth-child(2){background:#fff4df;color:#875917}.cost-groups span:nth-child(3){background:#e1f4ef;color:#176b61}.cost-groups span:nth-child(4){background:#f0e9f9;color:#68438a}.cost-groups span:nth-child(5){background:#fbeaf0;color:#9b405e;border-right:0}
+.cost-formula-table{width:100%;table-layout:fixed;border-collapse:collapse;border-spacing:0;margin:12px 0 0;text-align:left;line-height:1.3;font-size:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cost-formula-table caption{text-align:left;font-weight:750;font-size:14px;color:#294858;padding:0 0 7px}
+.cost-formula-table caption span{font-weight:500;color:#647987;font-size:11px;margin-left:8px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.cost-formula-table td{vertical-align:top;padding:8px 6px;border:1px solid #dfe7eb;border-top:3px solid var(--concept-color);background:color-mix(in srgb,var(--concept-color) 5%,white)}
+.cost-formula-table tbody tr:last-child td{border-bottom:1px solid #dfe7eb}
+.formula-rule{display:block;font-size:12px;line-height:1.2;color:#234653;min-height:43px;margin-bottom:6px}
+.formula-expression{display:block;white-space:pre-line;color:#435d6a;line-height:1.35}
+.formula-result{display:block;margin-top:7px;font-weight:750;color:#243e4b;border-top:1px solid #dce4e9;padding-top:5px}
+@media print{.cost-formula-table{font-size:8px;line-height:1.18;margin-top:5px}.cost-formula-table caption{font-size:10px}.cost-formula-table caption span{font-size:8px}.cost-formula-table td{padding:4px 3px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.formula-rule{font-size:8.5px;min-height:30px;margin-bottom:3px}.formula-expression{line-height:1.2}.formula-result{margin-top:4px;padding-top:3px}}
+.cost-chart-insights{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:12px 0;border-top:1px solid #e1e9ed;margin-top:10px}.cost-chart-insights>div{display:flex;flex-direction:column;gap:4px}.cost-chart-insights strong{font-size:12px;color:#506876}.cost-chart-insights span{font-size:16px;font-weight:750;color:#193f4e}.cost-chart-insights small{font-size:12px;color:#5a6f7b}.cost-chart-foot{margin:0}
+.agreement-note{padding:12px 14px;background:#f5f7f8;border:1px solid #d9e2e7;border-left:4px solid #8198a6;border-radius:9px;display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.agreement-note.identified{background:#edf7f2;border-color:#c8e3d7;border-left-color:#16836e}.agreement-note strong{font-size:14px}.agreement-note span{font-size:13px;color:#465f6c}
+.totals-breakdown,.scenario-table{width:100%;border-collapse:collapse;font-size:13px}.totals-highlight{background:#eef5f7;font-weight:750}
+@media(max-width:850px){.cost-chart-heading{align-items:flex-start}.cost-chart-heading p{font-size:13px}.logistics-art{width:34%}.cost-chart-insights{grid-template-columns:1fr}.cost-plot-layout{--plot-height:220px;min-width:940px}}
+@media(max-width:480px){.cost-chart-heading{flex-direction:column;gap:6px}.logistics-art{width:100%;max-height:100px}.cost-chart-toolbar{align-items:flex-start;flex-wrap:wrap}.totals-breakdown th,.totals-breakdown td{padding:8px 4px;font-size:11px}}
+@media print{.cost-scroll{overflow:visible;padding-top:38px}.cost-plot-layout{min-width:0;grid-template-columns:34px 1fr;--plot-height:145px;--label-height:52px}.cost-column-label,.cost-value,.cost-groups span{font-size:9px}.cost-value small,.cost-axis-tick span{font-size:8px}.cost-bar,.cost-groups span{print-color-adjust:exact;-webkit-print-color-adjust:exact}.logistics-art{width:36%;max-height:80px}.cost-chart-insights{font-size:10px}.cost-chart-heading{margin-bottom:8px}}
+
+.historical-panel .panel-head{margin-bottom:12px}.hist-series{padding:14px 0 6px}.hist-series+.hist-series{border-top:1px solid #e2e9ed;margin-top:12px}.hist-series h3{font-size:16px;margin:0 0 4px;color:#234653}.hist-series p{margin:3px 0 10px}.hist-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #dbe7e7;border-radius:9px;overflow:hidden;margin:12px 0;background:#f3f8f7}.hist-stats div{padding:12px 14px;display:flex;flex-direction:column;gap:3px;border-right:1px solid #dbe7e7}.hist-stats div:last-child{border:0}.hist-stats span{color:#506d73;font-size:12px}.hist-stats strong{color:#174c4b;font-size:19px;font-variant-numeric:tabular-nums}.history-scroll{overflow-x:auto;scrollbar-color:#a1b4bc #eff4f5}.history-plot{display:block;min-width:840px;width:100%;height:auto}.hist-axis,.hist-month,.hist-value,.hist-missing{font-family:inherit;font-variant-numeric:tabular-nums}.hist-axis{font-size:12px;fill:#637580}.hist-month{font-size:13px;fill:#365362;font-weight:650}.hist-value{font-size:13px;fill:#253f4f;font-weight:750;paint-order:stroke;stroke:white;stroke-width:5px;stroke-linejoin:round}.hist-missing{font-size:12px;fill:#9c5a49}.hist-legend{display:flex;flex-wrap:wrap;gap:17px;margin:2px 0 10px;font-size:12px;color:#536d7a}.hist-legend span{display:inline-flex;gap:7px;align-items:center}.hist-legend span:before{content:"";width:20px;border-top:3px solid var(--hist-color)}.hist-legend .hist-average:before{border-top:2px dashed #969ea7}.hist-context{background:#eff5f6;border-left:3px solid #7a9ca6;padding:9px 12px;font-size:13px;color:#3e5966}.hist-scope{border-top:1px solid #e1e9ee;padding-top:10px;margin:8px 0 0}.text-button{border:0;padding:0;background:transparent;color:#145972;text-decoration:underline;font:inherit}.hist-series details{font-size:13px;margin-top:7px}.hist-series details summary{color:#28586b;font-weight:650;cursor:pointer}.capacity-date-field{max-width:245px;margin-bottom:12px}.capacity-value{display:grid;grid-template-columns:1fr 2fr;gap:18px;padding:14px;background:#f5f8f7;border:1px solid #dce8e4;border-radius:9px}.capacity-value>div:first-child{display:flex;flex-direction:column;gap:4px}.capacity-value strong{font-size:27px;color:#106e62}.capacity-value span,.capacity-value b{font-weight:700;font-size:13px;color:#2d4c59}.capacity-value small{font-size:12px;color:#58707a}.capacity-explain p{font-size:13px;margin:4px 0;color:#435e6b}.capacity-explain a{font-size:12px}.email-export{display:flex;gap:10px;align-items:flex-end;margin:16px 0 0;border-top:1px solid #dbe5e9;padding-top:15px}.email-export .field{max-width:340px;flex:1}.email-export button{min-height:40px}
+@media(max-width:640px){.hist-stats{grid-template-columns:1fr 1fr}.hist-stats div:nth-child(2){border-right:0}.hist-stats div:nth-child(-n+2){border-bottom:1px solid #dbe7e7}.hist-stats div{padding:10px}.capacity-value{grid-template-columns:1fr}.email-export{flex-direction:column;align-items:stretch}.email-export .field{max-width:none}}
+@media print{.history-scroll{overflow:visible}.history-plot{min-width:0}.hist-stats strong{font-size:14px}.hist-stats div{padding:6px}.historical-panel,.capacity-value{break-inside:avoid}.hist-stats,.capacity-value{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.evidence-panel{border:1px solid #d6e2e8;border-radius:11px;padding:17px;margin:0 0 16px;background:#fff}
+.evidence-panel h3{font-size:17px;margin:0 0 4px}.evidence-panel p{margin:5px 0}
+.evidence-status{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.evidence-tag{background:#fff1d9;border:1px solid #ebd4a4;color:#684515;padding:6px 9px;font-weight:750;font-size:13px;border-radius:6px}
+.evidence-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.evidence-metrics div{background:#f4f8fa;border:1px solid #e3ecf1;border-radius:8px;padding:11px;font-size:13px;color:#455f6e}
+.evidence-metrics strong{display:block;font-size:18px;line-height:1.25;color:#17394a;margin-bottom:3px}
+.reference-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.reference-card{border-left:4px solid #8f5dab;background:#f7f2fa;padding:12px;border-radius:7px;font-size:13px}
+.reference-card:nth-child(2){border-left-color:#1f8c74;background:#eaf7f2}
+.reference-card strong{display:block;margin:4px 0;font-size:17px;color:#203a48;font-variant-numeric:tabular-nums}
+.reference-card p{font-size:13px;color:#415764}
+.source-arithmetic{font-size:13px;font-weight:700;color:#244e60;margin:5px 0}
+.reference-note{border-left:3px solid #d09b36;background:#fff8e8;padding:9px 12px;margin-top:10px;color:#61461b;font-size:13px}
+.result-table th,.result-table td{font-size:13px}
+@media(max-width:800px){.process-chain{grid-template-columns:repeat(6,164px);min-width:1059px}.result-flow-panel{padding:16px 13px}.process-title{min-height:34px}.process-amount{font-size:20px}.process-scroll{padding-bottom:14px}.evidence-metrics{grid-template-columns:1fr}.reference-comparison{grid-template-columns:1fr}.evidence-panel{padding:14px}}
+@media print{.process-scroll{overflow:visible}.process-chain{min-width:0;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.process-card{padding:6px;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.process-card:not(:last-child)::after{display:none}.process-title,.process-item,.process-item b,.process-foot,.process-sub{font-size:9px}.process-amount{font-size:12px}.flow-selector,.process-explain{display:none}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/#herramientas" aria-label="Ir al sitio personal"><span class="brandmark">JCM</span><span>Supply Chain Lab</span></a>
+  <div class="barline"></div><div class="topname">Costeo Importación</div>
+  <div class="toplinks"><span class="version">Versión beta</span><a href="/#herramientas">Volver al sitio</a></div>
+</header>
+<div class="app">
+<aside class="sidebar" aria-label="Secciones de la herramienta">
+  <div class="navtitle">Herramienta COMEX</div>
+  <button class="navbtn active" data-nav="form">Simular importación</button>
+  <button class="navbtn" data-nav="sources">Fuentes y criterios</button>
+  <div class="sidefoot"><div class="strong">Estimación referencial</div><p>Procesamiento local. No se envían direcciones, cotizaciones ni documentos a terceros.</p><p id="localState">Guardado local habilitado.</p></div>
+</aside>
+<main id="main">
+  <div class="heading"><div><h1>Costeo de importación</h1><p id="subtitle">Completa los pasos y genera una estimación de tus costos.</p></div>
+    <div class="actions"><button id="newBtn">Nueva importación</button><button id="demoBtn">Cargar ejemplo</button></div>
+  </div>
+  <div id="modeNotice" class="modeNotice"></div>
+  <div id="view" tabindex="-1"></div>
+  <footer class="foot">JCM Supply Chain Lab · Herramienta educativa de estimación. No constituye una cotización, clasificación arancelaria ni validación aduanera oficial. <a href="/#herramientas">Javier Cortés Mac Evoy</a>.</footer>
+</main>
+</div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script src="din-data.js?v=14"></script>
+<script src="din-model.js?v=14"></script>
+<script src="market.js?v=14"></script>
+<script src="din-sync.js?v=14"></script>
+<script id="engine">
+"use strict";
+const VERSION=1;
+const MODES={air:"Aéreo",fcl:"Marítimo FCL",lcl:"Marítimo LCL",road:"Terrestre internacional",courier:"Courier"};
+const TERMS=["EXW","FCA","FAS","FOB","CFR","CIF","CPT","CIP","DAP","DPU","DDP"];
+const TERM_NAMES={EXW:"En fábrica",FCA:"Franco transportista",FAS:"Franco al costado del buque",FOB:"Franco a bordo",CFR:"Costo y flete",CIF:"Costo, seguro y flete",CPT:"Transporte pagado hasta",CIP:"Transporte y seguro pagados hasta",DAP:"Entregado en lugar",DPU:"Entregado en lugar descargado",DDP:"Entregado con derechos pagados"};
+const LOADS={general:"General",temp:"Temperatura controlada 15–25 °C"};
+const ALLOC={add:"Comprador · adicional",included:"Proveedor · incluido",exclude:"No aplica",unknown:"Por definir"};
+const SOURCE={market:"Referencia publicada",manual:"Personalizado",quote:"Cotizado",official:"Oficial",historical:"Histórico",demo:"Demostración",pending:"Pendiente"};
+const BASE={fixed:"Por servicio",originKm:"Por km origen",destKm:"Por km destino",grossKg:"Por kg bruto",chargeKg:"Por kg cobrable",m3:"Por m³",wm:"Por W/M contractual",container:"Por contenedor",pct:"% factura"};
+const CONTAINERS={
+ "20":{name:"20 pies estándar (Dry)",volume:33.2,payload:28130,gross:30480,url:"https://www.hapag-lloyd.com/es/services-information/cargo-fleet/container/20-standard.html"},
+ "40":{name:"40 pies estándar (Dry)",volume:67.7,payload:28750,gross:32500,url:"https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/40-standard.html"},
+ "40HC":{name:"40 pies High Cube (Dry)",volume:76.3,payload:28600,gross:32500,url:"https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/40-standard-high-cube.html"},
+ "20R":{name:"20 pies Reefer",volume:28.1,payload:29140,gross:32000,url:"https://www.hapag-lloyd.com/es/services-information/cargo-fleet/container/20-reefer.html"},
+ "40RH":{name:"40 pies Reefer High Cube",volume:67.7,payload:29580,gross:34000,url:"https://www.hapag-lloyd.com/es/services-information/cargo-fleet/container/40-reefer-high-cube.html"}
+};
+const PICKUP_QUOTE_URL="https://www.maersk.com/es-mx/support/faqs/intermodal-transport-quote";
+const PICKUP_BENCH_URL="https://www.iru.org/intelligence/strategic/documents/european-road-freight-rate-development-benchmark-q3-2026";
+const CUR=["USD","CLP","EUR","GBP","CNY","BRL","MXN","ARS","JPY","INR","CAD","CHF","AUD","OTRA"];
+const CORE=[
+ ["export","Despacho aduanero exportación","origin","fixed",1],
+ ["originTerminal","Terminal de salida y documentación","origin","fixed",1],
+ ["freight","Flete internacional","international","chargeKg",1],
+ ["insurance","Seguro de transporte","international","fixed",1],
+ ["destTerminal","Manipulación terminal de llegada","destination","fixed",0],
+ ["broker","Agente de aduanas / despacho","destination","fixed",0],
+ ["unload","Descarga en destino final","delivery","fixed",0]
+];
+const GC={origin:"Origen",international:"Transporte internacional",destination:"Destino y aduana",delivery:"Descarga final",other:"Otros gastos"};
+const deep=x=>JSON.parse(JSON.stringify(x));
+const finite=x=>x!==null&&x!==""&&Number.isFinite(Number(x));
+const nonneg=x=>finite(x)&&Number(x)>=0;
+const num=x=>nonneg(x)?Number(x):0;
+const normalize=x=>String(x??"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+const money=(x,c="USD",d=2)=>Number.isFinite(x)?new Intl.NumberFormat("es-CL",{style:"currency",currency:c==="OTRA"?"USD":c,minimumFractionDigits:c==="CLP"?0:d,maximumFractionDigits:c==="CLP"?0:d}).format(x):"—";
+const usd=x=>Number.isFinite(x)?"USD "+new Intl.NumberFormat("es-CL",{minimumFractionDigits:2,maximumFractionDigits:2}).format(x):"—";
+const cents=x=>Number.isFinite(x)?Math.round((x+Number.EPSILON)*100)/100:null;
+const fmt=(x,d=2)=>Number.isFinite(x)?new Intl.NumberFormat("es-CL",{maximumFractionDigits:d,minimumFractionDigits:0}).format(x):"—";
+const esc=x=>String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function uid(){return Math.random().toString(36).slice(2,11)}
+function today(){return new Date().toISOString().slice(0,10)}
+function lastMonth(){return new Date().toISOString().slice(0,7)}
+function allocDefaults(term,place=defaultPlace(term)){
+ place=defaultPlace(term);
+ const inc=new Set(),exc=new Set();
+ if(term==="EXW"){} 
+ if(term==="FCA"){inc.add("export");if(place==="originTerminal")inc.add("pickup")}
+ if(term==="FAS"){["pickup","export"].forEach(x=>inc.add(x))}
+ if(["FOB","CFR","CIF"].includes(term)){["pickup","export","originTerminal"].forEach(x=>inc.add(x))}
+ if(["CFR","CIF","CPT","CIP","DAP","DPU","DDP"].includes(term))["pickup","export","originTerminal","freight"].forEach(x=>inc.add(x));
+ if(["CIF","CIP","DAP","DPU","DDP"].includes(term))inc.add("insurance");
+ // D terms allocate the contracted transport to the named destination, but insurance is not compulsory.
+ if(["DAP","DPU","DDP"].includes(term)){["destTerminal"].forEach(x=>inc.add(x));if(place==="final")inc.add("destTransport");if(term==="DPU"&&place==="final")inc.add("unload")}
+ if(["CPT","CIP"].includes(term)&&place==="final"){inc.add("destTransport");inc.add("destTerminal")}
+ if(term==="DDP")inc.add("broker");
+ return Object.fromEntries(CORE.map(([id])=>[id,inc.has(id)?"included":exc.has(id)?"exclude":"add"]));
+}
+function allowedPlaces(term){
+ if(term==="EXW")return [["supplier","Instalaciones del proveedor"]];
+ if(term==="FCA")return [["supplier","Instalaciones del proveedor"],["originTerminal","Terminal / transportista en origen"]];
+ if(["FAS","FOB"].includes(term))return [["originTerminal","Puerto de embarque pactado"]];
+ if(["CFR","CIF"].includes(term))return [["destTerminal","Puerto de destino pactado"]];
+ return [["destTerminal","Terminal de destino pactado"],["final","Dirección final pactada"]];
+}
+function defaultPlace(term){return allowedPlaces(term)[0][0]}
+function validMode(term,mode){return !["FAS","FOB","CFR","CIF"].includes(term)||["fcl","lcl"].includes(mode)}
+function defaultBasis(mode){return ({air:"chargeKg",fcl:"container",lcl:"wm",road:"fixed",courier:"chargeKg"})[mode]||"fixed"}
+function blankRows(s){
+ const a=allocDefaults(s.term,s.place);
+ return CORE.map(([id,name,group,basis,pre])=>({id,name,group,basis:id==="freight"?defaultBasis(s.mode):basis,pre:!!pre,alloc:a[id],rate:null,currency:"USD",source:"pending",ref:"",asof:"",note:""}));
+}
+function makeBlank(){
+ let s={schema:VERSION,demo:false,name:"Nueva importación",date:today(),buyer:"empresa",term:"FCA",place:"supplier",rulesSignature:"FCA|supplier",named:"",mode:"",load:"",fullContainer:false,containerDetails:false,logisticsProceed:false,taxProceed:false,qualified:false,lclApproved:false,originCountry:"",shipCountry:"",destinationCountry:"",originAddress:"",originTerminal:"",destinationTerminal:"",destinationAddress:"",originKm:null,destKm:null,grossKg:null,volume:null,divisor:6000,wmTon:1000,containers:1,containerType:"",transit:null,invoiceCurrency:"USD",fx:{USD:1},customsClp:null,invoiceTotal:null,customs:{cif:null,applyDuty:true,duty:null,vat:null,specific:0,confirmed:false,vatRecover:false,taxPay:"auto",localRecover:0},rows:[],historyWindow:6,historyChoice:"period",historyBasis:"auto"};
+ s.rows=blankRows(s);
+ s.rows.forEach(r=>r.basis="fixed");
+ return s;
+}
+function makeDemo(){
+ let s=makeBlank();
+ Object.assign(s,{demo:true,name:"Ejemplo | Importación aérea farmacéutica",term:"EXW",place:"supplier",rulesSignature:"EXW|supplier",mode:"air",load:"temp",fullContainer:false,originCountry:"DE",shipCountry:"DE",destinationCountry:"CL",originTerminal:"FRA",destinationTerminal:"SCL",grossKg:500,volume:2.4,invoiceCurrency:"USD",invoiceTotal:25000});
+ Object.assign(s.customs,{duty:6,vat:19,applyDuty:true});s.rows=blankRows(s);return s;
+}
+function migrateState(s){
+ if(typeof s.destinationCountry!=="string")s.destinationCountry="CL";
+ if(typeof s.customs.applyDuty!=="boolean")s.customs.applyDuty=true;
+ if(!Object.hasOwn(s,"invoiceTotal")){
+   const goods=Array.isArray(s.goods)?s.goods:[];
+   const valid=goods.length&&goods.every(g=>nonneg(g.qty)&&nonneg(g.price));
+   s.invoiceTotal=valid?goods.reduce((n,g)=>n+Number(g.qty)*Number(g.price),0):null;
+   const totalQty=goods.length&&goods.every(g=>nonneg(g.qty))?goods.reduce((n,g)=>n+Number(g.qty),0):null;
+   s.rows.forEach(r=>{if(r.basis==="unit"){r.rate=nonneg(r.rate)&&totalQty!==null?Number(r.rate)*totalQty:null;r.basis="fixed";r.note=(r.note?r.note+" · ":"")+"Importe convertido desde la tarifa por unidad de la versión anterior."}});
+   if(goods.length)s.legacyGoods=deep(goods);
+   delete s.goods;
+   if(!s.demo&&!s.originCountry&&s.invoiceTotal===null&&!s.rows.some(r=>nonneg(r.rate))){
+     s.destinationCountry="";s.mode="";s.load="";s.containerType="";s.customs.duty=null;s.customs.vat=null;
+   }
+ }
+ const retired=s.rows.filter(r=>["pickup","destTransport"].includes(r.id));
+ if(retired.length){s.legacyExcludedTransfers=(s.legacyExcludedTransfers||[]).concat(deep(retired));s.rows=s.rows.filter(r=>!["pickup","destTransport"].includes(r.id));}
+ s.fullContainer=s.mode==="fcl";
+ if(typeof s.containerDetails!=="boolean")s.containerDetails=s.mode==="fcl"&&(nonneg(s.grossKg)||nonneg(s.volume));
+ if(typeof s.logisticsProceed!=="boolean")s.logisticsProceed=false;if(typeof s.taxProceed!=="boolean")s.taxProceed=false;
+ s.date=today();s.place=defaultPlace(s.term);s.named="";s.customs.specific=0;s.customs.vatRecover=false;s.customs.localRecover=0;s.customs.confirmed=false;
+ return s;
+}
+function cargoKnown(s){return s.mode!=="fcl"||s.containerDetails===true}
+function containerReady(s){return s.mode!=="fcl"||(!!CONTAINERS[s.containerType]&&Number.isInteger(Number(s.containers))&&Number(s.containers)>0)}
+function cargoReady(s){return !!MODES[s.mode]&&!!LOADS[s.load]&&containerReady(s)}
+function capacityIssues(s){
+ const c=CONTAINERS[s.containerType],n=Number(s.containers);
+ if(s.mode!=="fcl"||!s.containerDetails||!c||!Number.isInteger(n)||n<=0)return [];
+ const errs=[];
+ if(nonneg(s.grossKg)&&Number(s.grossKg)>n*c.payload)errs.push("Peso de la carga superior a la capacidad máxima nominal de los contenedores.");
+ if(nonneg(s.volume)&&Number(s.volume)>n*c.volume)errs.push("Volumen de la carga superior a la capacidad nominal de los contenedores.");
+ return errs;
+}
+const CL_TRADE_AGREEMENTS=Object.fromEntries([
+ ["AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE","Acuerdo comercial Chile–Unión Europea"],
+ ["IS LI NO CH","Chile–EFTA"],["CR SV GT HN NI","Chile–Centroamérica"],
+ ["NZ SG BN","P4 / acuerdos Asia-Pacífico"],["AR BR PY UY","Acuerdo de complementación económica / Mercosur"],
+ ["AU","Chile–Australia"],["BO","Chile–Bolivia"],["CA","Chile–Canadá"],["CN","Chile–China"],["CO","Chile–Colombia"],
+ ["KR","Chile–Corea del Sur"],["CU","Chile–Cuba"],["EC","Chile–Ecuador"],["US","Chile–Estados Unidos"],
+ ["AE","Chile–Emiratos Árabes Unidos"],["HK","Chile–Hong Kong"],["IN","Chile–India"],["ID","Chile–Indonesia"],
+ ["JP","Chile–Japón"],["MY","Chile–Malasia"],["MX","Chile–México"],["PA","Chile–Panamá"],["PE","Chile–Perú"],
+ ["GB","Chile–Reino Unido"],["TH","Chile–Tailandia"],["TR","Chile–Türkiye"],["VE","Chile–Venezuela"],["VN","Chile–Vietnam"]
+].flatMap(([codes,agreement])=>codes.split(" ").map(code=>[code,agreement])));
+function agreementFor(s){return s.destinationCountry==="CL"?CL_TRADE_AGREEMENTS[s.originCountry]||null:null}
+function effectiveDuty(s){return s.customs.applyDuty===false?0:s.customs.duty}
+function rateUSD(s,c){return MARKET_FX[c]??null;}
+function units(s,b){
+ const kg=cargoKnown(s)&&nonneg(s.grossKg)?Number(s.grossKg):null,v=cargoKnown(s)&&nonneg(s.volume)?Number(s.volume):null;
+ switch(b){
+   case"fixed":return 1;
+   case"originKm":return nonneg(s.originKm)?Number(s.originKm):null;
+   case"destKm":return nonneg(s.destKm)?Number(s.destKm):null;
+   case"grossKg":return kg;
+   case"chargeKg":return kg!==null&&v!==null&&finite(s.divisor)&&s.divisor>0?Math.max(kg,v*1000000/Number(s.divisor)):null;
+   case"m3":return v;
+   case"wm":return kg!==null&&v!==null&&finite(s.wmTon)&&s.wmTon>0?Math.max(v,kg/s.wmTon):null;
+   case"container":return s.mode==="fcl"&&containerReady(s)?Number(s.containers):null;
+   case"pct":{const total=invoice(s);return total===null?null:total/100;}
+   default:return null;
+ }
+}
+function invoice(s){const fx=rateUSD(s,s.invoiceCurrency);return fx===null||!nonneg(s.invoiceTotal)?null:cents(Number(s.invoiceTotal)*fx)}
+function rowCost(s,r){if(r.alloc==="exclude")return 0;let u=units(s,r.basis),fx=rateUSD(s,r.currency);if(r.basis==="pct")fx=1;if(u===null||fx===null||!nonneg(r.rate))return null;return Number(r.rate)*u*fx}
+function calc(s,variant=1,ds=typeof dataset==="undefined"?[]:dataset){
+ const issues=[],problems=[],coverage=[],warnings=[],knownRows=[];
+ const issue=(step,path,message)=>{issues.push({step,path,message,row:null});problems.push(message)};
+ const gap=(name,message)=>{coverage.push({name,message});problems.push(name+": "+message)};
+ const from=s.shipCountry||s.originCountry;
+ if(!s.originCountry)issue(1,"originCountry","Selecciona el país de origen de la mercancía.");
+ if(!s.destinationCountry)issue(1,"destinationCountry","Selecciona el país de destino.");
+ if(s.originCountry&&s.destinationCountry===from)issue(1,"destinationCountry","El país de embarque y el de destino deben ser distintos.");
+ if(!MODES[s.mode])issue(2,"mode","Selecciona una modalidad de transporte o activa contenedor completo.");
+ if(!LOADS[s.load])issue(2,"load","Selecciona el tipo de carga.");
+ if(s.mode==="fcl"){
+   if(!CONTAINERS[s.containerType])issue(2,"containerType","Selecciona el tipo de contenedor.");
+   if(!Number.isInteger(Number(s.containers))||Number(s.containers)<=0)issue(2,"containers","Ingresa una cantidad entera positiva de contenedores.");
+   for(const msg of capacityIssues(s))issue(2,msg.startsWith("Peso")?"grossKg":"volume",msg);
+   if(!s.containerDetails||!nonneg(s.grossKg)||!nonneg(s.volume))warnings.push("FCL: no se verifica ocupación efectiva. Verifica placa CSC y restricciones viales.");
+ }else if(["air","lcl","courier"].includes(s.mode)){
+   if(!nonneg(s.grossKg)||Number(s.grossKg)<=0)issue(2,"grossKg","Ingresa el peso bruto total para calcular la unidad facturable.");
+   if(!nonneg(s.volume)||Number(s.volume)<=0)issue(2,"volume","Ingresa el volumen total para calcular la unidad facturable.");
+   if(["air","courier"].includes(s.mode)&&!(finite(s.divisor)&&s.divisor>0))issue(2,"divisor","El divisor volumétrico debe ser positivo.");
+   if(s.mode==="lcl"&&!(finite(s.wmTon)&&s.wmTon>0))issue(2,"wmTon","El factor peso/medida debe ser positivo.");
+ }
+ if(s.load==="temp"){
+   if(!s.qualified)warnings.push("No se ha confirmado una solución térmica calificada; una estimación no acredita la cadena de temperatura.");
+   if(s.mode==="lcl"&&!s.lclApproved)warnings.push("Consolidación especializada LCL no confirmada; se estima el servicio general, sin acondicionamiento térmico.");
+   if(s.mode==="fcl"&&dryEquipment(s))warnings.push("El equipo seco no proporciona control activo de temperatura: el flete presupuestado excluye acondicionamiento térmico. Verifica el embalaje calificado o selecciona reefer.");
+ }
+ const inv=invoice(s),ar=effectiveDuty(s),vatRate=s.customs.vat,other=0;
+ if(!nonneg(s.invoiceTotal))issue(3,"invoiceTotal","Ingresa el valor total de la mercancía.");
+ if(rateUSD(s,s.invoiceCurrency)===null)issue(3,"invoiceCurrency","Moneda sin paridad incorporada. Selecciona una moneda disponible.");
+ if(!validMode(s.term,s.mode))issue(3,"term","Selecciona un Incoterm compatible con la modalidad.");
+ if(s.term!=="DDP"&&(!nonneg(ar)||Number(ar)>100))issue(4,"customs.duty","Ingresa una tasa ad valorem válida entre 0 y 100%.");
+ if(s.term!=="DDP"&&(!nonneg(vatRate)||Number(vatRate)>100))issue(4,"customs.vat","Ingresa una tasa IVA/impuesto entre 0 y 100%.");
+ const rules=allocDefaults(s.term,s.place),routeReady=!!from&&!!s.destinationCountry&&from!==s.destinationCountry&&cargoReady(s);
+ const needsCif=s.term==="DDP",deliveryCif=["DAP","DPU"].includes(s.term);
+ const pickupExcluded=["EXW","FCA"].includes(s.term);
+ let cifLimited=pickupExcluded||deliveryCif;
+ let pre=0,paid=0,localVat=0,cif=null,preKnown=inv!==null;
+ for(const row of blankRows(s)){
+   const r={...row,alloc:rules[row.id]||"add",basis:"fixed",rate:null,currency:"USD",source:"pending",ref:"",asof:"",note:"",confidence:"—",ids:[],val:null,unitCount:null};
+   // All pre-entry concepts precede destination fees; derive CIF once and avoid duplicate included costs.
+   if(r.id==="destTerminal"&&!needsCif&&preKnown&&inv!==null)cif=cents(inv+pre);
+   if(r.id==="unload"){r.alloc="exclude";r.note="Descarga final fuera del alcance, sin tarifa comprobable.";knownRows.push(r);continue}
+   if(r.alloc==="included"){r.note="Incluido según Incoterm; no se añade de nuevo a la factura.";knownRows.push(r);continue}
+   let est=null;
+   if(routeReady){
+     if(r.id==="freight")est=estimateFreight(s,ds);
+     else if(r.id==="insurance")est=marketLocal(s,r.id,preKnown?inv+pre:null,variant);
+     else if(r.id==="broker")est=marketLocal(s,r.id,cif,variant);
+     else est=marketLocal(s,r.id,null,variant);
+   }
+   if(est&&Number.isFinite(est.values[variant])){
+     r.val=cents(est.values[variant]);r.localVat=est.localVatRate>0?cents(r.val*est.localVatRate/(100+est.localVatRate)):0;localVat=cents(localVat+r.localVat);r.rate=est.quantity?est.values[variant]/est.quantity:est.values[variant];r.basis=est.basis||"fixed";r.unitCount=est.quantity||1;
+     r.source=est.kind;r.ids=est.ids;r.ref=est.ids.map(x=>MARKET_SOURCES[x]?.[0]).filter(Boolean).join(" / ")||(est.kind==="historical"?"Histórico aportado automático":"");
+     r.asof=est.ids.map(x=>MARKET_SOURCES[x]?.[1]).filter(Boolean).join(" / ");r.note=est.note;r.confidence=est.confidence;r.route=est.route||"";r.method=est.method||"";r.rangeType=est.rangeType||"";r.sample=est.sample??null;r.evidence=est.evidence||[];r.calculation=est.calculation||null;r.partial=!!est.partial;r.partialReason=est.partialReason||"";
+     if(r.partial){gap(r.name,r.partialReason);if(r.pre)cifLimited=true;}
+     if(r.id==="broker"&&cifLimited){r.partial=true;r.partialReason="Honorarios calculados sobre el CIF ilustrativo, sujeto a los componentes pendientes.";r.note+=" Base CIF ilustrativa.";}
+     if(r.id==="insurance"&&cifLimited){r.partial=true;r.partialReason=(r.partialReason?r.partialReason+" ":"")+"La base preingreso es ilustrativa.";}
+     paid=cents(paid+r.val);if(r.pre)pre=cents(pre+r.val);
+   }else{
+     const dependency=(r.id==="insurance"&&!preKnown)||(r.id==="broker"&&cif===null);
+     const msg=dependency?(r.id==="insurance"?"Depende de los gastos preingreso aún no disponibles.":"Depende de la base CIF que aún no puede estimarse."):r.id==="freight"?(s.load==="temp"?"No hay referencia compatible ni una base aérea comparable para la condición térmica y equipo.":"Sin referencia compatible para ruta, modalidad, equipo o peso."):["insurance","broker"].includes(r.id)?"Sin referencia compatible o base valorable suficiente.":"Sin tarifa publicada compatible para país, modalidad y terminal.";
+     r.dependency=dependency;r.note=msg;
+     // Do not present a dependent calculation as an independent missing tariff.
+     if(routeReady&&!dependency)gap(r.name,msg);if(r.pre)preKnown=false;
+   }
+   knownRows.push(r);
+ }
+ if(routeReady&&!needsCif&&cif===null&&inv!==null)gap("Base CIF y impuestos","No calculables mientras falten costos preingreso; el seguro, agente y impuestos que dependen de esa base no son tarifas independientes pendientes.");
+ if(routeReady&&deliveryCif)warnings.push("DAP/DPU: se usa el valor de factura como aproximación superior del CIF; se supone entrega en terminal de destino y no se separan cargos posteriores. No es valor aduanero oficial.");
+ if(routeReady&&pickupExcluded){warnings.push("EXW/FCA: no se modela el retiro en origen. Puede integrar el CIF real y aumentar los impuestos; el presupuesto excluye dicho retiro y su efecto tributario.");}
+ if(routeReady&&s.term==="FAS")warnings.push("FAS: se asume que la manipulación y embarque adicionales están a cargo del comprador; la asignación concreta depende del contrato.");
+ if(s.destinationCountry!=="CL"&&s.destinationCountry){warnings.push("Destino distinto de Chile: se aplica una fórmula genérica con tasas definidas por el usuario, no una validación tributaria local.");if(routeReady)cifLimited=true;}
+ if(s.customs.applyDuty===false)warnings.push("Ad valorem simulado al 0% por selección del usuario. La preferencia requiere elegibilidad arancelaria y acreditar el origen conforme al acuerdo o régimen aplicable.");
+ warnings.push("Arancel e IVA referenciales. Verifica clasificación HS, prueba de origen y régimen aplicable. El IVA es crédito fiscal potencial solo si se cumplen los requisitos; no se descuenta del desembolso.");
+ warnings.push("Incoterm indica responsabilidades básicas; no identifica todos los cargos de la factura o del contrato de transporte. Se asume que la manipulación adicional en destino es posterior al desembarco. Si el contrato la incorpora en el flete hasta ingreso, no se debe volver a agregar.");
+ warnings.push("Fuera de alcance: retiros terrestres en origen/destino, descarga final, demoras, inspecciones, almacenaje variable y otros cargos extraordinarios. Los importes incluidos en factura no se descuentan.");
+ warnings.push("Instantánea de referencias al 27/12/2026; sin cotizaciones en vivo. Escenarios determinísticos: referencias puntuales, rangos publicados y registros comparables cuando existen; no son pronósticos ni probabilidades.");
+ let duties=nonneg(ar)&&Number(ar)===0?0:null,vat=nonneg(vatRate)&&Number(vatRate)===0?0:null,taxes=null;
+ if(cif!==null&&nonneg(ar)&&Number(ar)<=100&&nonneg(vatRate)&&Number(vatRate)<=100&&nonneg(other)){
+   duties=cents(cif*Number(ar)/100);vat=cents((cif+duties+cents(Number(other)))*Number(vatRate)/100);taxes=cents(duties+vat+cents(Number(other)));
+ }
+ if(taxes===null&&duties===0&&vat===0)taxes=0;
+ const buyerTax=s.term!=="DDP",taxAdded=buyerTax?taxes:0,unresolved=knownRows.filter(r=>r.alloc==="add"&&r.val===null).length;
+ const partialCount=knownRows.filter(r=>r.alloc==="add"&&r.partial).length;
+ const complete=issues.length===0&&unresolved===0&&inv!==null&&taxAdded!==null;
+ const knownSubtotal=inv===null?null:cents(inv+paid+(taxAdded??0)),gross=complete?knownSubtotal:null;
+ const approximate=partialCount>0||cifLimited||s.destinationCountry!=="CL";
+ // paid retains previously modelled gross cash outlay for backwards compatibility.
+ // Each cost and cash tax is displayed exactly once. For DDP the embedded tax is not identifiable.
+ const logisticsExVat=cents(paid-localVat),netBeforeTax=complete&&buyerTax?cents(inv+logisticsExVat):null,
+       vatTotal=buyerTax&&vat!==null?cents(vat+localVat):null,
+       netWithDuty=netBeforeTax!==null&&duties!==null?cents(netBeforeTax+duties):null;
+ const insuranceRow=knownRows.find(r=>r.id==="insurance"),insuranceEstimate=insuranceRow?.alloc==="add"?insuranceRow.val:null;
+ return {inv,paid,localVat,logisticsExVat,netBeforeTax,netWithDuty,vatTotal,insuranceEstimate,pre,included:0,unresolved,knownRows,cif,manualCif:false,needsManual:needsCif,duties,vat,taxes,buyerTax,gross,knownSubtotal,approximate,problems,issues,coverage,warnings,risk:complete?(approximate?"Presupuesto por aproximación":"Presupuesto referencial"):"Cobertura incompleta",complete,cifLimited,partialCount,fxClp:1/MARKET_FX.CLP,variant};
+}
+function qtile(values,p){const a=values.slice().sort((a,b)=>a-b);if(!a.length)return null;const i=(a.length-1)*p,j=Math.floor(i);return a[j]+(a[Math.min(j+1,a.length-1)]-a[j])*(i-j);}
+function summarizeRates(records){const val=records.map(r=>r.freight_usd/r.quantity).filter(Number.isFinite);return{n:val.length,p25:qtile(val,.25),median:qtile(val,.5),p75:qtile(val,.75),min:val.length?Math.min(...val):null,max:val.length?Math.max(...val):null}}
+function monthFloor(date,window){let parts=String(date).slice(0,7).split("-").map(Number);let y=parts[0],m=parts[1]-window+1;while(m<1){m+=12;y--}return y+"-"+String(m).padStart(2,"0")}
+function historyFilter(s,ds){
+ const b=s.historyBasis==="auto"?defaultBasis(s.mode):s.historyBasis;
+ const up=normalize(s.originTerminal),down=normalize(s.destinationTerminal),country=normalize(s.shipCountry||s.originCountry);
+ if(!up||!down||!country||!s.destinationCountry)return{basis:b,records:[],months:[],summary:summarizeRates([]),latest:null,prior:null};
+ const asof=String(s.date||today()).slice(0,10);
+ const dt=new Date(asof.slice(0,7)+"-01T00:00:00Z");dt.setUTCDate(0);const end=dt.toISOString().slice(0,10),start=monthFloor(end,Number(s.historyWindow)||6);
+ let records=ds.filter(r=>(r.concept||"freight")==="freight"&&!!r.demo===!!s.demo&&normalize(r.origin_country)===country&&normalize(r.destination_country||"CL")===normalize(s.destinationCountry)&&normalize(r.origin_terminal)===up&&normalize(r.destination_terminal)===down&&r.mode===s.mode&&r.load_type===s.load&&r.basis===b&&r.date<=end&&r.date.slice(0,7)>=start&&(!["fcl"].includes(s.mode)||String(r.container_type)===String(s.containerType)));
+ const groups={};records.forEach(r=>{let m=r.date.slice(0,7);(groups[m]??=[]).push(r)});
+ const months=Object.keys(groups).sort().map(m=>({month:m,...summarizeRates(groups[m])}));
+ const latest=months.at(-1)||null,prior=months.at(-2)||null;
+ return {basis:b,records,months,summary:summarizeRates(records),latest,prior,start,end};
+}
+function pickupReference(s,ds){
+ const loc=normalize(s.originAddress),terminal=normalize(s.originTerminal),country=normalize(s.shipCountry||s.originCountry);
+ const dt=new Date(String(s.date||today()).slice(0,7)+"-01T00:00:00Z");
+ if(!Number.isFinite(dt.getTime()))return{basisStats:[],start:"",end:"",routeReady:false};
+ dt.setUTCDate(0);const end=dt.toISOString().slice(0,10),start=monthFloor(end,3);
+ if(!loc||!terminal||!country||!cargoReady(s))return{basisStats:[],start,end,routeReady:false};
+ const matches=ds.filter(r=>r.concept==="pickup"&&!!r.demo===!!s.demo&&normalize(r.origin_location)===loc&&normalize(r.origin_country)===country&&normalize(r.origin_terminal)===terminal&&r.mode===s.mode&&r.load_type===s.load&&r.date>=start+"-01"&&r.date<=end&&(s.mode!=="fcl"||String(r.container_type)===String(s.containerType)));
+ let bases=s.mode==="fcl"?["container","fixed","originKm","grossKg"]:["grossKg","fixed","originKm","chargeKg","m3","wm"];
+ const basisStats=bases.map(basis=>{
+   const seen=new Set(),records=matches.filter(r=>{const k=normalize(r.source)+"|"+normalize(r.shipment_id);if(seen.has(k)||r.basis!==basis||!finite(r.quantity)||Number(r.quantity)<=0||!finite(r.freight_usd)||Number(r.freight_usd)<0)return false;seen.add(k);return true;});
+   const vals=records.map(r=>Number(r.freight_usd)/Number(r.quantity));let n=vals.length;
+   return{basis,n,average:n?vals.reduce((a,b)=>a+b,0)/n:null,monthCount:new Set(records.map(r=>r.date.slice(0,7))).size,records};
+ }).filter(x=>x.n>0);
+ return{basisStats,start,end,routeReady:true};
+}
+function parseCSV(str){
+ str=str.replace(/^\uFEFF/,"").trim();if(!str)throw Error("Archivo vacío");
+ const first=str.split(/\r?\n/)[0],delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
+ let rows=[],row=[],value="",quoted=false;
+ for(let i=0;i<str.length;i++){
+  const c=str[i];
+  if(c==='"'){if(quoted&&str[i+1]==='"'){value+='"';i++}else quoted=!quoted}
+  else if(!quoted&&c===delimiter){row.push(value);value=""}
+  else if(!quoted&&(c==="\n"||c==="\r")){if(c==="\r"&&str[i+1]==="\n")i++;row.push(value);if(row.some(x=>x.trim()))rows.push(row);row=[];value=""}
+  else value+=c
+ }
+ if(quoted)throw Error("Comillas CSV sin cerrar.");row.push(value);if(row.some(x=>x.trim()))rows.push(row);
+ if(rows.length<2)throw Error("No hay registros.");const headers=rows.shift().map(x=>x.trim().toLowerCase());return rows.map(a=>Object.fromEntries(headers.map((h,i)=>[h,(a[i]??"").trim()])));
+}
+function checkRates(rows){
+ const seen=new Set(),records=[],errors=[];
+ for(let i=0;i<rows.length;i++){
+  const r=rows[i],d=String(r.date||""),id=String(r.shipment_id||"").trim(),m=String(r.mode||"").toLowerCase(),l=String(r.load_type||"").toLowerCase(),b=String(r.basis||"").trim(),concept=String(r.concept||"freight").toLowerCase();
+  const cost=r.cost_usd!==undefined&&r.cost_usd!==""?r.cost_usd:r.freight_usd;
+  const validDate=/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d))&&new Date(d+"T00:00:00Z").toISOString().slice(0,10)===d;
+  const basisOK=(concept==="pickup"?["fixed","grossKg","chargeKg","m3","wm","container","originKm"]:["fixed","grossKg","chargeKg","m3","wm","container"]).includes(b);
+  const routeOK=concept==="pickup"?!!r.origin_location:!!r.destination_terminal;
+  if(!["pickup","freight"].includes(concept)||!validDate||!id||!r.origin_country||!r.origin_terminal||!routeOK||!MODES[m]||!LOADS[l]||!basisOK||!finite(r.quantity)||Number(r.quantity)<=0||!finite(cost)||Number(cost)<=0||!r.source||m==="fcl"&&!CONTAINERS[r.container_type]||b==="container"&&m!=="fcl"){
+    errors.push("Fila "+(i+2)+": formato, fuente, unidades, fecha, identificador, ruta o clasificación no válidos.");continue
+  }
+  if(b==="fixed"&&Number(r.quantity)!==1){errors.push("Fila "+(i+2)+": para una tarifa por operación, usa quantity=1.");continue}
+  const key=normalize(r.source)+"|"+normalize(id)+"|"+concept;
+  if(seen.has(key)){errors.push("Fila "+(i+2)+": identificador duplicado para el mismo concepto ("+id+").");continue}
+  seen.add(key);records.push({date:d,shipment_id:id,concept,origin_country:normalize(r.origin_country),origin_location:normalize(r.origin_location),destination_country:normalize(r.destination_country||"CL"),origin_terminal:normalize(r.origin_terminal),destination_terminal:normalize(r.destination_terminal),mode:m,load_type:l,basis:b,quantity:Number(r.quantity),freight_usd:Number(cost),source:String(r.source),container_type:String(r.container_type||""),demo:false});
+ }
+ return {records,errors};
+}
+function demoRecords(){
+ let out=[];let rates=[5.1,5.5,6.35,7.1,6.35,5.7];for(let i=0;i<6;i++)for(let j=0;j<12;j++){
+  const q=300+j*20;const rr=rates[i]*(.80+j*.035);
+  out.push({date:"2026-"+String(i+6).padStart(2,"0")+"-"+String(j+2).padStart(2,"0"),shipment_id:"demo-"+i+"-"+j,origin_country:"DE",destination_country:"CL",origin_terminal:"FRA",destination_terminal:"SCL",mode:"air",load_type:"temp",basis:"chargeKg",quantity:q,freight_usd:q*rr,source:"Generación sintética de revisión",container_type:"",demo:true});
+ }
+ for(let mo=9;mo<=11;mo++)for(let j=0;j<4;j++){
+  const quantity=400+j*50,rate=.76+(mo-9)*.05+j*.025;
+  out.push({date:"2026-"+String(mo).padStart(2,"0")+"-"+String(3+j*4).padStart(2,"0"),shipment_id:"demo-pickup-"+mo+"-"+j,concept:"pickup",origin_country:"DE",origin_location:"FRANKFURT AM MAIN, ALEMANIA (EJEMPLO)",origin_terminal:"FRA",mode:"air",load_type:"temp",basis:"grossKg",quantity,freight_usd:quantity*rate,source:"Generación sintética de revisión",container_type:"",demo:true});
+ }
+ return out;
+}
+</script>
+<script id="ui">
+const $=s=>document.querySelector(s),view=$("#view");
+let state=makeBlank(),dataset=demoRecords(),scenarios=[],tab="form",importStatus="",storageOK=true,generated=false;
+const STORE="jcm-import-review-v01";
+try{let raw=localStorage.getItem(STORE);if(raw){let x=JSON.parse(raw);if(x.schema===VERSION&&x.state&&Array.isArray(x.state.rows)&&Array.isArray(x.dataset)&&Array.isArray(x.scenarios)){state=migrateState(x.state);dataset=x.dataset;scenarios=x.scenarios.map(it=>({...it,state:migrateState(it.state)}));}}}catch(e){storageOK=false}
+if(dataset.some(r=>r.demo)&&!dataset.some(r=>r.demo&&r.concept==="pickup"))dataset=dataset.concat(demoRecords().filter(r=>r.concept==="pickup"));
+function persist(){try{localStorage.setItem(STORE,JSON.stringify({schema:VERSION,state,dataset,scenarios}));storageOK=true;$("#localState").textContent="Guardado local habilitado.";}catch(e){storageOK=false;$("#localState").textContent="No se pudo guardar la configuración localmente."}}
+let timer, refreshTimer;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hide");clearTimeout(timer);timer=setTimeout(()=>t.classList.add("hide"),4200)}
+function options(map,val){return Object.entries(map).sort(([a],[b])=>a===""?-1:b===""?1:0).map(([k,v])=>'<option value="'+esc(k)+'" '+(String(k)===String(val)?"selected":"")+'>'+esc(v)+'</option>').join("")}
+function attrPath(path){return 'data-path="'+esc(path)+'"'}
+function field(name,path,val,extra="",type="text",hint=""){return '<div class="field"><label for="'+esc(path)+'">'+esc(name)+'</label><input id="'+esc(path)+'" '+attrPath(path)+' type="'+type+'" '+(type==="number"?'step="any" min="0" ':'')+'value="'+esc(val??"")+'" '+extra+'>'+(hint?'<div class="hint">'+esc(hint)+'</div>':'')+'</div>'}
+function selectField(name,path,map,val,hint=""){return '<div class="field"><label for="'+esc(path)+'">'+esc(name)+'</label><select id="'+esc(path)+'" '+attrPath(path)+'>'+options(map,val)+'</select>'+(hint?'<div class="hint">'+esc(hint)+'</div>':'')+'</div>'}
+function check(label,path,value){return '<div class="inlinecheck"><input id="'+esc(path)+'" type="checkbox" '+attrPath(path)+' '+(value?"checked":"")+'><label for="'+esc(path)+'">'+esc(label)+'</label></div>'}
+function chip(key,kind){let cls=kind||({demo:"dem",manual:"manual",historical:"hist",quote:"quote",official:"official",pending:"pending"}[key]||key);return '<span class="chip '+esc(cls)+'">'+esc(SOURCE[key]||ALLOC[key]||key)+'</span>'}
+function sourceCell(r){return chip(r.source)}
+function panel(title,sub,inner,act=""){return '<section class="panel"><div class="panel-head"><div><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'+(act?'<div class="actions no-print">'+act+'</div>':'')+'</div>'+inner+'</section>'}
+function btn(text,action,cls=""){return '<button class="'+esc(cls)+'" data-action="'+esc(action)+'">'+esc(text)+'</button>'}
+function mini(value,label,sub="",main=false){return '<div class="kpi '+(main?"main":"")+'"><div class="kpi-label">'+esc(label)+'</div><div class="kpi-val">'+esc(value)+'</div><div class="kpi-sub">'+esc(sub)+'</div></div>'}
+function metric(v,label){return '<div class="metric"><span>'+esc(label)+'</span><b>'+esc(v)+'</b></div>'}
+function getVal(o,path){return path.split(".").reduce((x,k)=>x?.[k],o)}
+function setVal(o,path,val){let bits=path.split(".");let last=bits.pop();let obj=bits.reduce((x,k)=>x[k],o);obj[last]=val}
+function countryLabel(c){if(!c||c==="—")return "Sin seleccionar";try{return new Intl.DisplayNames(["es"],{type:"region"}).of(c.toUpperCase())}catch(e){return c}}
+function unitLabel(b){return ({container:"contenedor",grossKg:"kg bruto",chargeKg:"kg cobrable",m3:"m³",wm:"W/M",fixed:"operación",originKm:"km",destKm:"km",unit:"unidad",pct:"%"})[b]||b}
+function cargoText(s){return (LOADS[s.load]||"Carga pendiente")+" · "+(MODES[s.mode]||"Modalidad pendiente")}
+function pendingChecklist(c,report=false){
+ if(!c.issues.length)return "";
+ const groups=[...new Set(c.issues.map(x=>x.step))].sort((a,b)=>a-b);
+ return '<div class="pending-checklist" role="region" aria-label="Datos pendientes"><strong>'+c.issues.length+' '+(c.issues.length===1?"dato por corregir":"datos por corregir")+'</strong><p>Completa los datos de la operación que faltan. No se exige ingresar una tarifa de transporte.</p>'+groups.map(n=>'<div class="pending-group"><h3>Paso '+n+' · '+esc(STEP_LABELS[n-1])+'</h3>'+c.issues.map((x,i)=>({...x,i})).filter(x=>x.step===n).map(x=>'<div class="pending-entry"><span>'+esc(x.message)+'</span>'+btn("Ir al campo","fix:"+x.i,"pending-fix no-print")+'</div>').join("")+'</div>').join("")+'</div>';
+}
+function coveragePanel(c){return c.coverage.length?'<details class="notice"><summary><strong>'+(c.complete?"Supuestos y referencias comparativas":"Cobertura insuficiente para total completo")+'</strong></summary><p>'+(c.complete?"El presupuesto incorpora aproximaciones explícitas, no cotizaciones.":"Los conceptos sin referencia no equivalen a cero; falta cobertura del modelo, no una tarifa que deba digitar el usuario.")+'</p><ul>'+c.coverage.map(x=>'<li><b>'+esc(x.name)+'</b> · '+esc(x.message)+'</li>').join("")+'</ul></details>':""}
+function warnList(c){return c.warnings.length?'<details class="notice"><summary><strong>'+c.warnings.length+' avisos y criterios a considerar (no bloquean el cálculo)</strong></summary><ul>'+c.warnings.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></details>':""}
+function inOriginalCurrency(value,s=state){
+ const rate=rateUSD(s,s.invoiceCurrency);
+ return Number.isFinite(value)&&rate&&s.invoiceCurrency!=="USD"?s.invoiceCurrency+" "+fmt(value/rate,2):"";
+}
+function amountOriginal(value,s=state){
+ return value===null?"No determinable":inOriginalCurrency(value,s);
+}
+function fxNotice(c){
+ const currency=state.invoiceCurrency,fx=rateUSD(state,currency),invoiceText=currency+" "+fmt(Number(state.invoiceTotal),2);
+ if(currency==="USD")return '<span><b>Moneda del cálculo:</b> USD · factura en USD.</span>';
+ if(!fx||c.inv===null)return '<span>Moneda de factura: '+esc(currency)+' · conversión pendiente.</span>';
+ return '<span><b>Conversión de factura:</b> '+esc(invoiceText)+' × '+esc(fmt(fx,8))+' USD/'+esc(currency)+' = <b>'+esc(usd(c.inv))+'</b>. Todos los valores se expresan en USD; equivalencias en '+esc(currency)+' a tipo de cambio referencial del 24/12/2026.</span>';
+}
+function agreementNotice(s){
+ const a=agreementFor(s);
+ if(s.destinationCountry!=="CL")return '<div class="notice">Acuerdo comercial no verificado para este destino. Ingresa la tasa efectiva y comprueba si corresponde una preferencia.</div>';
+ const aurl=MARKET_SOURCES.subrei[2];
+ return '<div class="agreement-note '+(a?"identified":"")+'"><strong>'+esc(a?"Acuerdo identificado: "+a:"No se identifica un acuerdo de bienes en el catálogo para este origen.")+'</strong><span>'+(a?"La rebaja no es automática. Verifica el producto, la prueba de origen y la tasa preferencial.":"Se mantiene la tasa general referencial (6%) salvo régimen o tasa aplicable distinta.")+' <a href="'+esc(aurl)+'" target="_blank" rel="noopener noreferrer">Consultar SUBREI</a></span></div>';
+}
+function routeBanner(){return '<div class="route-banner"><div><small>ORIGEN · '+esc(countryLabel(state.shipCountry||state.originCountry||"—"))+'</small><div class="route-place">'+esc(state.originTerminal||"Terminal por definir")+'</div><small>'+esc(state.originAddress||"Dirección no ingresada")+'</small></div><div class="arrow">→</div><div><small>DESTINO · '+esc(countryLabel(state.destinationCountry||"—"))+'</small><div class="route-place">'+esc(state.destinationTerminal||"Terminal por definir")+'</div><small>'+esc(state.destinationAddress||"Dirección no ingresada")+'</small></div></div>'}
+function routeRows(c){let max=Math.max(1,...c.knownRows.map(r=>r.alloc==="add"&&r.val!==null?r.val:0));return c.knownRows.map(r=>{let cost=r.alloc==="exclude"?"No aplica":r.alloc==="included"?"Incluido":r.val===null||r.alloc==="unknown"?"Pendiente":usd(r.val);let det=ALLOC[r.alloc]+" · "+(r.val!=null&&r.alloc==="add"?SOURCE[r.source]:"");if(r.alloc==="add"&&r.unitCount!==null)det+=" · "+fmt(r.unitCount)+" "+unitLabel(r.basis);return '<div class="segment"><i class="dot" aria-hidden="true"></i><div><div class="segtitle">'+esc(r.name)+'</div><div class="segdetail">'+esc(det)+'</div>'+(r.alloc==="add"&&r.val!==null?'<div class="segbar"><i style="width:'+Math.min(100,r.val/max*100)+'%"></i></div>':'')+'</div><div class="segcost">'+esc(cost)+'</div></div>'}).join("")}
+function totalsDetails(c){
+ const ddp=!c.buyerTax,items=[
+  ["Valor comercial",c.inv],["Logística adicional sin IVA local identificado",c.logisticsExVat],["Costo de importación antes de impuestos",ddp?"No desglosable en DDP":c.netBeforeTax],
+  ["Base CIF estimada (solo referencia)",c.cif],["Ad valorem ("+fmt(Number(effectiveDuty(state)),2)+"%)",ddp?"Incluido en factura":c.duties],
+  ["Costo con arancel, sin IVA identificado",ddp?"No desglosable en DDP":c.netWithDuty],["IVA de importación",ddp?"Incluido en factura":c.vat],["IVA local identificado en el honorario de agente",ddp?"No desglosable en DDP":c.localVat],
+  ["IVA total identificado",ddp?"No desglosable en DDP":c.vatTotal],[c.complete?"Desembolso total estimado":"Subtotal identificado (parcial)",c.complete?c.gross:c.knownSubtotal]
+ ];
+ return '<table class="totals-breakdown"><thead><tr><th>Concepto</th><th class="align-right">USD</th>'+(state.invoiceCurrency!=="USD"?'<th class="align-right">'+esc(state.invoiceCurrency)+' equivalente</th>':"")+'</tr></thead><tbody>'+items.map(([lab,n],i)=>'<tr class="'+([2,5,8,9].includes(i)?"totals-highlight":"")+'"><td>'+esc(lab)+'</td><td class="align-right num">'+esc(typeof n==="string"?n:n===null?"—":usd(n))+'</td>'+(state.invoiceCurrency!=="USD"?'<td class="align-right num">'+esc(typeof n==="number"?inOriginalCurrency(n):"—")+'</td>':"")+'</tr>').join("")+'</tbody></table><p class="small">El IVA local que ya estaba incluido en el honorario de agente se reclasifica, no se agrega de nuevo. El IVA puede ser crédito fiscal si se cumplen los requisitos. El arancel es costo salvo preferencia o régimen aplicable. No incluye retiros terrestres adicionales ni gastos extraordinarios. En DDP los impuestos incorporados en la factura no se pueden separar sin desglose.</p>';
+}
+function historySVG(h,compact=false){
+ if(!h.months.length)return '<div class="empty">Sin observaciones comparables para esta ruta, modalidad, categoría de carga y unidad de cobro.</div>';
+ const w=780,he=compact?220:270,left=58,r=30,top=24,bottom=42,innerW=w-left-r,innerH=he-top-bottom;
+ let vals=h.months.flatMap(m=>[m.p25,m.p75,m.median]).filter(Number.isFinite);
+ const vmin=Math.min(...vals),vmax=Math.max(...vals);
+ let min=Math.max(0,vmin-(vmax-vmin||vmax*.2||1)*.32),max=vmax+(vmax-vmin||vmax*.2||1)*.3;
+ const x=i=>h.months.length===1?left+innerW/2:left+i*innerW/(h.months.length-1),y=v=>top+innerH*(1-(v-min)/(max-min));
+ const points=h.months.map((m,i)=>[x(i),y(m.median)]);
+ const line=points.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+ let area=h.months.map((m,i)=>(i?"L":"M")+x(i)+","+y(m.p75)).join(" ")+" "+h.months.map((m,i)=>"L"+x(h.months.length-1-i)+","+y(h.months[h.months.length-1-i].p25)).join(" ")+" Z";
+ const grids=Array.from({length:5},(_,i)=>{let v=min+(max-min)*i/4,yy=y(v);return '<line x1="'+left+'" x2="'+(w-r)+'" y1="'+yy+'" y2="'+yy+'" stroke="#dce6ed" stroke-dasharray="3 4"/><text x="'+(left-8)+'" y="'+(yy+4)+'" font-size="11" text-anchor="end" fill="#65798a">'+esc(fmt(v,2))+'</text>'}).join("");
+ const labels=h.months.map((m,i)=>'<text x="'+x(i)+'" y="'+(he-15)+'" fill="#627483" font-size="11" text-anchor="middle">'+esc(m.month.slice(2))+'</text>').join("");
+ return '<svg class="chart" role="img" aria-label="Tendencia mensual, mediana y percentiles 25 y 75, USD por '+esc(unitLabel(h.basis))+'" viewBox="0 0 '+w+' '+he+'" xmlns="http://www.w3.org/2000/svg"><rect width="'+w+'" height="'+he+'" fill="white"/>'+grids+'<text x="'+left+'" y="12" fill="#627483" font-size="11">USD / '+esc(unitLabel(h.basis))+'</text><path d="'+area+'" fill="#d7e9b7" fill-opacity=".70"/><path d="'+line+'" fill="none" stroke="#672ea2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+points.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#672ea2" stroke="#fff" stroke-width="1.4"><title>'+esc(h.months[i].month)+': '+esc(usd(h.months[i].median))+'; n='+h.months[i].n+'</title></circle>').join("")+labels+'</svg><div class="legend"><span class="chip hist">Mediana mensual</span><span class="chip" style="background:#d7e9b7">P25–P75</span><span class="small">Dispersión observada, no intervalo de confianza.</span></div>';
+}
+const ISO_CODES="AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
+const COUNTRY_OPTIONS={"":"Selecciona un país",...Object.fromEntries(ISO_CODES.map(code=>[code,countryLabel(code)]).sort((a,b)=>a[1].localeCompare(b[1],"es")))};
+const STEP_LABELS=["Origen y destino","Carga","Compra","Impuestos","Resultado"];
+const SIMPLE_ALLOC={add:"Pagar adicional",included:"Incluido en factura",exclude:"No aplica",unknown:"Por definir"};
+const SHORT_COST={pickup:"Retiro en origen",export:"Despacho exportación",originTerminal:"Terminal origen",freight:"Flete internacional",insurance:"Seguro",destTerminal:"Terminal destino",broker:"Agente de aduanas",destTransport:"Transporte final",unload:"Descarga"};
+const COST_HINT={pickup:"Retiro desde proveedor y traslado al punto de salida.",export:"Declaración y gestión de exportación.",originTerminal:"Manipulación y servicios del terminal de salida.",freight:"Trayecto internacional hasta destino.",insurance:"Prima de seguro de transporte.",destTerminal:"Servicios al arribar a destino.",broker:"Honorarios por el despacho de importación.",destTransport:"Desde el terminal hasta la dirección final.",unload:"Descarga de la mercancía."};
+const VCOLORS=["#159480","#c88724","#775bb8","#287bcc","#d75e50","#26a4a9","#b74d8d","#78a32e","#df853d","#6c59b5"];
+function step(n,title,sub,body,note=""){return '<section class="step form-only" id="step'+n+'"><div class="step-head"><span class="step-num">'+n+' de 5</span><div><h2>'+esc(title)+'</h2><p>'+esc(sub)+'</p></div></div>'+body+(note?'<p class="step-note"><strong>Sugerencia:</strong> '+esc(note)+'</p>':"")+'</section>'}
+function disclose(id,title,body){return '<details class="guide-details" id="'+esc(id)+'" data-detail-id="'+esc(id)+'"><summary>'+esc(title)+'</summary><div class="detail-content">'+body+'</div></details>'}
+function grid(body,cols=3){return '<div class="grid g'+cols+'">'+body+'</div>'}
+function countrySelect(name,path,val,hint=""){return selectField(name,path,COUNTRY_OPTIONS,val,hint)}
+function curSelect(name,path,val){return selectField(name,path,Object.fromEntries(CUR.map(c=>[c,c])),val)}
+function switchField(label,path,on,hint=""){
+ return '<div class="toggle-field"><label for="'+esc(path)+'">'+esc(label)+(hint?'<small>'+esc(hint)+'</small>':"")+'</label><input id="'+esc(path)+'" class="switch" type="checkbox" role="switch" aria-label="'+esc(label)+'" '+attrPath(path)+' '+(on?"checked":"")+'></div>';
+}
+function capacityPanel(s){
+ const c=CONTAINERS[s.containerType],n=Number(s.containers);if(!c)return "";
+ const m=(name,v,suffix,total)=>'<div class="cap-metric"><small>'+name+'</small><strong>'+fmt(v,1)+' '+suffix+'</strong>'+(n>1&&Number.isInteger(n)?'<div class="hint">Total nominal: '+fmt(total,1)+' '+suffix+'</div>':"")+'</div>';
+ return '<div class="cap-panel"><h3>Capacidad nominal por contenedor · '+esc(c.name)+'</h3><div class="cap-metrics">'+m("Volumen interno",c.volume,"m³",n*c.volume)+m("Carga útil máxima",c.payload,"kg",n*c.payload)+m("Peso bruto máx. (incluye tara)",c.gross,"kg",n*c.gross)+'</div><p class="small" style="margin:0">Ejemplo de equipo según <a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">ficha técnica Hapag-Lloyd</a>. El límite real depende de la placa CSC, las dimensiones de los bultos, distribución del peso y restricciones viales. El máximo nominal no equivale al espacio utilizable ni confirma que la carga cabe.</p></div>';
+}
+function pickupNote(s){
+ const ref=pickupReference(s,dataset),stats=ref.basisStats.filter(x=>x.n>=5),short=ref.basisStats.filter(x=>x.n<5);
+ const title='<strong>Referencia de retiro · últimos 3 meses completos</strong>';
+ const source='<div class="small" style="margin-top:7px">Cotizaciones por ruta, equipo y fecha: <a href="'+PICKUP_QUOTE_URL+'" target="_blank" rel="noopener noreferrer">consulta terrestre Maersk</a>. <a href="'+PICKUP_BENCH_URL+'" target="_blank" rel="noopener noreferrer">IRU / Upply / Ti</a>: tendencia regional europea, no precio aplicable a cualquier retiro.</div>';
+ const action='<div class="actions">'+btn("Ver datos históricos","jump:history-tools")+'</div>';
+ let main;
+ if(!ref.routeReady)main='<div>Completa la ciudad/zona de retiro y el terminal de salida para buscar registros comparables. El retiro no se suma al total de esta simulación.</div>';
+ else if(!stats.length)main='<div>'+esc(ref.start+" a "+ref.end.slice(0,7))+' · '+(short.length?'Muestra insuficiente (menos de 5 registros por unidad).':'No hay registros comparables cargados.')+' No se estima un importe sin datos.</div>';
+ else main='<div>'+esc(ref.start+" a "+ref.end.slice(0,7))+' · '+(s.demo?"Datos ficticios de demostración.":"Registros aportados localmente.")+'</div>'+stats.map(x=>'<div class="bench-row"><div><b>'+esc("USD "+fmt(x.average,["container","fixed"].includes(x.basis)?2:4))+' / '+esc(unitLabel(x.basis))+'</b> · n='+x.n+' · '+x.monthCount+' de 3 meses<div class="small">Promedio aritmético de tarifas por operación</div></div>'+'</div>').join("")+'<div class="small">Misma ubicación, país, terminal, modalidad, carga y equipo. La tarifa por kg no supone que el transporte sea lineal; comprueba mínimos de cobro y recargos.</div>';
+ return '<div class="benchmark">'+title+main+'<div class="small">Referencia informativa únicamente: no modifica el CIF ni se agrega como gasto.</div>'+source+action+'</div>';
+}
+function cargoForm(s){
+ let body=switchField("Contenedor completo (FCL)","fullContainer",s.mode==="fcl","Activa esta opción para costear el contenedor sin ingresar su peso ni volumen.");
+ if(s.mode!=="fcl")body+=grid(selectField("Modalidad de transporte","mode",{"":"Selecciona modalidad",air:MODES.air,lcl:MODES.lcl,road:MODES.road,courier:MODES.courier},s.mode),2);
+ if(["road","courier"].includes(s.mode))body+='<div class="notice">El catálogo aún no dispone de referencias suficientes para esta modalidad. Para una estimación con mayor cobertura, usa aéreo o marítimo.</div>';
+ if(!MODES[s.mode])return body+'<div class="step-status">Selecciona una modalidad para continuar.</div>';
+ body+='<div class="cond">'+grid(selectField("Tipo de carga","load",{"":"Selecciona tipo de carga",...LOADS},s.load),2)+'</div>';
+ if(!LOADS[s.load])return body+'<div class="step-status">Selecciona el tipo de carga.</div>';
+ if(s.mode==="fcl"){
+  const options={"":"Selecciona tipo de contenedor",...Object.fromEntries(Object.entries(CONTAINERS).map(([k,v])=>[k,v.name]))};
+  body+=grid(selectField("Tipo de contenedor","containerType",options,s.containerType)+field("Cantidad de contenedores","containers",s.containers,'min="1"',"number","Número entero de equipos del mismo tipo."),2);
+  if(CONTAINERS[s.containerType])body+=capacityPanel(s);
+  if(containerReady(s)){
+   body+='<div class="cond">'+switchField("Conozco el peso y volumen de la carga","containerDetails",s.containerDetails,"Opcional en FCL. Desactívalo si solo conoces tipo y cantidad de contenedores.")+'</div>';
+   if(s.containerDetails)body+=grid(field("Peso total de carga, sin tara (kg)","grossKg",s.grossKg,'placeholder="Peso de mercancía y embalaje"',"number")+field("Volumen total de carga (m³)","volume",s.volume,'placeholder="Volumen ocupado"',"number"),2);
+   else body+='<div class="step-note">Los gastos por contenedor se calculan por cantidad. No se presume que el equipo esté lleno ni se inventa un peso o volumen.</div>';
+   const issue=capacityIssues(s);if(issue.length)body+='<div class="notice red" style="margin-top:13px">'+esc(issue.join(" "))+' Verifica la capacidad de cada unidad.</div>';
+  }else body+='<div class="step-status">Indica el tipo de contenedor y una cantidad entera positiva para continuar.</div>';
+ }else{
+  body+=grid(field("Peso bruto (kg)","grossKg",s.grossKg,'placeholder="Ingresar dato total"',"number")+field("Volumen total (m³)","volume",s.volume,'placeholder="Ingresar dato total"',"number"),2);
+  if(["air","courier"].includes(s.mode))body+=disclose("transport-advanced","Peso facturable (opcional)",grid(field("Divisor volumétrico (cm³/kg)","divisor",s.divisor,"","number","Confirma el factor con el operador."),2)+'<div class="tax-summary"><span>Peso facturable (máx. bruto/volumétrico)</span><span>'+fmt(units(s,"chargeKg"))+' kg</span></div>');
+  if(s.mode==="lcl")body+=disclose("transport-advanced","Cálculo peso / medida (opcional)",grid(field("Kg por tonelada tarifaria W/M","wmTon",s.wmTon,"","number"),2)+'<div class="tax-summary"><span>Unidad tarifaria W/M</span><span>'+fmt(units(s,"wm"))+'</span></div>');
+ }
+ if(s.load==="temp")body+='<p class="step-note">La estimación de temperatura controlada no acredita un servicio calificado ni incluye embalajes térmicos especiales.</p>';
+ if(s.load==="temp"&&s.mode==="fcl"&&dryEquipment(s))body+='<div class="notice">El contenedor seco no tiene control activo de temperatura. Se estima el flete seco, sin acondicionamiento térmico. Si necesitas control activo, selecciona Reefer.</div>';
+ return body;
+}
+function purchaseForm(s){
+ let body=grid(field("Valor total de la mercancía ("+s.invoiceCurrency+")","invoiceTotal",s.invoiceTotal,'placeholder="Ingresar valor de factura"',"number","Valor comercial global según el Incoterm; no es necesario detallar productos.")+curSelect("Moneda de factura","invoiceCurrency",s.invoiceCurrency),2);
+ if(s.invoiceCurrency!=="USD"){const x=rateUSD(s,s.invoiceCurrency);body+='<div class="step-note">'+(x===null?"Moneda sin paridad incorporada. Selecciona una moneda con paridad disponible.":"Conversión automática: USD "+fmt(x,6)+" por "+esc(s.invoiceCurrency)+". Referencia del 24/12/2026; no dólar aduanero.")+'</div>';}
+ if(!nonneg(s.invoiceTotal))return body+'<div class="step-status">Ingresa el valor total para continuar.</div>';
+ const termOptions=Object.fromEntries(TERMS.filter(t=>validMode(t,s.mode)).map(t=>[t,t+" — "+TERM_NAMES[t]]));
+ body+=grid(selectField("Incoterm 2020","term",termOptions,s.term,"Define qué costos ya están incluidos en el valor comercial."),2);
+ body+='<div class="tax-summary"><span>Valor comercial (USD equivalente)</span><span>'+esc(usd(invoice(s)))+'</span></div>';
+ if(["FCA","CPT","CIP","DAP","DPU","DDP"].includes(s.term))body+='<p class="small">Supuesto automático: '+(s.term==="FCA"?"entrega en instalaciones del proveedor.":"entrega o transporte hasta terminal de destino.")+'</p>';
+ if(!validMode(s.term,s.mode))body+='<div class="notice red">Selecciona un Incoterm compatible con la modalidad.</div>';
+ return body;
+}
+function progressiveState(s,c){
+ const route=!!s.originCountry&&!!s.destinationCountry&&(s.shipCountry||s.originCountry)!==s.destinationCountry;
+ const cargo=route&&cargoReady(s),purchase=cargo&&invoice(s)!==null&&validMode(s.term,s.mode);
+ return {route,cargo,purchase,tax:purchase,finish:purchase,stage:purchase?(c.issues.some(x=>x.step===4)?4:5):cargo?3:route?2:1};
+}
+let flowVariant=1;
+function costBreakdown(c){
+ const get=id=>c.knownRows.find(r=>r.id===id);
+ function row(id,label,color,group){
+   const r=get(id),add=r?.alloc==="add",v=add?(r.val===null?null:cents(r.val-(r.localVat||0))):0;
+   return {id,label,color,group,value:v,status:!r?"Sin dato":r.alloc==="included"?"En factura":!add?"Excluido":r.val===null?(r.dependency?"Depende del CIF":"Sin referencia"):r.partial?"Ref.":""};
+ }
+ return [
+  {id:"invoice",label:"Factura comercial",color:"#34658a",group:"Compra",value:c.inv,status:""},
+  row("export","Despacho de exportación","#c67c18","Origen"),
+  row("originTerminal","Terminal de origen","#e4a138","Origen"),
+  row("freight","Flete internacional","#087f77","Transporte"),
+  row("insurance","Seguro de carga","#36a7a0","Transporte"),
+  row("destTerminal","Terminal de destino","#8260a8","Destino"),
+  row("broker","Agente de aduanas","#aa7ac3","Destino"),
+  {id:"duty",label:"Ad valorem",color:"#bb553a",group:"Impuestos",value:c.buyerTax?c.duties:0,status:!c.buyerTax?"En factura":c.duties===null?"Depende del CIF":effectiveDuty(state)===0?"Tasa 0%":""},
+  {id:"vat",label:"IVA identificado",color:"#ca597d",group:"Impuestos",value:c.buyerTax?(c.vatTotal??(c.localVat>0?c.localVat:null)):0,status:!c.buyerTax?"En factura":c.vatTotal===null?(c.localVat>0?"Parcial":"Depende del CIF"):""}
+ ];
+}
+// Expose the same inputs and rates used by calc(), not a second estimate.
+function costFormula(c,item,s=state){
+ const f=(v,d=2)=>fmt(v,d),duty=effectiveDuty(s),vatRate=s.customs.vat;
+ const money=v=>Number.isFinite(v)?usd(v):"—";
+ const result=(criterion,formula)=>({criterion,formula});
+ const r=c.knownRows.find(x=>x.id===item.id);
+ if(item.status==="En factura")return result("Incluido por "+s.term,"No se suma nuevamente.");
+ if(item.status==="Excluido")return result("Fuera de alcance","No se agrega al total.");
+ if(item.id==="invoice"){
+   const fx=rateUSD(s,s.invoiceCurrency);
+   if(c.inv===null)return result("Valor comercial","Falta valor o conversión.");
+   return result("Valor de factura",s.invoiceCurrency==="USD"?money(c.inv)+"\n× 1 factura":s.invoiceCurrency+" "+f(Number(s.invoiceTotal))+"\n× "+f(fx,8)+" USD/"+s.invoiceCurrency);
+ }
+ if(item.id==="duty"){
+   if(duty!==null&&finite(duty)&&Number(duty)===0)return result("Ad valorem · 0%","Tasa efectiva 0%\nNo se agrega arancel.");
+   return result("CIF × "+(finite(duty)?f(Number(duty))+"%":"tasa"),c.cif===null||c.duties===null?"Base CIF o tasa pendiente.":money(c.cif)+"\n× "+f(Number(duty))+"%");
+ }
+ if(item.id==="vat"){
+   const rate=finite(vatRate)?f(Number(vatRate))+"%":"—";
+   const importPart=c.vat===null?"IVA importación pendiente":c.cif!==null&&c.duties!==null?"Importación: "+money(cents(c.cif+c.duties))+"\n(CIF + arancel) × "+rate+"\n= "+money(c.vat):"Importación: "+money(c.vat)+" (tasa "+rate+")";
+   const localPart=c.localVat>0?"\n+ IVA agente "+money(c.localVat)+" (19%)":"";
+   return result("IVA importación · "+rate,importPart+localPart);
+ }
+ if(!r||r.val===null)return result(r?.dependency?"Base pendiente":"Sin referencia",r?.dependency?"Depende de la base de cálculo.":"Sin importe estimable.");
+ if(item.id==="insurance"){
+   if(r.calculation)return r.calculation;
+   const pct=[0.4,0.7,1][c.variant];
+   return result("CIF × 110% × "+f(pct,1)+"%",c.cif===null?"Base CIF pendiente.":money(c.cif)+"\n× 1,10 × "+f(pct,1)+"%");
+ }
+ if(item.id==="broker"){
+   const min=[100,250,400][c.variant],pct=[.5,1,1.5][c.variant];
+   return result("Mayor entre mínimo y "+f(pct,1)+"% CIF","Máx. ("+money(min)+";\n"+money(c.cif)+" × "+f(pct,1)+"%)\nHonorario neto");
+ }
+ if(r.calculation)return r.calculation;
+ if(item.id==="freight"){
+   if(r.source==="historical"&&r.note.includes("Ajuste dimensional")){const gross=Number(s.grossKg),charge=units(s,"chargeKg"),factor=charge/gross;return result("Tarifa DIN × kg bruto × ajuste","USD "+f(r.rate/factor,4)+" / kg bruto\n× "+f(gross,2)+" kg × "+f(factor,3));}
+   const unitsName=unitLabel(r.basis),q=r.unitCount;
+   return result("Tarifa efectiva × cantidad","USD "+f(r.rate,4)+" / "+unitsName+"\n× "+f(q,4)+" "+unitsName+(q===1?"":""));
+ }
+ return result("Tarifa por operación",money(r.val)+" × 1 operación");
+}
+function costFormulaTable(c,items){
+ return '<table class="cost-formula-table" aria-label="Cálculo de cada concepto del gráfico"><caption>Cómo se calcula cada concepto <span>USD, salvo otra moneda indicada</span></caption><thead class="visually-hidden"><tr>'+items.map(x=>'<th scope="col">'+esc(x.label)+'</th>').join("")+'</tr></thead><tbody><tr>'+items.map(x=>{
+   const a=costFormula(c,x),isAdded=x.value!==null&&x.status!=="En factura"&&x.status!=="Excluido";
+   return '<td data-formula-concept="'+esc(x.id)+'" style="--concept-color:'+x.color+'"><strong class="formula-rule">'+esc(a.criterion)+'</strong><span class="formula-expression">'+esc(a.formula)+'</span>'+(isAdded?'<span class="formula-result">≈ '+esc(usd(x.value))+'</span>':'')+'</td>';
+ }).join("")+'</tr></tbody></table>';
+}
+function axisScale(max){
+ const raw=Math.max(max,1)/4,p=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(v=>v*p).find(v=>v>=raw)||10*p;
+ return {step,max:step*4};
+}
+function processFlow(cs){
+ const c=cs[flowVariant],total=c.complete?c.gross:c.knownSubtotal,items=costBreakdown(c),scale=axisScale(Math.max(0,...items.map(x=>x.value??0)));
+ const n=val=>Number.isFinite(val)?fmt(val,2):"—";
+ const ticks=[4,3,2,1,0].map(k=>'<div class="cost-axis-tick" style="bottom:'+(k*25)+'%"><span>'+esc(fmt(k*scale.step,0))+'</span></div>').join("");
+ const bars=items.map(x=>{
+   const v=x.value,ratio=total>0&&v!==null?v/total*100:null,amount=v===null?"Sin estimación":v===0&&x.status==="En factura"?"Incluido":n(v),pct=v!==null?v/scale.max*100:0;
+   const meta=v!==null&&v>0?fmt(ratio??0,1)+"%"+(x.status==="Ref."?" · ref.":x.status==="Parcial"?" · parcial":""):(x.status==="Sin dato"?"":x.status||"");
+   return '<div class="cost-column" data-concept="'+x.id+'" aria-label="'+esc(x.label+": "+(v===null?"Sin estimación":x.status==="En factura"?"Incluido en factura":usd(v))+(meta?" · "+meta:""))+'"><div class="cost-column-plot" style="--bar-color:'+x.color+';--bar-height:'+pct+'%"><span class="cost-value '+(v===null?"not-estimated":"")+'"><b>'+esc(amount)+'</b><small>'+esc(meta)+'</small></span><span class="cost-bar '+(v!==null&&v>0?"positive":"")+'" title="'+esc(x.label+": "+(v===null?"Sin estimación":usd(v)))+'"></span></div><div class="cost-column-label">'+esc(x.label)+'</div></div>';
+ }).join("");
+ const insurance=getInsurance(c);
+ const largest=items.filter(x=>x.group!=="Compra"&&x.group!=="Impuestos"&&x.value>0).sort((a,b)=>b.value-a.value)[0];
+ return '<section id="process-flow" class="panel result-flow-panel"><header class="cost-chart-heading"><div><h2>Costos por concepto</h2><p>Importe y porcentaje del desembolso total.</p></div><img class="logistics-art" src="assets/logistics-illustration.webp" alt="Ilustración de un buque portacontenedores, avión de carga y terminal logístico"></header>'+
+ '<div class="cost-chart-toolbar"><div><b>'+esc((c.complete?"Desembolso estimado: ":"Subtotal parcial: ")+usd(total))+'</b><small>USD · '+esc(MARKET_SCENARIOS[flowVariant])+' '+(inOriginalCurrency(total)?' · '+esc(inOriginalCurrency(total)):'')+' · ref. = comparador de mercado</small></div><div class="flow-selector no-print" role="group" aria-label="Escenario">'+MARKET_SCENARIOS.map((n,i)=>'<button data-action="flowVariant:'+i+'" aria-pressed="'+(flowVariant===i)+'">'+esc(n)+'</button>').join("")+'</div></div>'+
+ '<div class="process-scroll cost-scroll" tabindex="0" aria-label="Gráfico y tabla de cálculo de costos, desplazar horizontalmente si es necesario"><div class="cost-plot-layout"><div class="cost-axis"><div class="cost-axis-ticks">'+ticks+'</div></div><div class="cost-chart"><div class="cost-grid-lines" aria-hidden="true">'+[0,25,50,75,100].map(p=>'<i style="bottom:'+p+'%"></i>').join("")+'</div><div class="cost-columns">'+bars+'</div><div class="cost-groups" aria-hidden="true"><span>Compra</span><span>Origen</span><span>Transporte internacional</span><span>Destino y aduana</span><span>Impuestos</span></div>'+costFormulaTable(c,items)+'</div></div></div>'+
+ '<div class="cost-chart-insights"><div><strong>Mayor costo logístico adicional</strong><span>'+esc(largest?largest.label+" · "+usd(largest.value)+(total>0?" ("+fmt(largest.value/total*100,1)+"%)":""):"No identificado o incluido en factura")+'</span></div><div><strong>Seguro estimado</strong><span>'+esc(insurance.label)+'</span><small>'+esc(insurance.note)+'</small></div></div><p class="small cost-chart-foot">El gráfico separa el IVA identificado del honorario del agente. No duplica los conceptos incluidos por Incoterm ni agrega retiros terrestres. El IVA es potencialmente recuperable según el régimen y la documentación; no se descuenta del desembolso.</p><div class="fx-line">'+fxNotice(c)+'</div></section>';
+}
+function closedMonths(asof=today()){
+ const d=new Date(asof.slice(0,7)+"-01T00:00:00Z");if(!Number.isFinite(d.getTime()))return closedMonths(MARKET_DATE);
+ return Array.from({length:12},(_,i)=>{const n=new Date(d);n.setUTCMonth(n.getUTCMonth()-12+i);return n.toISOString().slice(0,7)});
+}
+function monthlyLabel(m){const [y,n]=m.split("-");return ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"][Number(n)-1]+" "+y.slice(2)}
+function historicSeries(s,ds,asof=today()){
+ const keys=closedMonths(asof),h=historyFilter({...s,date:asof,historyWindow:12,historyBasis:"auto",demo:false},ds);
+ const seen=new Set(),records=h.records.filter(r=>{const k=normalize(r.source)+"|"+normalize(r.shipment_id);if(seen.has(k)||!Number.isFinite(r.freight_usd/r.quantity)||r.quantity<=0||r.freight_usd<0)return false;seen.add(k);return true});
+ const local=keys.map(month=>{const x=summarizeRates(records.filter(r=>r.date.slice(0,7)===month));return{month,value:x.median,n:x.n,p25:x.p25,p75:x.p75}});
+ const ocean=["lcl","fcl"].includes(s.mode),base=s.mode==="air"?HIST_AIR:ocean?HIST_WCI:[],isAir=s.mode==="air";
+ return {keys,local,recordCount:records.length,market:keys.map(month=>base.find(r=>r.month===month)||{month,value:null}),hasMarket:isAir||ocean,unit:isAir?"USD/kg cobrable":"USD/contenedor de 40 pies",localUnit:"USD/"+unitLabel(h.basis),benchmark:isAir?"Xeneta · spot aéreo mundial":"Drewry WCI · 8 rutas marítimas Este–Oeste",method:isAir?"Promedio spot de cada mes, según la publicación de ese mes.":"Última lectura semanal disponible de cada mes; no es un promedio mensual.",localRoute:[s.originTerminal,s.destinationTerminal].join(" → "),ocean,isAir};
+}
+function historicalPlot(rows,unit,dec,local=false){
+ const observed=rows.filter(r=>Number.isFinite(r.value)),values=observed.map(r=>r.value);
+ if(!values.length)return '<div class="empty">No hay observaciones para el período seleccionado.</div>';
+ const color=local?"#7952aa":unit.includes("kg")?"#168c81":"#c5862b",w=1120,h=274,left=68,right=40,top=40,bottom=46,ih=h-top-bottom,iw=w-left-right;
+ const scale=axisScale(Math.max(...observed.map(r=>r.p75??r.value),dec?1:10)),x=i=>left+(i+.5)*iw/12,y=v=>top+ih*(1-v/scale.max),num=v=>fmt(v,dec),mean=values.reduce((a,b)=>a+b,0)/values.length;
+ const grid=[0,1,2,3,4].map(k=>'<line x1="'+left+'" x2="'+(w-right)+'" y1="'+y(k*scale.step)+'" y2="'+y(k*scale.step)+'" stroke="#dce6eb" stroke-dasharray="3 5"/><text x="'+(left-9)+'" y="'+(y(k*scale.step)+4)+'" text-anchor="end" class="hist-axis">'+esc(num(k*scale.step))+'</text>').join("");
+ let lastValid=false,path="";
+ rows.forEach((r,i)=>{if(!Number.isFinite(r.value)){lastValid=false;return;}path+=(lastValid?" L":" M")+x(i)+","+y(r.value);lastValid=true;});
+ const dots=rows.map((r,i)=>{
+  if(!Number.isFinite(r.value))return '<text x="'+x(i)+'" y="'+(y(0)-10)+'" text-anchor="middle" class="hist-missing">Sin dato</text>';
+  const cy=y(r.value),xx=x(i),tooltip=monthlyLabel(r.month)+": "+num(r.value)+" "+unit+(local?" · "+r.n+" operaciones":r.date?" · lectura "+r.date:"");
+  const range=local&&r.n>1?'<line x1="'+xx+'" x2="'+xx+'" y1="'+y(r.p75)+'" y2="'+y(r.p25)+'" stroke="'+color+'" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>':"";
+  return range+'<circle cx="'+xx+'" cy="'+cy+'" r="5" stroke="#fff" stroke-width="2" fill="'+color+'"><title>'+esc(tooltip)+'</title></circle><text x="'+xx+'" y="'+(cy-12)+'" text-anchor="middle" class="hist-value">'+esc(num(r.value))+'</text>';
+ }).join("");
+ const labels=rows.map((r,i)=>'<text x="'+x(i)+'" y="'+(h-22)+'" text-anchor="middle" class="hist-month">'+esc(monthlyLabel(r.month))+'</text>'+(local?'<text x="'+x(i)+'" y="'+(h-6)+'" text-anchor="middle" class="hist-axis">n='+r.n+'</text>':"")).join("");
+ const stats=[["Promedio de meses",num(mean)],["Mínimo",num(Math.min(...values))],["Máximo",num(Math.max(...values))],["Variación inicio–fin",Number.isFinite(rows[0].value)&&rows[0].value>0&&Number.isFinite(rows.at(-1).value)?((rows.at(-1).value/rows[0].value-1)*100>0?"+":"")+fmt((rows.at(-1).value/rows[0].value-1)*100,1)+"%":"—"]];
+ return '<div class="hist-stats">'+stats.map(([label,value])=>'<div><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>').join("")+'</div><div class="history-scroll" tabindex="0" aria-label="Histórico de fletes por mes"><svg class="history-plot" role="img" aria-label="'+esc("Evolución mensual: "+unit+". "+rows.map(r=>monthlyLabel(r.month)+": "+(Number.isFinite(r.value)?num(r.value):"sin dato")).join("; "))+'" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'+grid+'<text x="'+left+'" y="16" class="hist-axis">'+esc(unit)+'</text><line x1="'+left+'" x2="'+(w-right)+'" y1="'+y(mean)+'" y2="'+y(mean)+'" stroke="#a3a9b1" stroke-width="1.6" stroke-dasharray="7 5"/><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg></div><div class="hist-legend"><span style="--hist-color:'+color+'">'+(local?"Mediana mensual (barra P25–P75 si n > 1)":"Tarifa publicada")+'</span><span class="hist-average">Promedio de '+observed.length+' meses disponibles</span></div>';
+}
+function dinHistoryPanel(s){
+ const applied=dinSelection(s),d=dinSelection(s,true);if(!d)return "";
+ const rows=DIN_DATA.meta.months.map((month,i)=>{const [n,p25,value,p75]=d.record[1][i];return{month,n,p25,value,p75}});
+ const q=d.record[0],shown=rows.filter(x=>Number.isFinite(x.value)).length;
+ const different=applied&&d.record!==applied.record?" Tramo ampliado solo para visualizar la evolución; no es el tramo usado para estimar el flete.":"";
+ return '<div class="hist-series"><h3>Aduanas Chile · '+esc(countryLabel(s.originCountry))+' → Chile</h3><p class="small">'+esc(d.description)+' · '+q[0].toLocaleString("es-CL")+' declaraciones · '+esc(DIN_DATA.meta.start+' a '+DIN_DATA.meta.end)+' · '+shown+'/12 meses con 3 o más observaciones.'+esc(different)+'</p>'+historicalPlot(rows,d.unit,d.kind==="air"?2:0,true)+'<p class="hist-context"><b>Datos observados:</b> P25, mediana y P75 de fletes declarados. '+(d.kind==="air"?"Kg bruto, no cobrable. El país de origen no equivale necesariamente a puerto de salida.":"Contenedor declarado, no contrato FCL confirmado; 40 pies no distingue High Cube.")+' Meses con menos de tres declaraciones no muestran tarifas individuales. '+(s.load==="temp"?"La fuente no documenta el servicio 15–25 °C.":"")+'</p></div>';
+}
+function historicalPanel(){
+ const dh=dinHistoryPanel(state);
+ const h=historicSeries(state,dataset),period=monthlyLabel(h.keys[0])+" – "+monthlyLabel(h.keys.at(-1)),shown=h.market.filter(x=>Number.isFinite(x.value)).length;
+ const local=h.recordCount?'<div class="hist-series"><h3>Flete de la ruta · '+esc(h.localRoute)+'</h3><p class="small">'+h.recordCount+' registros de operaciones aportadas; se excluyen los datos de ejemplo. '+esc(h.localUnit)+'.</p>'+historicalPlot(h.local,h.localUnit,state.mode==="air"||state.mode==="lcl"||state.mode==="courier"?2:0,true)+'</div>':'';
+ const benchmark=h.hasMarket?'<div class="hist-series"><h3>'+esc(h.benchmark)+'</h3><p class="small">'+esc(h.method)+' · '+shown+'/12 meses disponibles · '+esc(h.unit)+'</p>'+historicalPlot(h.market,h.unit,h.isAir?2:0)+'<p class="hist-context"><b>Referencia de mercado:</b> no representa la tarifa de la ruta seleccionada'+(h.ocean?" ni el precio del equipo o carga LCL seleccionados":" ni eventuales recargos de carga especial")+'. No se utiliza para reconstruir costos históricos totales.</p><details data-detail-id="historical-market-sources"><summary>Ver los valores y fuentes por mes</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th>Valor</th><th>Fuente</th></tr></thead><tbody>'+h.market.map(r=>'<tr><td>'+esc(monthlyLabel(r.month))+'</td><td>'+esc(Number.isFinite(r.value)?fmt(r.value,h.isAir?2:0):"Sin dato")+'</td><td>'+(r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+(h.isAir?"Publicación Xeneta / prensa":esc(r.date)+" · histórico WCI")+'</a>':"—")+'</td></tr>').join("")+'</tbody></table></div>'+(h.ocean?'<p class="small">Índice original: <a href="'+HIST_WCI_PRIMARY+'" target="_blank" rel="noopener noreferrer">Drewry WCI</a>; archivo histórico de lecturas: ImportPanel.</p>':"")+'</details></div>':'';
+ return '<section class="panel historical-panel" id="historical-costs"><div class="panel-head"><div><h2>Estadísticas históricas de costos · últimos 12 meses</h2><p>Flete internacional · últimos 12 meses disponibles por fuente</p></div></div>'+dh+local+(dh&&benchmark?'<details data-detail-id="hist-benchmark"><summary>Ver índice internacional de referencia</summary>'+benchmark+'</details>':benchmark)+(!h.recordCount&&!dh?'<p class="small">No hay registros reales de la ruta y equipo seleccionados. '+(h.hasMarket?"Se muestra el comparador público disponible.":"No hay comparador histórico homogéneo para esta modalidad.")+' <button class="text-button" data-action="jump:history-tools">Ver fuentes y datos históricos</button>.</p>':"")+'<p class="small hist-scope">DIN: '+esc(DIN_DATA.meta.start+' a '+DIN_DATA.meta.end)+', última ventana disponible. El seguro se estima a partir de primas declaradas; no hay series comparables de los demás servicios e impuestos. No se rellenan meses sin datos; los índices públicos tienen su propia ventana.</p></section>';
+}
+let capacityDate="";
+let emailRecipient="";
+function capacityInfo(mode,date){
+ const air=["air","courier"].includes(mode),ocean=["fcl","lcl"].includes(mode);
+ if(air){
+  const record=HIST_AIR.find(r=>r.month===date.slice(0,7)&&Number.isFinite(r.load));
+  const recent=HIST_AIR.filter(r=>Number.isFinite(r.load)&&r.month<=date.slice(0,7)).at(-1);
+  const q=record||recent;
+  return{title:record?"Utilización aérea mundial del mes":"Última utilización mundial disponible anterior a la fecha",value:q?q.load+"%":"Sin dato",period:q?monthlyLabel(q.month):"Sin publicación comparable",url:q?.url,source:"Xeneta · factor dinámico de carga (peso y volumen)",note:"No es ocupación del vuelo específico ni confirma espacio disponible. "+(record?"El dato es mensual.":"No se dispone de un dato para el día consultado."),booking:CAPACITY_BOOKING.air,bookingName:"Consultar disponibilidad en Lufthansa Cargo (ejemplo)"};
+ }
+ if(ocean){
+  const inRange=date>=CAPACITY_OCEAN.from&&date<=CAPACITY_OCEAN.to;
+  return {title:"Cancelaciones previstas de salidas · principales rutas Este–Oeste",value:inRange?"7%":"Sin dato",period:inRange?"21/12/2026 – 24/01/2027 · informe 18/12/2026":"Sin informe vigente en el catálogo para la fecha indicada",url:CAPACITY_OCEAN.url,source:"Drewry · Cancelled Sailings Tracker",note:"Las cancelaciones son un indicador de oferta de itinerarios, no de ocupación ni de saturación de un buque. No cubre específicamente el corredor a Chile.",booking:CAPACITY_BOOKING.sea,bookingName:"Consultar espacio de buque en Maersk (ejemplo)"};
+ }
+ return{title:"Disponibilidad de transporte",value:"Sin dato",period:"Sin indicador homogéneo publicado",note:"Debe confirmarse operativamente con el transportista."};
+}
+function capacityReadout(date){
+ const v=capacityInfo(state.mode,date);return '<div class="capacity-value"><div><strong>'+esc(v.value)+'</strong><span>'+esc(v.title)+'</span><small>'+esc(v.period)+'</small></div><div class="capacity-explain"><b>Ocupación de la ruta o salida específica: no verificable</b><p>'+esc(v.note)+'</p>'+(v.url?'<a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">'+esc(v.source)+'</a>':"")+'</div></div>'+(v.booking?'<p class="small">Para capacidad real por origen, destino, fecha, peso y equipo: <a href="'+esc(v.booking)+'" target="_blank" rel="noopener noreferrer">'+esc(v.bookingName)+'</a>. Puede requerir cuenta; el simulador no accede a reservas ni efectúa cotizaciones.</p>':"");
+}
+function capacityPanelResult(){
+ if(!["air","courier","fcl","lcl"].includes(state.mode))return "";
+ const d=capacityDate||today();
+ return '<section id="capacity-panel" class="panel"><div class="panel-head"><div><h2>Disponibilidad y presión de capacidad</h2><p>Consulta de indicadores publicados según la fecha de embarque prevista, sin estimar ocupación individual.</p></div></div><div class="capacity-date-field field"><label for="capacityDate">Fecha de embarque</label><input id="capacityDate" type="date" value="'+esc(d)+'"></div><div id="capacity-readout">'+capacityReadout(d)+'</div></section>';
+}
+function emailBody(cs,variant){
+ const c=cs[variant],sent=costBreakdown(c),fmtMoney=v=>Number.isFinite(v)?usd(v):"Sin dato";
+ const lines=["SIMULACIÓN DE IMPORTACIÓN | JCM","Ruta: "+countryLabel(state.originCountry)+" → "+countryLabel(state.destinationCountry),[state.originTerminal,state.destinationTerminal].filter(Boolean).join(" → "),"Incoterm: "+state.term+" | "+MODES[state.mode]+" | "+LOADS[state.load],"Factura: "+state.invoiceCurrency+" "+fmt(state.invoiceTotal,2)+" | Escenario "+MARKET_SCENARIOS[variant],"","COSTOS POR CONCEPTO (USD)",...sent.map(r=>r.label+": "+(r.status==="En factura"?"Incluido en factura":r.status==="Excluido"?"No aplica":fmtMoney(r.value))),"","Costo con arancel, sin IVA: "+fmtMoney(c.netWithDuty),"IVA identificado: "+fmtMoney(c.vatTotal),(c.complete?"Desembolso estimado: ":"Subtotal parcial: ")+fmtMoney(c.complete?c.gross:c.knownSubtotal),"Escenarios: "+cs.map((a,i)=>MARKET_SCENARIOS[i]+" "+fmtMoney(a.complete?a.gross:a.knownSubtotal)+(a.complete?"":" (parcial)")).join(" | "),"","Referencias de mercado consultadas 27/12/2026. No es cotización. Excluye retiros terrestres y gastos extraordinarios."];
+ if(state.demo)lines.push("Operación de ejemplo.");
+ return lines.filter((v,i)=>v!==""||lines[i-1]!=="").join("\n");
+}
+function emailSimulation(){
+ const input=document.getElementById("simulationEmail");if(!input||!input.reportValidity())return;
+ emailRecipient=input.value.trim();const cs=[0,1,2].map(k=>calc(state,k)),subject="JCM | Simulación de importación "+countryLabel(state.originCountry)+" - "+countryLabel(state.destinationCountry);
+ location.href="mailto:"+encodeURIComponent(emailRecipient).replace(/%40/g,"@")+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(emailBody(cs,flowVariant));
+ toast("Se solicitó abrir tu aplicación de correo. Revisa el mensaje y envíalo desde allí.");
+}
+function emailExport(){
+ return '<div class="email-export no-print"><div class="field"><label for="simulationEmail">Correo de destino</label><input type="email" required maxlength="160" id="simulationEmail" placeholder="nombre@empresa.cl" value="'+esc(emailRecipient)+'" autocomplete="email"></div>'+btn("Enviar por correo","emailSimulation","primary")+'</div><p class="small no-print">Abre tu aplicación de correo con el resumen y el escenario seleccionado. Debes confirmar el envío en ella. Para adjuntar el informe completo, descarga el PDF o el CSV primero.</p>';
+}
+
+function getInsurance(c){
+ const r=c.knownRows.find(x=>x.id==="insurance");
+ if(!r||r.alloc!=="add")return{label:r?.alloc==="included"?"Incluido en factura":"Fuera del alcance",note:"No se agrega una prima adicional."};
+ if(r.val===null)return {label:"Sin base calculable",note:"Depende del flete y el valor asegurable."};
+ if(r.source==="historical")return {label:usd(r.val)+(inOriginalCurrency(r.val)?" · "+inOriginalCurrency(r.val):""),note:r.note};
+ return {label:usd(r.val)+(inOriginalCurrency(r.val)?" · "+inOriginalCurrency(r.val):""),note:(["0,4%","0,7%","1,0%"][c.variant])+" sobre 110% del CIF estimado · ICC A general"+(state.load==="temp"?"; no acredita cobertura térmica.":".")+" Referencia de Cargo Partner."};
+}
+function evidencePanel(c,cs){
+ const active=c.knownRows.filter(r=>r.alloc==="add"),estimated=active.filter(r=>r.val!==null),historical=estimated.filter(r=>r.source==="historical"),freight=c.knownRows.find(r=>r.id==="freight");
+ const f=freight;let detail="";
+ if(f&&f.alloc==="included")detail='<p>El flete está incluido en el Incoterm. No podemos conocer su importe interno sin un desglose de factura; no se suma de nuevo.</p>';
+ else if(!f||f.val===null){
+   detail='<p class="reference-note">No hay flete comparable para esta configuración. No se asigna una tarifa inventada.</p>';
+   if(state.destinationCountry==="CL")detail+='<p class="small"><b>Contexto, no aplicado:</b> <a href="'+esc(MARKET_SOURCES.obs[2])+'" target="_blank" rel="noopener noreferrer">Observatorio Logístico</a>: flete internacional 5,44% del CIF en importaciones chilenas sin combustibles (2025). Es un índice nacional ponderado, no un precio de esta ruta ni modalidad.</p>';
+ }
+ else{
+   const fv=cs.map(x=>x.knownRows.find(r=>r.id==="freight")?.val),rate=f.rate,unit=unitLabel(f.basis);
+   detail='<h3>Referencia del flete internacional</h3><p><b>'+esc(f.route||((state.originTerminal||countryLabel(state.shipCountry||state.originCountry))+" → "+(state.destinationTerminal||countryLabel(state.destinationCountry))))+'</b> · '+esc(f.confidence)+'</p><p class="source-arithmetic">'+esc(("USD "+fmt(rate,4))+" / "+unit+" × "+fmt(f.unitCount)+" "+unit+(f.unitCount!==1?"(s)":"")+" ≈ "+usd(f.val))+'</p><div class="small">'+referenceLinks(f)+'</div><p>'+esc(f.note)+'</p>';
+   if(f.partial)detail+='<div class="reference-note"><b>Limitación de la estimación:</b> '+esc(f.partialReason)+'</div>';
+   if(f.evidence?.length)detail+='<div class="reference-comparison">'+f.evidence.map(e=>'<div class="reference-card"><div>'+esc(e.title)+'</div><strong>'+esc(e.value)+'</strong><p>'+esc(e.detail)+'</p></div>').join("")+'</div>';
+   if(fv.every(Number.isFinite)&&fv[0]===fv[2])detail+='<div class="reference-note">No existe un rango comparable publicado para este flete: se mantiene el mismo importe en los tres escenarios.</div>';
+   else if(f.method==="Mediana publicada más reciente")detail+='<div class="reference-note">Las fuentes y fechas no coinciden. Se usa la mediana de diciembre como base; los otros importes son referencias publicadas, no una predicción de volatilidad.</div>';
+ }
+ return '<section class="evidence-panel">'+dinStatusLine()+'<div class="evidence-status"><div><h3>Calidad de la estimación</h3><p class="small">Catálogo de referencias consultado el 27/12/2026. Incluye datos DIN hasta '+esc(DIN_DATA.meta.end)+'. Los índices de mercado no son cotizaciones en vivo.</p></div><span class="evidence-tag">'+(c.complete?(c.approximate?"Presupuesto · confianza baja":"Presupuesto referencial"):"Cobertura incompleta")+'</span></div><div class="evidence-metrics"><div><strong>'+estimated.filter(r=>!r.partial).length+'</strong>Conceptos adicionales estimados</div><div><strong>'+estimated.filter(r=>r.partial).length+'</strong>Conceptos con limitaciones de evidencia</div><div><strong>'+(active.length-estimated.length)+'</strong>Conceptos sin estimación</div></div>'+detail+'<p class="small">Conceptos con estimación histórica aplicada: '+historical.length+'. Los valores publicados por operadores son referencias comerciales, no necesariamente costos pagados. La existencia de un valor no acredita su exactitud ni cobertura de todos los recargos.</p></section>';
+}
+function referenceLinks(r){
+ return (r.ids||[]).map(id=>{const src=MARKET_SOURCES[id];return src?'<a href="'+esc(src[2])+'" target="_blank" rel="noopener noreferrer">'+esc(src[0])+'</a> · '+esc(src[1]):""}).filter(Boolean).join("<br>")||(r.ref?esc(r.ref):"—");
+}
+function scenarioPanel(cs){
+ const rows=[["Costo antes de impuestos",x=>x.netBeforeTax],["Ad valorem",x=>x.buyerTax?x.duties:null],["IVA identificado",x=>x.buyerTax?x.vatTotal:null],["Costo con arancel, sin IVA",x=>x.netWithDuty],["Desembolso estimado",x=>x.complete?x.gross:null]];
+ return panel("Comparación de escenarios","Bajo, base y alto · USD. Rangos de referencias y supuestos, no probabilidades.",'<div class="table-wrap"><table class="scenario-table"><thead><tr><th>Concepto</th>'+MARKET_SCENARIOS.map(n=>'<th class="align-right">'+n+'</th>').join("")+'</tr></thead><tbody>'+rows.map(([name,fn],i)=>'<tr class="'+(i===4?"totals-highlight":"")+'"><td>'+esc(name)+'</td>'+cs.map(x=>'<td class="align-right num">'+esc(fn(x)===null?"—":usd(fn(x)))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>');
+}
+function resultPanel(c){
+ const cs=[calc(state,0),c,calc(state,2)];
+ const rows=c.knownRows.map((r,i)=>{
+   const vals=cs.map(x=>x.knownRows[i]?.val===null?null:cents(x.knownRows[i]?.val-(x.knownRows[i]?.localVat||0))),status=r.alloc==="included"?"Incluido según Incoterm":r.alloc==="exclude"?"Fuera de alcance":r.val===null?(r.dependency?"Depende de base":"Sin referencia"):r.partial?"Aproximación de mercado":r.confidence;
+   return '<tr><td class="strong">'+esc(r.name)+'<div class="small">'+esc(status)+'</div></td>'+vals.map(v=>'<td class="align-right num '+(r.val===null&&r.alloc==="add"?"coverage-cell":"")+'">'+esc(r.alloc==="included"?"Incluido":r.alloc==="exclude"?"Excluido":v===null||v===undefined?(r.dependency?"Depende de base":"Sin fuente"):usd(v)+(r.partial?" (ref.)":""))+'</td>').join("")+'<td class="market-ref">'+referenceLinks(r)+(r.val!==null&&r.alloc==="add"?'<div class="source-arithmetic">'+esc(("USD "+fmt(r.rate,4))+" / "+unitLabel(r.basis)+" × "+fmt(r.unitCount)+" ≈ "+usd(r.val))+'</div>':"")+'<div class="small">'+esc(r.note)+(r.localVat?'<br>IVA local separado: '+esc(usd(r.localVat))+' (no incluido en la columna neta).':'')+'</div></td></tr>';
+ }).join("");
+ const details='<div class="table-wrap"><table class="result-table" style="min-width:850px"><thead><tr><th>Concepto</th><th class="align-right">Bajo</th><th class="align-right">Base</th><th class="align-right">Alto</th><th>Fuente y criterio</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ return '<section id="result" class="result-block"><div class="result-head"><div><h2>Resultado de la simulación</h2><p>'+esc(countryLabel(state.originCountry)+" / "+countryLabel(state.destinationCountry)+" · "+MODES[state.mode])+'</p></div>'+btn("Volver al formulario","jump:step1")+'</div>'+
+ (state.demo?'<div class="notice">Ejemplo de operación: datos de prueba y estimaciones del catálogo de referencias públicas.</div>':'')+
+ pendingChecklist(c,true)+(c.complete&&c.approximate?'<div class="notice"><strong>Presupuesto estimado de confianza baja.</strong> Utiliza comparadores de mercado o supuestos de valoración; no es cotización. No incluye retiros terrestres ni su efecto en impuestos.'+(state.load==="temp"&&["fcl","lcl"].includes(state.mode)?" Los servicios térmicos no acreditados pueden generar costos adicionales.":"")+'</div>':"")+coveragePanel(c)+
+ processFlow(cs)+historicalPanel()+capacityPanelResult()+scenarioPanel(cs)+evidencePanel(c,cs)+
+ panel("Impuestos y costo final · escenario base",countryLabel(state.destinationCountry)+" · Ad valorem "+(state.customs.applyDuty===false?"excluido":"incluido"),totalsDetails(c))+
+ panel("Detalle de costos y fuentes","Asignación automática según "+state.term+" · importes netos de IVA local identificado",routeBanner()+details)+warnList(c)+
+ panel("Exportar resultado","Descarga los tres escenarios y la procedencia de las estimaciones.",'<div class="actions no-print">'+btn("Descargar CSV","exportCost","primary")+btn("Imprimir / guardar PDF","print")+'</div>'+emailExport())+'</section>';
+}
+function renderForm(){
+ const s=state,c=calc(s),p=progressiveState(s,c);
+ let flow='<div class="progress-mini"><span>Etapa '+p.stage+' de 5</span><div class="progress-track" role="progressbar" aria-valuenow="'+p.stage+'" aria-valuemin="0" aria-valuemax="5" aria-label="Progreso del formulario"><span style="width:'+p.stage/5*100+'%"></span></div></div>';
+ if(p.stage>1)flow+='<div class="stepnav form-only" aria-label="Etapas disponibles">'+STEP_LABELS.slice(0,p.stage).map((label,i)=>'<button data-action="jump:'+(i===4?(generated?"result":"finish"):"step"+(i+1))+'"><b>'+(i+1)+'</b>'+esc(label)+'</button>').join("")+'</div>';
+ let route=grid(countrySelect("País de origen de la mercancía","originCountry",s.originCountry)+(s.originCountry?countrySelect("País de destino","destinationCountry",s.destinationCountry):""),2);
+ if(p.route)route+=grid(field("Terminal de salida (recomendado)","originTerminal",s.originTerminal,'placeholder="Ej. Shanghai, MIA o FRA"')+field("Terminal de llegada (recomendado)","destinationTerminal",s.destinationTerminal,'placeholder="Ej. San Antonio o SCL"'),2)+disclose("route-advanced","Datos adicionales de la ruta (opcional)",grid(countrySelect("País de embarque, si es distinto","shipCountry",s.shipCountry)+field("Ciudad / zona de retiro en origen","originAddress",s.originAddress)+field("Ciudad de destino","destinationAddress",s.destinationAddress),2));
+ flow+=step(1,"Origen y destino","Selecciona los países. Indicar los terminales mejora la comparabilidad; si faltan, la herramienta identifica la ruta de referencia utilizada.",route,"No se calculan los retiros terrestres adicionales en origen ni destino.");
+ if(p.route)flow+=step(2,"Características de la carga","Indica qué modalidad y equipo necesitas.",cargoForm(s),"En FCL basta tipo y número de contenedores; para carga aérea o LCL se necesita peso y volumen.");
+ if(p.route&&s.destinationCountry!=="CL")flow+='<div class="notice">El catálogo de gastos locales se centra en Chile. En otros destinos puede faltar cobertura de manipulación y agente aduanero.</div>';
+ if(p.cargo)flow+=step(3,"Valor de la mercancía e Incoterm","Ingresa el valor global de factura, sin desglose de productos.",purchaseForm(s),"La asignación de los gastos adicionales se determina automáticamente por Incoterm.");
+ if(p.tax){
+   let tax=agreementNotice(s)+'<div class="notice '+(s.destinationCountry==="CL"?"":"red")+'">'+(s.destinationCountry==="CL"?"Tasas referenciales del régimen general de Chile. Confirma preferencias y tasa efectiva según mercancía.":"Destino distinto de Chile: indica tasas efectivas; se aplica una base tributaria genérica no validada localmente.")+'</div>'+
+   switchField("Incluir ad valorem en el cálculo","customs.applyDuty",s.customs.applyDuty!==false,"Desactiva solo si la tasa efectiva es 0% (preferencia acreditada u otro régimen). Si es parcial, ingresa la tasa efectiva.")+
+   grid((s.customs.applyDuty!==false?field("Tasa efectiva ad valorem (%)","customs.duty",s.customs.duty,'max="100"',"number"):'<div class="tax-summary"><span>Ad valorem aplicado</span><span>0%</span></div>')+field("IVA / impuesto de importación (%)","customs.vat",s.customs.vat,'max="100"',"number"),2)+
+   (s.term==="DDP"?'<div class="notice">En DDP se consideran los impuestos incluidos en el valor de factura; no se suman nuevamente.</div>':"");
+   if(s.term==="DDP")tax='<div class="notice">DDP: el proveedor asume los impuestos de importación; ya están incluidos en el valor de la factura.</div>';
+   flow+=step(4,"Impuestos de importación","Verifica la preferencia de origen y define las tasas efectivas.",tax,"El IVA se calcula por separado; su recuperación depende de los requisitos legales. El acuerdo identificado no valida la elegibilidad del producto.");
+   if(!generated&&c.issues.length)flow+=pendingChecklist(c);
+   flow+='<div class="result-action form-only" id="finish"><div style="display:flex;gap:12px;align-items:center"><span class="step-num">5 de 5</span><div><h2>Genera tu simulación</h2><p>Obtendrás tres escenarios con tarifas estimadas automáticamente, sus fuentes y cobertura.</p></div></div>'+btn("Generar cálculo","generate")+'</div>';
+   if(generated)flow+=resultPanel(c);
+ }
+ return flow;
+}
+function renderHistory(){
+ const s=state,h=historyFilter({...s,historyWindow:3,historyBasis:"auto",demo:false},dataset),x=h.summary;
+ const hist='<div class="metric-list">'+metric(String(x.n),"Operaciones comparables")+metric(x.p25===null?"—":usd(x.p25),"P25")+metric(x.median===null?"—":usd(x.median),"Mediana")+metric(x.p75===null?"—":usd(x.p75),"P75")+'</div>'+historySVG(h)+'<p class="small">Filtro exacto de país, terminales, modalidad, clase de carga, base de cobro y equipo. Se utilizan los tres meses calendario completos anteriores al costeo. Con cinco o más registros reales únicos las tarifas se aplican automáticamente. Nunca se usa la serie sintética.</p>';
+ const files='<div class="uploadbox"><div style="flex:1;min-width:190px"><strong>Importar registros históricos normalizados</strong><div class="small">CSV por operación y concepto, importes USD. No es una cotización manual; solo bases de operaciones históricas.</div></div><input aria-label="Archivo CSV histórico" type="file" id="historyCsv" accept=".csv,text/csv">'+btn("Descargar plantilla CSV","historyTemplate")+'</div><p class="small">Registros reales disponibles: '+dataset.filter(r=>!r.demo).length+'. Cada importación reemplaza la base local aportada.</p>'+(importStatus?'<div class="notice">'+esc(importStatus)+'</div>':'')+'<details class="detail"><summary>Formato requerido</summary><p><code>date,shipment_id,concept,origin_country,origin_location,destination_country,origin_terminal,destination_terminal,mode,load_type,basis,quantity,cost_usd,source,container_type</code></p><p>Concepto pickup (solo referencia) o freight (flete sin retiros, seguro ni gastos locales). Para FCL: container_type=20/40/40HC/20R/40RH. Para flete: base de cobro container/chargeKg/wm/fixed según modalidad. Fechas YYYY-MM-DD; decimales con punto. Usa importes homogéneos y deduplicados. Los registros se almacenan localmente.</p></details>';
+ return panel("Histórico comparable","Referencia por "+unitLabel(h.basis)+" de la ruta seleccionada.",hist,btn("Editar ruta","go:setup"))+panel("Base de datos histórica","Solo conjuntos de operaciones realizadas, no cotizaciones individuales.",files);
+}
+function renderSources(){
+ const refs=Object.entries(MARKET_SOURCES).map(([id,r])=>'<tr><td><a href="'+esc(r[2])+'" target="_blank" rel="noopener noreferrer">'+esc(r[0])+'</a></td><td>'+esc(r[1])+'</td><td>'+esc(r[3])+'</td></tr>').join("");
+ return dinStatusLine()+panel("Fuentes de estimación","Instantánea consultada el 27 de diciembre de 2026. Las referencias no son cotizaciones vigentes.",'<div class="table-wrap"><table style="min-width:650px"><thead><tr><th>Fuente</th><th>Fecha de referencia</th><th>Uso</th></tr></thead><tbody>'+refs+'</tbody></table></div>')+
+ panel("Estadísticas históricas y capacidad","Series separadas de las estimaciones de costos.",'<p>Histórico público: Xeneta (promedio spot aéreo mundial por mes) y Drewry WCI (última lectura de cada mes, '+'<a href="'+HIST_WCI_URL+'" target="_blank" rel="noopener noreferrer">archivo histórico</a>). No representan una ruta individual ni costos totales de importación. Consulta de ocupación: indicador mensual de Xeneta y cancelaciones de salidas de Drewry; no disponibilidad individual ni predicción de ocupación.</p>')+
+ panel("Cobertura y metodología","Prioridad: estadísticas DIN comparables, historial aportado, tarifa de ruta/equipo y referencias de mercado.",'<ul><li><b>DIN:</b> '+esc(String(DIN_DATA.meta.allMonths))+' meses procesados ('+esc(DIN_DATA.meta.allStart)+' a '+esc(DIN_DATA.meta.allEnd)+'), '+esc(DIN_DATA.meta.items.toLocaleString('es-CL'))+' líneas de ítems, '+esc(DIN_DATA.meta.valid.toLocaleString('es-CL'))+' declaraciones validadas. Para estimar se usan los últimos tres meses disponibles si hay al menos 30 declaraciones y los tres meses representados; si no, los últimos 12. Muestras de 5–29 operaciones distribuidas en al menos tres meses son orientativas. Los percentiles se calculan sobre declaraciones, no sobre promedios mensuales. Carga general: tipo R sin capítulo 30; farmacéuticos: capítulo 30 íntegro. No hay peso cobrable, volumen, temperatura ni contrato FCL. La estimación FCL es por contenedor declarado no parcial y documento no repetido; no distingue 40 estándar/HC. Los fletes DIN pueden incluir manipulación: los terminales estimados por separado podrían solaparse, por lo que el total es conservador. Reefer: se filtra carga declarada frigorificada y segmento farmacéutico cuando corresponde. Si hay una referencia de naviera superior (por ejemplo ONE congelados Europa–San Antonio), se usa como base prudencial y se aplica la dispersión relativa de DIN; los escenarios resultantes son sensibilidades, no percentiles observados ni cotización. Para LCL se conserva referencia W/M de mercado porque DIN no informa volumen. Para destinos distintos de Chile se conservan comparadores publicados. Seguro: primas efectivas positivas declaradas / (FOB + flete). No confirma cobertura térmica.</li><li><b>Flete sin DIN suficiente:</b> tarifa publicada × kg facturable, W/M o número de contenedores. Sin ruta exacta, se aplica un comparador regional o, en última instancia, comparadores generales hacia Chile. En aéreo, la última referencia es el índice spot mundial de Xeneta de noviembre 2026 (USD 3,50/kg); no refleja una ruta concreta.</li><li><b>Carga aérea a 15–25 °C sin DIN de productos farmacéuticos:</b> se modela una prima histórica de 25–60% (IATA Economics, 2017, códigos CRT/COL/ACT). Base 42,5% como punto medio. No es un estudio reciente ni una cotización farmacéutica, y no incluye embalaje activo o especial.</li><li><b>Marítimo y temperatura:</b> para reefer se priorizan referencias de equipo; si faltan, se utiliza el flete dry más la diferencia histórica de tarifas Hapag-Lloyd de abril 2024. El comparador es de confianza muy baja cuando proviene de otro corredor. FCL seco con carga térmica y LCL térmico solo estiman el flete de carga general y excluyen acondicionamiento y control térmico no cotizados. No equivalen a una cadena térmica validada.</li><li><b>Servicios:</b> cuando no hay tarifa local, se usan tarifas comparativas de declaración y manipulación publicadas por operadores. Se marca confianza baja, no precio del país elegido. Chile: destino y agente según tarifas y referencias publicadas.</li><li><b>Impuestos:</b> valor comercial + logística preingreso = CIF aproximado. Se aplica la tasa efectiva de ad valorem y de IVA. SUBREI identifica acuerdos vigentes con Chile; la prueba de origen y clasificación determinan la preferencia. IVA de importación y el IVA estimado de honorarios se separan como crédito potencial, no se restan de caja. EXW/FCA excluyen retiro y su efecto en CIF; DAP/DPU suponen terminal de destino, DDP incluye impuestos en factura. Para países distintos de Chile, fórmula genérica no validada.</li><li><b>Escenarios:</b> rangos publicados, sensibilidad de supuestos o valor único. No son percentiles sin histórico suficiente. Si no existe comparador defendible, el resultado indica cobertura insuficiente; no se presenta como total.</li><li><b>Límites:</b> sin API de cotizaciones, con agregados DIN hasta octubre 2026; otros comparadores no tienen validación estadística equivalente. No se estiman retiros adicionales, inspecciones, demoras, almacenaje variable, embalaje térmico especial ni descarga final.</li></ul>')+
+ panel("Retiros terrestres","Solo informativo; nunca se suman a los resultados.",'<p>Con cinco o más observaciones comparables de los tres meses completos anteriores, se informa el promedio por unidad. Las referencias de retiro están separadas del flete.</p>'+pickupNote(state))+
+ disclose("history-tools","Datos históricos de operaciones (CSV, opcional)",renderHistory());
+}
+function issueTarget(path){
+ if(path.startsWith("@"))return view.querySelector('[data-action="'+path.slice(1)+'"]');
+ return [...view.querySelectorAll("[data-path]")].find(el=>el.dataset.path===path);
+}
+function markPending(c){
+ const fields=new Map(),rows=new Map(),steps=new Map();
+ for(const issue of c.issues){
+   const target=issueTarget(issue.path);
+   if(target){
+     const block=target.closest(".field,.inlinecheck,.toggle-field")||target;
+     if(!fields.has(block))fields.set(block,{target,messages:[]});
+     fields.get(block).messages.push(issue.message);
+     for(let el=target.parentElement;el&&el!==view;el=el.parentElement)if(el.tagName==="DETAILS")el.classList.add("pending-detail");
+   }
+   if(issue.row!==null){
+     const row=view.querySelector('[data-row-index="'+issue.row+'"]');
+     if(row){if(!rows.has(row))rows.set(row,[]);rows.get(row).push({message:issue.message,target});}
+   }
+   if(target||issue.row!==null&&view.querySelector('[data-row-index="'+issue.row+'"]'))steps.set(issue.step,(steps.get(issue.step)||0)+1);
+ }
+ let id=0;
+ for(const [block,{target,messages}] of fields){
+   const note=document.createElement("div");note.className="pending-text";note.id="pending-field-"+(++id);note.textContent=[...new Set(messages)].join(" ");
+   if(target.tagName==="BUTTON"){target.classList.add("pending-action");target.parentElement.append(note)}
+   else{block.classList.add("pending-field");target.setAttribute("aria-invalid","true");target.setAttribute("aria-describedby",note.id);block.append(note)}
+ }
+ for(const [row,items] of rows){
+   row.classList.add("pending-row");
+   const messages=items.filter(x=>!x.target||!row.contains(x.target)||x.target.closest("details")).map(x=>x.message);
+   if(messages.length){const note=document.createElement("div");note.className="pending-text";note.textContent=[...new Set(messages)].join(" ");row.querySelector(".cost-compact").after(note)}
+ }
+ for(const [n,count] of steps){const sec=document.getElementById("step"+n),head=sec?.querySelector(".step-head>div");if(head){const badge=document.createElement("span");badge.className="pending-step-count";badge.textContent=count+" "+(count===1?"dato pendiente":"datos pendientes");head.append(badge)}}
+}
+function fixPending(index){
+ const issue=calc(state).issues[index];if(!issue)return;
+ const target=issueTarget(issue.path);
+ if(!target){jump("step"+issue.step);return}
+ for(let el=target.parentElement;el&&el!==view;el=el.parentElement)if(el.tagName==="DETAILS")el.open=true;
+ target.scrollIntoView({behavior:"smooth",block:"center"});
+ target.focus({preventScroll:true});
+}
+function render(){
+ clearTimeout(refreshTimer);
+ let focused=document.activeElement, activePath=focused?.dataset?.path, activeValue=focused&&activePath?focused.value:null, selection=null;
+ try{if(activePath&&typeof focused.selectionStart==="number") selection=[focused.selectionStart,focused.selectionEnd]}catch(e){}
+ const opened=[...document.querySelectorAll("details[data-detail-id][open]")].map(x=>x.dataset.detailId),scrollX=view.querySelector(".table-wrap")?.scrollLeft||0;
+ $("#modeNotice").innerHTML=state.demo?'<div class="notice"><strong>Ejemplo precargado.</strong> Pulsa Generar cálculo para ver el presupuesto. Usa Nueva importación para ingresar tus propios datos.</div>':'';
+
+ document.querySelectorAll(".navbtn").forEach(b=>{b.classList.toggle("active",b.dataset.nav===tab);b.setAttribute("aria-current",b.dataset.nav===tab?"page":"false")});
+ $("#subtitle").textContent=tab==="sources"?"Metodología, fuentes disponibles y límites de la estimación.":"Completa las etapas a medida que aparecen y genera tu estimación al final.";
+ let f=tab==="sources"?renderSources:renderForm;
+ try{view.innerHTML=f()}catch(e){console.error(e);view.innerHTML='<div class="notice red">Error al mostrar esta sección. Vuelve a abrir la herramienta.</div>'}
+ for(const d of view.querySelectorAll("details[data-detail-id]"))if(opened.includes(d.dataset.detailId))d.open=true;
+ if(tab==="form")markPending(calc(state));
+ if(scrollX&&view.querySelector(".table-wrap"))view.querySelector(".table-wrap").scrollLeft=scrollX;
+ if(activePath){let next=[...view.querySelectorAll("[data-path]")].find(x=>x.dataset.path===activePath);if(next&&next.tagName===focused.tagName){if(next.tagName==="INPUT"&&next.type!=="checkbox"&&focused!==document.activeElement&&activeValue!==null)next.value=activeValue;next.focus({preventScroll:true});if(selection)try{next.setSelectionRange(...selection)}catch(e){}}}
+ persist();
+}
+function navigate(t){
+ if(t==="sources"){tab=t;render();window.scrollTo({top:0,behavior:"instant"});view.focus({preventScroll:true});return}
+ tab="form";render();
+ const target=({costs:"result",setup:"step1",history:"history-tools",scenarios:"scenarios-tools",summary:"result"})[t];
+ if(target){let el=document.getElementById(target);if(el){if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"});return}}
+ window.scrollTo({top:0,behavior:"instant"});
+}
+function jump(id){if(id==="history-tools"){if(tab!=="sources"){tab="sources";render()}}else if(tab!=="form"){tab="form";render()}const el=document.getElementById(id);if(el){if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"})}}
+
+function cleanValue(el){if(el.type==="checkbox")return el.checked;if(el.type==="number")return el.value===""?null:Number(el.value);if(/(^|\.)((originCountry)|(shipCountry)|(destinationCountry)|(originTerminal)|(destinationTerminal)|(origin))$/.test(el.dataset.path))return el.value.trim().toUpperCase();return el.value;}
+function bindChanges(e){
+ const el=e.target,path=el.dataset.path;if(!path)return;
+ let val=cleanValue(el);if(el.type==="number"&&val!==null&&(!Number.isFinite(val)||val<0)){el.setCustomValidity("Ingrese un valor no negativo");el.reportValidity();render();return}
+ const previous=getVal(state,path);generated=false;
+ try{setVal(state,path,val)}catch(err){console.error(err);return}
+ if(path==="term"){state.place=allowedPlaces(state.term)[0][0];}
+ if(path==="term"||path==="place"){state.rulesSignature=state.term+"|"+state.place;state.customs.confirmed=false;}
+ if(path==="destinationCountry"){state.customs.duty=val==="CL"?6:null;state.customs.vat=val==="CL"?19:null;state.customs.applyDuty=true;state.customs.confirmed=false;}
+ if(path==="originCountry"){state.customs.confirmed=false;state.customs.applyDuty=true;state.customs.duty=state.destinationCountry==="CL"?6:null;if(state.shipCountry===previous)state.shipCountry="";}
+ if(path==="fullContainer"||path==="mode"){
+   if(path==="fullContainer")state.mode=val?"fcl":"";
+   state.fullContainer=state.mode==="fcl";state.containerDetails=false;
+   if(!validMode(state.term,state.mode))state.term="FCA";
+   if(["air","courier"].includes(state.mode))state.divisor=state.mode==="courier"?5000:6000;
+   state.qualified=false;state.lclApproved=false;
+ }
+ if(path==="load"){state.qualified=false;state.lclApproved=false;}
+ if(path==="containerType"&&previous!==val)state.qualified=false;
+ if(path.startsWith("customs.")&&!["customs.confirmed","customs.vatRecover","customs.localRecover","customs.taxPay"].includes(path))state.customs.confirmed=false;
+ if(el.tagName==="INPUT"&&el.type!=="checkbox"){persist();clearTimeout(refreshTimer);refreshTimer=setTimeout(render,180)}else render();
+}
+function csvEscape(x){let v=String(x??"");if(/^[=+@\-]/.test(v)&&!/^[-+]?\d+(\.\d+)?$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function csv(rows){return "\uFEFF"+rows.map(r=>r.map(csvEscape).join(",")).join("\r\n")}
+function download(name,data,type){const blob=new Blob([data],{type});const obj=URL.createObjectURL(blob);let a=document.createElement("a");a.href=obj;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(obj),800);}
+function exportCost(){
+ const cs=[0,1,2].map(k=>calc(state,k)),csvrows=[["JCM Import Cost Simulator v0.12",state.demo?"DATOS DE EJEMPLO":"OPERACIÓN PROPIA"],["Fecha del catálogo",MARKET_DATE],["Moneda factura",state.invoiceCurrency],["Valor original",state.invoiceTotal??""],["USD por unidad moneda",rateUSD(state,state.invoiceCurrency)??""],["Acuerdo orientativo",agreementFor(state)||"No identificado / no verificado"],["Tasa efectiva ad valorem (%)",effectiveDuty(state)??""],["Origen mercancía",state.originCountry,"Embarque",state.shipCountry||state.originCountry,"Destino",state.destinationCountry],["Terminal origen",state.originTerminal,"Terminal destino",state.destinationTerminal],["Incoterm",state.term],["Modalidad",MODES[state.mode],LOADS[state.load]],["Contenedor",state.containerType,"Cantidad",state.containers],["Alcance","Excluye retiros terrestres adicionales, descarga final, almacenajes y cargos extraordinarios"],[],["Concepto (sin IVA local identificado)","Bajo USD","Base USD","Alto USD","Asignación","Fuente","Fecha","Tarifa base USD","Unidad","Cantidad","Criterio y URL"]];
+ cs[1].knownRows.forEach((r,i)=>csvrows.push([r.name,...cs.map(c=>c.knownRows[i].val===null?"":cents(c.knownRows[i].val-(c.knownRows[i].localVat||0))),r.alloc+(r.partial?" · aproximación de mercado":r.dependency?" · depende de base":""),r.ref,r.asof,r.rate??"",unitLabel(r.basis),r.unitCount??"",r.note+(r.partialReason?" · "+r.partialReason:""),...(r.ids||[]).map(id=>MARKET_SOURCES[id]?.[2]||"")]));
+ csvrows.push([],["Totales USD","Bajo","Base","Alto"],...[
+ ["Factura",c=>c.inv],["Logística adicional sin IVA local",c=>c.logisticsExVat],["Costo antes de impuestos",c=>c.netBeforeTax],["CIF",c=>c.cif],["Ad valorem",c=>c.buyerTax?c.duties:null],["Costo con arancel sin IVA",c=>c.netWithDuty],["IVA importación",c=>c.vat],["IVA local identificado",c=>c.localVat],["IVA total identificado",c=>c.vatTotal],["Seguro adicional estimado",c=>c.insuranceEstimate],["Subtotal identificado (si parcial)",c=>c.complete?null:c.knownSubtotal],["Desembolso total estimado",c=>c.gross],["Estado",c=>c.complete?(c.approximate?"Presupuesto por aproximación":"Presupuesto referencial"):"Parcial"]].map(([n,f])=>[n,...cs.map(c=>f(c)??"")]),[],["Datos pendientes",...cs[1].issues.map(x=>x.message)],["Cobertura pendiente",...cs[1].coverage.map(x=>x.name+": "+x.message)],["Avisos",...cs[1].warnings]);
+ download("JCM_costeo_importacion.csv",csv(csvrows),"text/csv;charset=utf-8");toast("CSV de los tres escenarios generado.");
+}
+function historyTemplate(){
+ download("JCM_plantilla_historicos.csv",csv([
+ ["date","shipment_id","concept","origin_country","origin_location","destination_country","origin_terminal","destination_terminal","mode","load_type","basis","quantity","cost_usd","source","container_type"],
+ ["","","pickup","","","","","","","general","grossKg","","","",""],
+ ["","","freight","","","CL","","","","general","chargeKg","","","",""]
+ ]),"text/csv;charset=utf-8");
+}
+async function loadHistory(file){
+ try{const text=await file.text();if(text.length>35e6)throw Error("Archivo demasiado grande para esta revisión (35 MB). Normaliza y reduce previamente.");const {records,errors}=checkRates(parseCSV(text));if(!records.length||errors.length)throw Error((errors.slice(0,5).join(" ")||"No hay registros válidos.")+(errors.length>5?" Hay más errores.":""));dataset=dataset.filter(r=>r.demo).concat(records);importStatus="Se validaron "+records.length+" registros aportados (formato y unicidad). La veracidad comercial y clasificación de la fuente requieren validación externa.";persist();render();toast("Histórico importado.");}
+ catch(e){importStatus="Importación rechazada: "+e.message;render();toast("CSV no importado. Revisa las validaciones.");}
+}
+document.addEventListener("change",async e=>{
+ if(e.target.id==="capacityDate"){capacityDate=e.target.value||today();document.getElementById("capacity-readout").innerHTML=capacityReadout(capacityDate);return;}
+ if(e.target.id==="simulationEmail"){emailRecipient=e.target.value;return;}
+ if(e.target.id==="historyCsv"){if(e.target.files[0])await loadHistory(e.target.files[0]);return;}
+ bindChanges(e);
+});
+document.addEventListener("click",e=>{
+ const n=e.target.closest("[data-nav]");if(n){navigate(n.dataset.nav);return}
+ const b=e.target.closest("[data-action]");if(!b)return;
+ const [act,arg]=b.dataset.action.split(":");
+ switch(act){
+ case"go":navigate(arg);break;
+ case"jump":jump(arg);break;
+ case"fix":fixPending(Number(arg));break;
+ case"generate":refreshDin();if(!progressiveState(state,calc(state)).finish)break;flowVariant=1;generated=true;tab="form";render();requestAnimationFrame(()=>jump("result"));break;
+ case"flowVariant":{const k=Number(arg);if([0,1,2].includes(k)){flowVariant=k;const x=view.querySelector(".process-scroll")?.scrollLeft||0;render();if(view.querySelector(".process-scroll"))view.querySelector(".process-scroll").scrollLeft=x;}}break;
+ case"historyTemplate":historyTemplate();break;
+ case"exportCost":exportCost();break;
+ case"emailSimulation":emailSimulation();break;
+ case"print":generated=true;tab="form";render();setTimeout(()=>window.print(),100);break;
+
+ }
+});
+$("#newBtn").addEventListener("click",()=>{if(confirm("¿Crear una importación en blanco?")){state=makeBlank();generated=false;navigate("form");toast("Importación en blanco. Las tarifas se estiman automáticamente cuando existe referencia.");}});
+$("#demoBtn").addEventListener("click",()=>{if(confirm("¿Cargar el ejemplo aéreo Alemania–Chile?")){state=makeDemo();dataset=dataset.filter(r=>!r.demo).concat(demoRecords());generated=false;navigate("form");toast("Ejemplo aéreo cargado.");}});
+
+render();
+refreshDin();
+</script>
+</body>
+</html>
