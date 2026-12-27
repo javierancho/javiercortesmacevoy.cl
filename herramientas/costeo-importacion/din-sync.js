@@ -23,7 +23,7 @@ function refreshDin(){
      if(!validDinSnapshot(data))throw Error("Base incompatible, incompleta o anterior a la instalada");
      DIN_DATA=data;
      const automated=data.meta.ingestion==="automatic";
-     dinSync={status:automated?"online":"seed",connected:automated,message:automated?"Base publicada por actualización automática":"Base inicial publicada; descarga automática aún no confirmada"};
+     dinSync={status:automated?"online":"seed",connected:automated,message:automated?"Base publicada por actualización automática.":"Base inicial publicada; descarga automática aún no confirmada."};
    }catch(e){
      dinSync={status:"fallback",connected:false,message:"Base de respaldo instalada; no se pudo verificar el canal automático."};
    }

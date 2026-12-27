@@ -2,6 +2,7 @@
 // Prima mínima: supuesto del simulador, no una tarifa publicada.
 const MIN_INSURANCE_USD=25;
 const MARKET_DATE="2026-12-27";
+const AEROSAN_VALID_TO="2026-12-31";
 const MARKET_SOURCES={
  dinOfficial:["Servicio Nacional de Aduanas · registros de importaciones","Ventana móvil según última publicación","https://datos.gob.cl/organization/servicio_nacional_de_aduanas?tags=IMPORTACION","Agregados estadísticos, actualización mensual según publicación de archivos DIN; no datos en tiempo real."],
  oneReefer:["Ocean Network Express (ONE) · tarifa Europa–Latinoamérica","Publicada desde 01/01/2026; hasta nuevo aviso","https://eua.one-line.com/sites/g/files/lnzjqr1581/files/tariff/2026-01/Europe%20to%20Latin%20America%20FAK%20Tariff%20template%20%28ONE%20Publication%29%20.pdf","40 HC reefer norte de Europa–San Antonio USD 6.000 base; Mediterráneo (Algeciras) USD 7.000. Solo alimentos congelados; combustible, emisiones y demás recargos aparte. No tarifa farmacéutica."],
