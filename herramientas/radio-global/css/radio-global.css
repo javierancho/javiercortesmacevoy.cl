@@ -322,3 +322,9 @@ body.low-power button.play-station.status-playing {
 .results-pagination button { width: 100%; }
 .results-pagination button[hidden] { display: none; }
 .results-pagination button:disabled { opacity: .65; cursor: default; }
+
+/* Estado de actualización del selector de géneros */
+.field-note { font-size: .8rem; color: var(--muted); margin: 0; line-height: 1.35; }
+.genre-retry { padding: 7px 10px; font-size: .85rem; }
+.genre-retry[hidden], .field-note[hidden], .genre-search[hidden] { display: none; }
+body.low-power .field-note { color: #cbd5e1; }

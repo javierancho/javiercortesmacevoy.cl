@@ -4,6 +4,7 @@
 const RadioAPI = (() => {
     let preferredBase = CONFIG.API_BASE;
     let discovered = null;
+    const genreCache = new Map();
 
     async function fetchJSON(url) {
         const controller = new AbortController();
@@ -72,11 +73,18 @@ const RadioAPI = (() => {
         return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     }
 
+    function stationTags(station) {
+        return [...new Set((typeof station.tags === "string" ? station.tags : "").split(",")
+            .map(tag => tag.trim().toLowerCase()).filter(Boolean))];
+    }
+
     function matchesCriteria(station, criteria) {
         if (criteria.countrycode &&
             String(station.countrycode || "").toUpperCase() !== criteria.countrycode) return false;
-        if (criteria.tag &&
-            !String(station.tags || "").split(",").some(tag => tag.trim().toLowerCase() === criteria.tag)) return false;
+        const tags = stationTags(station);
+        if (criteria.tag === CONFIG.GENERIC_TAG) {
+            if (tags.length) return false;
+        } else if (criteria.tag && !tags.includes(criteria.tag)) return false;
         if (criteria.name && !normalizeText(station.name).includes(normalizeText(criteria.name))) return false;
         return true;
     }
@@ -84,6 +92,7 @@ const RadioAPI = (() => {
     async function searchPage(criteria = {}, offset = 0) {
         const filters = normalizeCriteria(criteria);
         const start = Math.max(0, Math.trunc(Number(offset) || 0));
+        if (filters.tag === CONFIG.GENERIC_TAG) return searchGenericPage(filters, start);
         // Se solicita una emisora adicional para saber si hay una página siguiente.
         const query = new URLSearchParams({
             hidebroken: "false", order: "votes", reverse: "true",
@@ -108,6 +117,65 @@ const RadioAPI = (() => {
             // Avanzar por los registros devueltos por la API, no por los resultados visibles.
             nextOffset: start + page.length,
             hasMore: raw.length > CONFIG.PAGE_SIZE
+        };
+    }
+
+    function genreScope(countrycode) {
+        const code = String(countrycode || "").trim().toUpperCase();
+        if (!code) return "ALL";
+        if (!/^[A-Z]{2}$/.test(code)) throw new Error("Código de país inválido");
+        return code;
+    }
+
+    async function fetchGenreJSON(path) {
+        const now = Date.now();
+        const cached = genreCache.get(path);
+        if (cached && now - cached.time < CONFIG.GENRE_INDEX_CACHE_TTL) return cached.promise;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT);
+        const promise = fetch("./data/genres/" + path, {
+            signal: controller.signal, cache: "no-cache", headers: { Accept: "application/json" }
+        }).then(response => {
+            if (!response.ok) throw new Error("Índice de géneros no disponible");
+            return response.json();
+        }).catch(error => {
+            genreCache.delete(path);
+            throw error;
+        }).finally(() => clearTimeout(timeout));
+        genreCache.set(path, { time: now, promise });
+        return promise;
+    }
+
+    async function getGenreOptions(countrycode) {
+        const path = genreScope(countrycode) + ".json";
+        const data = await fetchGenreJSON(path);
+        if (!Array.isArray(data.tags) || !Number.isInteger(data.genericCount) || data.genericCount < 0) {
+            genreCache.delete(path);
+            throw new Error("Índice de géneros inválido");
+        }
+        return {
+            tags: [...new Set(data.tags.filter(tag => typeof tag === "string" && tag.trim()).map(tag => tag.trim().toLowerCase()))],
+            hasGeneric: data.genericCount > 0
+        };
+    }
+
+    async function searchGenericPage(criteria, start) {
+        const data = await fetchGenreJSON("generic/" + genreScope(criteria.countrycode) + ".json");
+        if (!Array.isArray(data.rows)) throw new Error("Índice de emisoras sin género inválido");
+        // El índice contiene solo identificador, nombre, bitrate, país y votos.
+        // Se recuperan los metadatos vigentes de los UUID de esta página.
+        const candidates = data.rows.filter(row => Array.isArray(row) && typeof row[0] === "string")
+            .map(([stationuuid, name, bitrate, countrycode, votes]) =>
+                ({ stationuuid, name, bitrate, countrycode, votes, tags: "" }))
+            .filter(station => matchesCriteria(station, criteria));
+        const filtered = filterByQuality(candidates, criteria.quality);
+        const batch = filtered.slice(start, start + CONFIG.PAGE_SIZE);
+        const raw = batch.length ? await getStationsByIds(batch.map(s => s.stationuuid)) : [];
+        const current = raw.filter(s => s && matchesCriteria(s, criteria));
+        return {
+            stations: cleanStations(current, criteria.quality),
+            nextOffset: start + batch.length,
+            hasMore: start + batch.length < filtered.length
         };
     }
 
@@ -187,7 +255,7 @@ const RadioAPI = (() => {
     }
 
     return {
-        getCountries, getLanguages, searchPage, normalizeCriteria, mergeStations,
+        getCountries, getLanguages, searchPage, normalizeCriteria, mergeStations, getGenreOptions, stationTags,
         getStationsByIds, streamUrl,
         availability, cleanStations, filterByQuality, estimateUsage: estimateDataUsage
     };

@@ -11,7 +11,7 @@
  
   
 
-  <link rel="stylesheet" href="css/radio-global.css?v=0.2.2" />
+  <link rel="stylesheet" href="css/radio-global.css?v=0.2.3" />
 </head>
 
 <body>
@@ -53,19 +53,12 @@
 
       <div class="field">
         <label for="tagSelect">Género / categoría</label>
-        <select id="tagSelect">
+        <input id="genreSearch" class="genre-search" type="search" placeholder="Buscar género..." aria-label="Buscar en los géneros disponibles" hidden />
+        <select id="tagSelect" disabled>
           <option value="">Todos</option>
-          <option value="news">Noticias</option>
-          <option value="classical">Música clásica</option>
-          <option value="rock">Rock</option>
-          <option value="pop">Pop</option>
-          <option value="jazz">Jazz</option>
-          <option value="sports">Deportes</option>
-          <option value="talk">Conversación</option>
-          <option value="public">Radio pública</option>
-          <option value="ambient">Ambient</option>
-          <option value="latin">Música latina</option>
         </select>
+        <p id="genreStatus" class="field-note" role="status" aria-live="polite" hidden></p>
+        <button id="genreRetryBtn" class="ghost genre-retry" type="button" hidden>Reintentar géneros</button>
       </div>
 
       <div class="field">
@@ -150,11 +143,11 @@
     <p>© Javier Cortés Mac Evoy</p>
   </footer>
 
-  <script src="js/config.js?v=0.2.2"></script>
+  <script src="js/config.js?v=0.2.3"></script>
   <script src="js/storage.js?v=0.2.0"></script>
-  <script src="js/api.js?v=0.2.2"></script>
+  <script src="js/api.js?v=0.2.3"></script>
   <script src="js/player.js?v=0.2.1"></script>
-  <script src="js/ui.js?v=0.2.2"></script>
-  <script src="js/app.js?v=0.2.2"></script>
+  <script src="js/ui.js?v=0.2.3"></script>
+  <script src="js/app.js?v=0.2.3"></script>
 </body>
 </html>

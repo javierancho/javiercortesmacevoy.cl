@@ -31,6 +31,10 @@ const CONFIG = {
     // Cantidad de emisoras por página; sin límite total.
     PAGE_SIZE: 50,
 
+    // Categoría reservada para emisoras cuya lista de etiquetas está vacía.
+    GENERIC_TAG: "__radio_global_sin_etiqueta__",
+    GENRE_INDEX_CACHE_TTL: 15 * 60 * 1000,
+
     // País inicial
     DEFAULT_COUNTRY: "CL",
 

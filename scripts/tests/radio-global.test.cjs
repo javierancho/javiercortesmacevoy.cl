@@ -335,6 +335,8 @@ test("app loads more until the end, preserves selected genre and resets results 
         station("rock",{name:"Rock Chile",countrycode:"CL",tags:"rock",bitrate:32})
     ];
     const { context } = fixture(async url => {
+        if (url === "./data/genres/CL.json") return response({ tags: ["jazz", "rock"], genericCount: 0 });
+        if (url === "./data/genres/US.json") return response({ tags: ["jazz"], genericCount: 0 });
         const q = new URL(url).searchParams;
         calls.push(Object.fromEntries(q));
         const filtered = dataset.filter(s =>
@@ -377,4 +379,126 @@ test("app loads more until the end, preserves selected genre and resets results 
     assert.equal(calls.at(-1).tag, "rock");
     assert.equal(calls.at(-1).offset, "0");
     assert.equal(get("loadMoreBtn").hidden, true);
+});
+
+test("genre options are scoped by country, include Generic only if present, and cache metadata", async () => {
+    const calls = [];
+    const { RadioAPI } = fixture(async url => {
+        calls.push(url);
+        if (url === "./data/genres/CL.json") return response({ tags: ["rock", "noticias", "rock"], genericCount: 3 });
+        if (url === "./data/genres/US.json") return response({ tags: ["jazz"], genericCount: 0 });
+        if (url === "./data/genres/ALL.json") return response({ tags: ["rock", "noticias", "jazz"], genericCount: 7 });
+        throw new Error("Unexpected URL");
+    });
+    const chile = await RadioAPI.getGenreOptions("CL");
+    const usa = await RadioAPI.getGenreOptions("US");
+    const world = await RadioAPI.getGenreOptions("");
+    assert.equal(Array.from(chile.tags).join(","), "rock,noticias");
+    assert.equal(chile.hasGeneric, true);
+    assert.equal(Array.from(usa.tags).join(","), "jazz");
+    assert.equal(usa.hasGeneric, false);
+    assert.equal(Array.from(world.tags).join(","), "rock,noticias,jazz");
+    assert.equal(world.hasGeneric, true);
+    await RadioAPI.getGenreOptions("CL");
+    assert.equal(calls.length, 3);
+});
+
+test("Generic paginates actual UUIDs and excludes stations which acquired a genre, respects country/name/quality", async () => {
+    const rows = Array.from({length: 122}, (_,i) =>
+        ["s"+i, "Radio " + i, 32, "CL", 1000-i]);
+    rows.push(["wrong-country","Radio USA",32,"US",100],["wrong-bitrate","Radio CL",128,"CL",100],
+        ["wrong-name","Jazz",32,"CL",100]);
+    const { RadioAPI, CONFIG } = fixture(async url => {
+        if (url === "./data/genres/generic/CL.json") return response({rows});
+        const parsed = new URL(url);
+        assert.match(parsed.pathname, /stations\/byuuid$/);
+        const ids = parsed.searchParams.get("uuids").split(",");
+        return response(ids.map(id => {
+            const row = rows.find(item => item[0] === id);
+            return station(id, { name: row[1], bitrate: row[2], countrycode: row[3],
+                tags: id === "s1" ? "rock" : id === "s2" ? " ,  " : "" });
+        }));
+    });
+    const criteria = { countrycode: "CL", name: "Radio", tag: CONFIG.GENERIC_TAG, quality: "ultra" };
+    const first = await RadioAPI.searchPage(criteria);
+    assert.equal(first.stations.length,49);
+    assert.equal(first.nextOffset,50);
+    assert.equal(first.hasMore,true);
+    const second = await RadioAPI.searchPage(criteria,first.nextOffset);
+    assert.equal(second.stations.length,50);
+    const third = await RadioAPI.searchPage(criteria,second.nextOffset);
+    assert.equal(third.stations.length,22);
+    assert.equal(third.hasMore,false);
+    const all = RadioAPI.mergeStations(RadioAPI.mergeStations(first.stations,second.stations),third.stations);
+    assert.equal(all.length,121);
+    assert(all.every(s => s.countrycode === "CL" && RadioAPI.stationTags(s).length === 0));
+    assert(!all.some(s => s.stationuuid === "s1"));
+    assert(all.some(s => s.stationuuid === "s2"));
+});
+
+test("genre selector shows actual tags, distinguishes translated collisions and Generic, preserves only valid selection", () => {
+    const elements = new Map();
+    const document = {
+        getElementById: id => {
+            if (!elements.has(id)) elements.set(id, new Element());
+            return elements.get(id);
+        },
+        createElement: tag => new Element(tag)
+    };
+    const {context, CONFIG} = fixture(undefined,document);
+    vm.runInContext(fs.readFileSync(path.join(js,"ui.js"),"utf8"),context);
+    const ui = vm.runInContext("RadioUI",context);
+    ui.init();
+    ui.renderGenres({tags:["rock","news","noticias","constructor"],hasGeneric:true},"rock");
+    const select = elements.get("tagSelect");
+    assert.equal(select.value,"rock");
+    assert(select.children.some(o=>o.textContent==="Genérico"&&o.value===CONFIG.GENERIC_TAG));
+    assert(select.children.some(o=>o.textContent==="Noticias (news)"));
+    assert(select.children.some(o=>o.textContent==="Noticias (noticias)"));
+    assert(select.children.some(o=>o.textContent==="Constructor"));
+    ui.renderGenres({tags:["jazz"],hasGeneric:false},"rock");
+    assert.equal(select.value,"");
+    assert.equal(select.children.map(o=>o.value).join(","),",jazz");
+    ui.renderGenres({tags:["jazz","rock"],hasGeneric:true},CONFIG.GENERIC_TAG);
+    assert.equal(select.value,CONFIG.GENERIC_TAG);
+    elements.get("genreSearch").value="jazz";
+    ui.filterGenres();
+    assert(select.children.some(o=>o.value==="jazz"));
+    assert(select.children.some(o=>o.value===CONFIG.GENERIC_TAG)); // preservar selección
+    assert(!select.children.some(o=>o.value==="rock"));
+});
+
+test("a delayed country response cannot overwrite the current country genre options", async () => {
+    const elements = new Map();
+    const document = {
+        getElementById: id => {
+            if (!elements.has(id)) elements.set(id, new Element());
+            return elements.get(id);
+        },
+        createElement: tag => new Element(tag),
+        addEventListener(){}
+    };
+    let resolveCL;
+    const {context} = fixture(async url => {
+        if (url === "./data/genres/CL.json") return new Promise(resolve => { resolveCL = resolve; });
+        if (url === "./data/genres/US.json") return response({tags:["jazz"],genericCount:0});
+        if (url === "./data/genres/ALL.json") return response({tags:["rock","jazz"],genericCount:2});
+        throw new Error("Unexpected URL " + url);
+    },document);
+    for (const filename of ["ui","app"]) vm.runInContext(fs.readFileSync(path.join(js,filename+".js"),"utf8"),context);
+    vm.runInContext("RadioUI.init()",context);
+    const country = document.getElementById("countrySelect");
+    const select = document.getElementById("tagSelect");
+    country.value = "CL";
+    const older = vm.runInContext("refreshGenres()",context);
+    country.value = "US";
+    await vm.runInContext("refreshGenres()",context);
+    assert.equal(select.children.map(o=>o.value).join(","),",jazz");
+    resolveCL(response({tags:["rock"],genericCount:2}));
+    await older;
+    assert.equal(select.children.map(o=>o.value).join(","),",jazz");
+    country.value = "";
+    await vm.runInContext("refreshGenres()",context);
+    assert(select.children.some(o=>o.value==="rock"));
+    assert(select.children.some(o=>o.textContent==="Genérico"));
 });

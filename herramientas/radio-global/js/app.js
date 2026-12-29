@@ -5,6 +5,7 @@ let currentStations = [];
 let searchGeneration = 0;
 let searchPending = false;
 let activeSearch = null;
+let genreGeneration = 0;
 
 document.addEventListener("DOMContentLoaded", initApp);
 
@@ -16,6 +17,7 @@ function initApp() {
     RadioUI.renderHistory();
     bindEvents();
     loadCountries();
+    refreshGenres();
     refreshSavedStations();
 }
 
@@ -53,11 +55,32 @@ async function refreshSavedStations() {
     }
 }
 
+async function refreshGenres() {
+    const ui = RadioUI.getElements();
+    const id = ++genreGeneration;
+    const country = ui.countrySelect.value;
+    const selected = ui.tagSelect.value;
+    const searchAtStart = searchGeneration;
+    RadioUI.setGenreLoading();
+    try {
+        const data = await RadioAPI.getGenreOptions(country);
+        if (id !== genreGeneration || ui.countrySelect.value !== country) return;
+        // Si el usuario buscó mientras cargaba el selector, no aplicar a sus
+        // resultados un género que todavía no había seleccionado.
+        RadioUI.renderGenres(data, searchGeneration === searchAtStart ? selected : "");
+    } catch {
+        if (id === genreGeneration && ui.countrySelect.value === country) RadioUI.setGenreError();
+    }
+}
+
 function bindEvents() {
     const ui = RadioUI.getElements();
     ui.searchBtn.addEventListener("click", searchStations);
     ui.chileBtn.addEventListener("click", loadChileStations);
     ui.loadMoreBtn.addEventListener("click", loadMoreStations);
+    ui.countrySelect.addEventListener("change", refreshGenres);
+    ui.genreRetryBtn.addEventListener("click", refreshGenres);
+    ui.genreSearch.addEventListener("input", RadioUI.filterGenres);
     ui.searchInput.addEventListener("keydown", event => {
         if (event.key === "Enter") searchStations();
     });
@@ -102,8 +125,13 @@ function searchStations() {
     return loadResults(id, false);
 }
 
-function loadChileStations() {
-    RadioUI.getElements().countrySelect.value = "CL";
+async function loadChileStations() {
+    const select = RadioUI.getElements().countrySelect;
+    if (select.value !== "CL") {
+        select.value = "CL";
+        await refreshGenres();
+        if (select.value !== "CL") return;
+    }
     return searchStations();
 }
 

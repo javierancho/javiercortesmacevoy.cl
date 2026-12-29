@@ -15,6 +15,9 @@ const RadioUI = (() => {
         elements.searchInput = document.getElementById("searchInput");
         elements.countrySelect = document.getElementById("countrySelect");
         elements.tagSelect = document.getElementById("tagSelect");
+        elements.genreSearch = document.getElementById("genreSearch");
+        elements.genreStatus = document.getElementById("genreStatus");
+        elements.genreRetryBtn = document.getElementById("genreRetryBtn");
         elements.qualitySelect = document.getElementById("qualitySelect");
 
         elements.searchBtn = document.getElementById("searchBtn");
@@ -33,6 +36,95 @@ const RadioUI = (() => {
         elements.nowPlaying = document.getElementById("nowPlaying");
         elements.stationMeta = document.getElementById("stationMeta");
         elements.dataEstimate = document.getElementById("dataEstimate");
+    }
+
+    const GENRE_NAMES = {
+        news: "Noticias", classical: "Música clásica", rock: "Rock", pop: "Pop",
+        jazz: "Jazz", blues: "Blues", country: "Country", electronic: "Electrónica",
+        ambient: "Ambient", lofi: "Lo-fi", children: "Infantil", sports: "Deportes",
+        talk: "Conversación", culture: "Cultura", public: "Radio pública",
+        emergency: "Emergencias", hamradio: "Radioafición", latin: "Música latina",
+        instrumental: "Instrumental", relax: "Relajación"
+    };
+
+    function genreLabel(tag) {
+        if (tag === CONFIG.GENERIC_TAG) return "Genérico";
+        if (Object.hasOwn(GENRE_NAMES, tag)) return GENRE_NAMES[tag];
+        return tag.charAt(0).toLocaleUpperCase("es") + tag.slice(1);
+    }
+
+    function genreOption(value, label) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        return option;
+    }
+
+    let genreData = { tags: [], hasGeneric: false };
+    let genreOptions = [];
+
+    function normalizeGenreSearch(text) {
+        return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function populateGenres(selected = "") {
+        const select = elements.tagSelect;
+        const query = normalizeGenreSearch(elements.genreSearch.value).trim();
+        select.innerHTML = "";
+        select.appendChild(genreOption("", "Todos"));
+        const showGeneric = genreData.hasGeneric && (!query || selected === CONFIG.GENERIC_TAG ||
+            normalizeGenreSearch("Genérico").includes(query));
+        if (showGeneric) select.appendChild(genreOption(CONFIG.GENERIC_TAG, "Genérico"));
+        for (const option of genreOptions) {
+            if (!query || option.value === selected ||
+                normalizeGenreSearch(option.label).includes(query) || normalizeGenreSearch(option.value).includes(query)) {
+                select.appendChild(genreOption(option.value, option.label));
+            }
+        }
+        const valid = selected === CONFIG.GENERIC_TAG ? genreData.hasGeneric : genreData.tags.includes(selected);
+        select.value = valid ? selected : "";
+    }
+
+    function filterGenres() {
+        populateGenres(elements.tagSelect.value);
+    }
+
+    function renderGenres(data, selected = "") {
+        genreData = data;
+        elements.genreSearch.value = "";
+        const options = data.tags.filter(tag => tag && tag !== CONFIG.GENERIC_TAG)
+            .map(tag => ({ value: tag, label: genreLabel(tag) }));
+        const labels = new Map();
+        for (const option of options) {
+            const key = option.label.toLocaleLowerCase("es");
+            labels.set(key, (labels.get(key) || 0) + 1);
+        }
+        const collator = new Intl.Collator("es", { sensitivity: "base" });
+        genreOptions = options.map(option => {
+            const duplicate = labels.get(option.label.toLocaleLowerCase("es")) > 1 ||
+                (data.hasGeneric && option.label.toLocaleLowerCase("es") === "genérico");
+            return { value: option.value, label: duplicate
+                ? option.label + " (" + option.value + ")" : option.label };
+        }).sort((a, b) => collator.compare(a.label, b.label) || collator.compare(a.value, b.value));
+        elements.genreSearch.hidden = genreOptions.length <= 100;
+        populateGenres(selected);
+        elements.tagSelect.disabled = false;
+        elements.genreStatus.hidden = true;
+        elements.genreRetryBtn.hidden = true;
+    }
+
+    function setGenreLoading() {
+        renderGenres({ tags: [], hasGeneric: false });
+        elements.tagSelect.disabled = true;
+        elements.genreStatus.textContent = "Cargando géneros disponibles…";
+        elements.genreStatus.hidden = false;
+    }
+
+    function setGenreError() {
+        renderGenres({ tags: [], hasGeneric: false });
+        elements.genreStatus.textContent = "No se pudieron cargar los géneros. Puedes buscar todas las emisoras.";
+        elements.genreStatus.hidden = false;
+        elements.genreRetryBtn.hidden = false;
     }
 
     function setStatus(message) {
@@ -65,6 +157,7 @@ const RadioUI = (() => {
         if (station.language) parts.push(station.language);
         if (station.codec) parts.push(station.codec);
         if (station.bitrate) parts.push(`${station.bitrate} kbps`);
+        if (!RadioAPI.stationTags(station).length) parts.push("Género: Genérico");
 
         return parts.join(" · ") || "Información no disponible";
     }
@@ -272,6 +365,10 @@ const RadioUI = (() => {
     return {
         init,
         setStatus,
+        renderGenres,
+        filterGenres,
+        setGenreLoading,
+        setGenreError,
         renderStations,
         updateLoadMore,
         renderFavorites,
