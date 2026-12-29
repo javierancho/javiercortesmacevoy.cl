@@ -35,8 +35,8 @@ button,input{font:inherit}
 .hero-heading{grid-area:heading;min-width:0}
 .hero h1{font-size:clamp(36px,4.2vw,51px);line-height:1.08;letter-spacing:-.055em;margin:0}
 .hero-copy{grid-area:copy;min-width:0;font-size:15px;line-height:1.65;color:#30495f;overflow-wrap:anywhere}
-/* Justificación con división silábica según el idioma del documento. */
-.hero-copy p{margin:0 0 12px;text-align:justify;text-align-last:start;-webkit-hyphens:auto;hyphens:auto}
+/* Texto justificado sin división silábica ni fragmentación de palabras. */
+.hero-copy p{margin:0 0 12px;text-align:justify;text-align-last:start;-webkit-hyphens:none;hyphens:none;overflow-wrap:normal;word-break:normal}
 .hero-copy .hero-summary{font-size:16px;font-weight:600;line-height:1.5;color:var(--navy);margin-bottom:15px}
 .hero-contact a{color:var(--blue);font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .hero-contact a:hover{color:var(--navy)}
