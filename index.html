@@ -44,7 +44,7 @@
   
   <meta name="description" content="Herramientas y perfil personal de Javier Cortés Mac Evoy.">
   <!-- Actualizar la versión de los recursos al modificar el catálogo o su diseño. -->
-  <link rel="stylesheet" href="assets/css/home.css?v=20261226-07">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261229-01">
 </head>
 <body>
   <a class="skip-link" href="#contenido" data-i18n="skip">Ir al contenido</a>
@@ -67,15 +67,20 @@
   </header>
 
   <main id="contenido" class="shell">
-    <section class="hero" aria-labelledby="intro-title">
-      <div class="hero-copy">
-        <p class="intro-kicker" data-i18n="hero_eyebrow">Página personal</p>
+    <section id="sobre-mi" class="hero" aria-labelledby="intro-title">
+      <div class="hero-heading">
         <h1 id="intro-title" data-i18n="hero_title">Hola, soy Javier.</h1>
-        <p class="hero-subtitle" data-i18n="hero_subtitle">Comparto herramientas y tecnología aplicada para resolver problemas cotidianos.</p>
-        <p class="hero-summary" data-i18n="hero_summary">Químico Farmacéutico, Ingeniero Civil Industrial y radioaficionado CA3SWT. Papá de Catalina y Cristóbal.</p>
       </div>
       <div class="hero-portrait">
-        <img src="assets/img/Javier.jpeg" alt="Javier Cortés Mac Evoy" width="260" height="216" decoding="async" fetchpriority="high">
+        <img src="assets/img/Javier.jpeg" alt="Javier Cortés Mac Evoy" width="260" height="325" decoding="async" fetchpriority="high">
+      </div>
+      <div class="hero-copy">
+        <p class="hero-summary" data-i18n="hero_summary">Químico Farmacéutico, Ingeniero Civil Industrial, radioaficionado CA3SWT y papá de Catalina y Cristóbal.</p>
+        <p data-i18n="hero_project">Esta página nació como un proyecto personal, impulsado por la curiosidad de descubrir qué era capaz de construir con el apoyo de la inteligencia artificial. Lo que comenzó como una exploración se ha convertido en un camino de aprendizaje en el que cada pregunta, cada desafío y cada idea han sido una oportunidad para descubrir algo nuevo.</p>
+        <p data-i18n="hero_tools">Las herramientas que encontrarás aquí surgen de mis intereses tanto profesionales como personales y, a través de pruebas, errores y avances, he ido aprendiendo, paso a paso, a transformar ideas en soluciones funcionales y a comprender las posibilidades que ofrece la inteligencia artificial en distintos ámbitos.</p>
+        <p data-i18n="hero_hosting">Incluso la construcción de este sitio forma parte de ese recorrido, ya que está publicado a través de GitHub Pages, sin necesidad de contratar un servicio de hosting dedicado ni administrar un servidor propio.</p>
+        <p id="contacto" class="hero-contact"><span data-i18n="hero_contact_intro">Si alguna de estas herramientas despierta tu interés o tienes alguna idea que te gustaría desarrollar en conjunto, puedes contactarme a través de mi</span> <a href="https://www.linkedin.com/in/javiercortesmacevoy/" target="_blank" rel="noopener noreferrer" data-i18n="hero_linkedin">perfil de LinkedIn</a>.</p>
+        <p class="hero-greeting" data-i18n="hero_greeting">Saludos desde Chile 🇨🇱</p>
       </div>
     </section>
 
@@ -98,17 +103,6 @@
       <noscript><p>Habilita JavaScript para acceder al catálogo de herramientas.</p></noscript>
     </section>
 
-    <section id="sobre-mi" class="about-section" aria-labelledby="about-heading">
-      <div class="about-copy">
-        <h2 id="about-heading" data-i18n="about_title">Sobre mí</h2>
-        <p data-i18n="about_p1">Combino mi experiencia profesional en compras y abastecimiento con la curiosidad por los datos, la tecnología y el aprendizaje continuo. Este sitio reúne herramientas que desarrollo por interés personal.</p>
-      </div>
-      <div id="contacto" class="contact-card" aria-labelledby="contact-heading">
-        <h2 id="contact-heading" data-i18n="contact_title">Contacto</h2>
-        <p data-i18n="contact_text">Encuentra mi perfil profesional en LinkedIn.</p>
-        <a class="button button-outline" href="https://www.linkedin.com/in/javiercortesmacevoy/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -118,6 +112,6 @@
   </footer>
   <script defer src="herramientas/tools-data.js?v=20261227-comex"></script>
   <script defer src="herramientas/tools-render.js?v=20261226-07"></script>
-  <script defer src="assets/js/home.js?v=20261226-07"></script>
+  <script defer src="assets/js/home.js?v=20261229-01"></script>
 </body>
 </html>
