@@ -143,12 +143,21 @@ const RadioPlayer = (() => {
         clearSource();
         publish("idle");
     }
+    // Curva cuadrática: amplía el recorrido disponible para ajustes de fondo.
+    function volumeFromSlider(position) {
+        const value = Number(position);
+        if (!Number.isFinite(value)) return NaN;
+        const level = Math.min(1, Math.max(0, value));
+        return level * level;
+    }
     function setVolume(value) {
         if (!audio || !Number.isFinite(Number(value))) return;
-        audio.volume = Math.min(1, Math.max(0, Number(value)));
+        const level = Math.min(1, Math.max(0, Number(value)));
+        audio.volume = level;
+        audio.muted = level === 0;
     }
     return {
-        init, playStation, play, pause, stop, setVolume,
+        init, playStation, play, pause, stop, setVolume, volumeFromSlider,
         getCurrentStation: () => currentStation, getStatus
     };
 })();

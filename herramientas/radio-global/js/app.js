@@ -70,7 +70,13 @@ function bindEvents() {
     });
     document.getElementById("pauseBtn").addEventListener("click", RadioPlayer.pause);
     document.getElementById("stopBtn").addEventListener("click", RadioPlayer.stop);
-    document.getElementById("volumeRange").addEventListener("input", e => RadioPlayer.setVolume(e.target.value));
+    const volumeRange = document.getElementById("volumeRange");
+    volumeRange.addEventListener("input", e => {
+        const level = RadioPlayer.volumeFromSlider(e.target.value);
+        RadioPlayer.setVolume(level);
+        const percentage = (level * 100).toLocaleString("es-CL", { maximumFractionDigits: 3 });
+        volumeRange.setAttribute("aria-valuetext", level === 0 ? "Silencio" : percentage + " %");
+    });
     for (const container of [ui.resultsList, ui.favoritesList, ui.historyList]) {
         container.addEventListener("click", stationAction);
     }

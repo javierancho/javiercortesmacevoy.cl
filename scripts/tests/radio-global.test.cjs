@@ -223,3 +223,27 @@ test("result, favorite and history cards reflect availability and expose a retry
     ui.updatePlayer(null);
     assert.equal(elements.get("playerStateLabel").textContent, "Reproductor");
 });
+
+test("volume slider provides progressively finer low-volume adjustment and complete mute", () => {
+    const { RadioPlayer } = fixture();
+    const audio = new MockAudio();
+    RadioPlayer.init(audio);
+    assert.equal(audio.volume, 0.8);
+    const positions = [0, 0.005, 0.01, 0.05, 0.1, 0.2, 0.5, 1];
+    const levels = positions.map(p => RadioPlayer.volumeFromSlider(p));
+    assert.equal(levels[0], 0);
+    assert.equal(levels.at(-1), 1);
+    assert(levels[1] > 0 && levels[1] < 0.001);
+    assert(Math.abs(levels[4] - 0.01) < 1e-9);
+    assert(Math.abs(levels[5] - 0.04) < 1e-9);
+    assert(levels.every((level, i) => i === 0 || level > levels[i-1]));
+    RadioPlayer.setVolume(levels[1]);
+    assert.equal(audio.muted, false);
+    assert.equal(audio.volume, levels[1]);
+    RadioPlayer.setVolume(0);
+    assert.equal(audio.volume, 0);
+    assert.equal(audio.muted, true);
+    RadioPlayer.setVolume(levels[2]);
+    assert.equal(audio.muted, false);
+    assert.equal(audio.volume, levels[2]);
+});
