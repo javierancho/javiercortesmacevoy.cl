@@ -70,6 +70,41 @@ const RadioStorage = (() => {
         return history;
     }
 
+    // Actualiza metadatos y enlaces conservando favoritos e historial.
+    function updateStations(ids, stations) {
+        const requested = new Set(ids);
+        const updates = new Map(stations.map(s => [s.stationuuid, s]));
+        const refresh = station => {
+            if (!station || !requested.has(station.stationuuid)) return station;
+            const latest = updates.get(station.stationuuid);
+            return latest || { ...station, directoryMissing: true };
+        };
+        saveFavorites(getFavorites().map(refresh));
+        write(CONFIG.STORAGE.HISTORY, getHistory().map(refresh));
+        const last = getLastStation();
+        if (last) saveLastStation(refresh(last));
+    }
+
+    function getAvailability(station) {
+        const entries = read(CONFIG.STORAGE.AVAILABILITY, {});
+        const entry = entries[station.stationuuid];
+        if (!entry || entry.url !== station.url_resolved ||
+            Date.now() - entry.time >= CONFIG.LOCAL_STATUS_TTL) return null;
+        return entry;
+    }
+
+    function setAvailability(station, state, reason) {
+        if (!station || !station.stationuuid || !station.url_resolved) return;
+        const entries = read(CONFIG.STORAGE.AVAILABILITY, {});
+        entries[station.stationuuid] = {
+            url: station.url_resolved, state, reason, time: Date.now()
+        };
+        const recent = Object.entries(entries)
+            .filter(([, entry]) => Date.now() - entry.time < CONFIG.LOCAL_STATUS_TTL)
+            .sort((a, b) => b[1].time - a[1].time).slice(0, 200);
+        write(CONFIG.STORAGE.AVAILABILITY, Object.fromEntries(recent));
+    }
+
     function saveSettings(settings) {
         write(CONFIG.STORAGE.SETTINGS, settings);
     }
@@ -96,6 +131,9 @@ const RadioStorage = (() => {
         toggleFavorite,
         getHistory,
         addToHistory,
+        updateStations,
+        getAvailability,
+        setAvailability,
         saveSettings,
         getSettings,
         saveLastStation,

@@ -28,6 +28,7 @@ const RadioUI = (() => {
         elements.favoritesList = document.getElementById("favoritesList");
         elements.historyList = document.getElementById("historyList");
 
+        elements.playerStateLabel = document.getElementById("playerStateLabel");
         elements.nowPlaying = document.getElementById("nowPlaying");
         elements.stationMeta = document.getElementById("stationMeta");
         elements.dataEstimate = document.getElementById("dataEstimate");
@@ -67,6 +68,59 @@ const RadioUI = (() => {
         return parts.join(" · ") || "Información no disponible";
     }
 
+    function playbackAvailability(station) {
+        const playback = RadioPlayer.getStatus();
+        if (playback.station?.stationuuid === station.stationuuid &&
+            ["loading", "playing", "buffering"].includes(playback.state)) {
+            return { state: playback.state, reason: playback.reason };
+        }
+        return RadioAPI.availability(station);
+    }
+
+    function stationStatus(station) {
+        const status = playbackAvailability(station);
+        const line = document.createElement("p");
+        line.className = "station-status status-" + status.state;
+        const labels = {
+            available: "Disponible", unknown: "Sin verificar", unavailable: "No disponible",
+            loading: "Conectando", playing: "Reproduciendo", buffering: "Esperando señal"
+        };
+        let text = labels[status.state] + (status.reason ? " · " + status.reason : "");
+        if (Number.isFinite(status.time)) {
+            text += " · " + new Date(status.time).toLocaleString("es-CL", {
+                day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+            });
+        }
+        line.textContent = text;
+        return line;
+    }
+
+    function createPlayActions(station, actions) {
+        const status = playbackAvailability(station);
+        const labels = {
+            available: "Escuchar", unknown: "Verificar", unavailable: "No disponible",
+            loading: "Conectando…", playing: "Reproduciendo", buffering: "Esperando señal…"
+        };
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "play-station status-" + status.state;
+        button.textContent = labels[status.state];
+        button.dataset.action = "play";
+        button.dataset.stationId = station.stationuuid;
+        button.disabled = ["unavailable", "loading", "playing", "buffering"].includes(status.state);
+        actions.appendChild(button);
+        if (status.state === "unavailable") {
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "ghost";
+            const canPlay = Boolean(RadioAPI.streamUrl(station));
+            retry.dataset.action = canPlay ? "retry" : "check";
+            retry.dataset.stationId = station.stationuuid;
+            retry.textContent = canPlay ? "Reintentar" : "Actualizar estado";
+            actions.appendChild(retry);
+        }
+    }
+
     function createStationCard(station) {
         const card = document.createElement("article");
         card.className = "station-card";
@@ -85,11 +139,7 @@ const RadioUI = (() => {
         const actions = document.createElement("div");
         actions.className = "station-actions";
 
-        const playBtn = document.createElement("button");
-        playBtn.type = "button";
-        playBtn.textContent = "Escuchar";
-        playBtn.dataset.action = "play";
-        playBtn.dataset.stationId = station.stationuuid;
+        createPlayActions(station, actions);
 
         const favBtn = document.createElement("button");
         favBtn.type = "button";
@@ -100,12 +150,12 @@ const RadioUI = (() => {
         favBtn.dataset.action = "favorite";
         favBtn.dataset.stationId = station.stationuuid;
 
-        actions.appendChild(playBtn);
         actions.appendChild(favBtn);
 
         card.appendChild(title);
         card.appendChild(meta);
         card.appendChild(usage);
+        card.appendChild(stationStatus(station));
         card.appendChild(actions);
 
         return card;
@@ -115,11 +165,12 @@ const RadioUI = (() => {
         elements.resultsList.innerHTML = "";
 
         if (!stations.length) {
-            setStatus("No se encontraron emisoras disponibles.");
+            setStatus("No se encontraron emisoras.");
             return;
         }
 
-        setStatus(`${stations.length} emisoras disponibles.`);
+        const unavailable = stations.filter(s => playbackAvailability(s).state === "unavailable").length;
+        setStatus(`${stations.length} emisoras encontradas · ${unavailable} no disponibles.`);
 
         stations.forEach(station => {
             elements.resultsList.appendChild(createStationCard(station));
@@ -145,15 +196,14 @@ const RadioUI = (() => {
             meta.className = "station-meta";
             meta.textContent = stationMetaText(station);
 
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = "Escuchar";
-            button.dataset.action = "play";
-            button.dataset.stationId = station.stationuuid;
+            const actions = document.createElement("div");
+            actions.className = "station-actions";
+            createPlayActions(station, actions);
 
             item.appendChild(title);
             item.appendChild(meta);
-            item.appendChild(button);
+            item.appendChild(stationStatus(station));
+            item.appendChild(actions);
 
             container.appendChild(item);
         });
@@ -175,16 +225,20 @@ const RadioUI = (() => {
         );
     }
 
-    function updatePlayer(station) {
+    function updatePlayer(station, playback = { state: "idle" }) {
+        const labels = {
+            idle: "Reproductor", loading: "Conectando", playing: "Reproduciendo",
+            paused: "En pausa", buffering: "Esperando señal", unavailable: "No disponible"
+        };
+        elements.playerStateLabel.textContent = labels[playback.state] || "Reproductor";
         if (!station) {
             elements.nowPlaying.textContent = "Ninguna emisora seleccionada";
             elements.stationMeta.textContent = "Selecciona una radio para iniciar la reproducción.";
             elements.dataEstimate.textContent = "Consumo estimado: no disponible.";
             return;
         }
-
         elements.nowPlaying.textContent = station.name || "Emisora sin nombre";
-        elements.stationMeta.textContent = stationMetaText(station);
+        elements.stationMeta.textContent = [stationMetaText(station), playback.reason].filter(Boolean).join(" · ");
         elements.dataEstimate.textContent = `Consumo estimado: ${getDataText(station)}`;
     }
 

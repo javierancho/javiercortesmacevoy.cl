@@ -13,16 +13,21 @@ const CONFIG = {
     APP_NAME: "Radio Global",
 
     // Versión
-    VERSION: "0.1.0",
+    VERSION: "0.2.0",
 
     // API Radio Browser
     API_BASE: "https://de1.api.radio-browser.info/json",
 
-    // User Agent recomendado por Radio Browser
-    USER_AGENT: "RadioGlobal-javiercortesmacevoy.cl",
+    // Directorio de servidores oficiales para recuperación cuando falla el principal
+    API_SERVERS: "https://all.api.radio-browser.info/json/servers",
 
     // Tiempo máximo de espera para consultas (ms)
-    REQUEST_TIMEOUT: 10000,
+    REQUEST_TIMEOUT: 7000,
+
+    PLAYBACK_TIMEOUT: 12000,
+    CHECK_MAX_AGE: 24 * 60 * 60 * 1000,
+    LOCAL_STATUS_TTL: 15 * 60 * 1000,
+    API_RESULT_LIMIT: 100,
 
     // Cantidad máxima de resultados
     MAX_RESULTS: 50,
@@ -123,7 +128,9 @@ const CONFIG = {
 
         SETTINGS: "rg_settings",
 
-        LAST_STATION: "rg_last_station"
+        LAST_STATION: "rg_last_station",
+
+        AVAILABILITY: "rg_availability_v1"
 
     }
 

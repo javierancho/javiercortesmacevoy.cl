@@ -289,3 +289,30 @@ body.low-power button.secondary {
     position: static;
   }
 }
+
+/* Estados del directorio y del reproductor */
+.station-status {
+  font-size: .85rem;
+  color: var(--muted);
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+.station-status.status-available, .station-status.status-playing { color: #17643c; }
+.station-status.status-unknown, .station-status.status-buffering { color: #805500; }
+.station-status.status-unavailable { color: #59636f; }
+button.play-station.status-available { background: #216c49; }
+button.play-station.status-unknown { background: #805500; }
+button.play-station.status-unavailable, button.play-station:disabled {
+  background: #e1e5e9;
+  color: #48525e;
+  border: 1px solid #c4cbd2;
+  cursor: default;
+}
+button.play-station.status-playing { background: #216c49; color: #fff; border-color: #216c49; }
+body.low-power .station-status { color: #cbd5e1; }
+body.low-power button.play-station:disabled {
+  background: #303030; color: #c7c7c7; border-color: #555;
+}
+body.low-power button.play-station.status-playing {
+  background: #216c49; color: #fff; border-color: #216c49;
+}
