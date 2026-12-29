@@ -1,0 +1,37 @@
+name: Actualizar géneros de Radio Global
+on:
+  schedule:
+    - cron: '10 8 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/radio-genres.yml'
+      - 'scripts/radio-genres/**'
+permissions:
+  contents: write
+concurrency:
+  group: radio-genres-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Probar el índice con emisoras sintéticas
+        run: python -m unittest discover -s scripts/radio-genres -p 'test_*.py'
+      - name: Consultar directorio y generar índices de metadatos
+        run: python scripts/radio-genres/sync.py
+      - name: Publicar índices completos
+        run: |
+          git add -- herramientas/radio-global/data/genres
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar índice de géneros de Radio Global"
+          git pull --rebase origin main
+          git push origin HEAD:main
