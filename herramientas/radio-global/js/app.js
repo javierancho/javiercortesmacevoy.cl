@@ -4,6 +4,7 @@
 let currentStations = [];
 let searchGeneration = 0;
 let searchPending = false;
+let activeSearch = null;
 
 document.addEventListener("DOMContentLoaded", initApp);
 
@@ -56,6 +57,7 @@ function bindEvents() {
     const ui = RadioUI.getElements();
     ui.searchBtn.addEventListener("click", searchStations);
     ui.chileBtn.addEventListener("click", loadChileStations);
+    ui.loadMoreBtn.addEventListener("click", loadMoreStations);
     ui.searchInput.addEventListener("keydown", event => {
         if (event.key === "Enter") searchStations();
     });
@@ -82,45 +84,70 @@ function bindEvents() {
     }
 }
 
-async function loadResults(loader) {
+function readSearchCriteria() {
+    const ui = RadioUI.getElements();
+    return RadioAPI.normalizeCriteria({
+        name: ui.searchInput.value,
+        tag: ui.tagSelect.value,
+        countrycode: ui.countrySelect.value,
+        quality: ui.qualitySelect.value
+    });
+}
+
+function searchStations() {
     const id = ++searchGeneration;
+    activeSearch = { criteria: readSearchCriteria(), nextOffset: 0, hasMore: false };
+    currentStations = [];
+    RadioUI.renderStations(currentStations);
+    return loadResults(id, false);
+}
+
+function loadChileStations() {
+    RadioUI.getElements().countrySelect.value = "CL";
+    return searchStations();
+}
+
+function loadMoreStations() {
+    if (!activeSearch?.hasMore || searchPending) return;
+    // Si se modificaron los controles desde la búsqueda original, iniciar una
+    // consulta nueva en lugar de mezclar resultados de filtros diferentes.
+    if (JSON.stringify(readSearchCriteria()) !== JSON.stringify(activeSearch.criteria)) {
+        return searchStations();
+    }
+    return loadResults(searchGeneration, true);
+}
+
+async function loadResults(id, append) {
+    const { criteria, nextOffset } = activeSearch;
     searchPending = true;
-    RadioUI.setStatus("Consultando el directorio de radios…");
-    const quality = RadioUI.getElements().qualitySelect.value;
+    RadioUI.setStatus(append ? "Cargando más emisoras…" : "Consultando el directorio de radios…");
+    RadioUI.updateLoadMore(append, true);
     try {
-        const stations = await loader(quality);
+        const page = await RadioAPI.searchPage(criteria, nextOffset);
         if (id !== searchGeneration) return;
         searchPending = false;
-        currentStations = RadioAPI.cleanStations(stations, quality);
+        activeSearch = { criteria, nextOffset: page.nextOffset, hasMore: page.hasMore };
+        currentStations = RadioAPI.mergeStations(append ? currentStations : [], page.stations);
         // Si una emisora ya estaba guardada, usar su información actualizada.
-        RadioStorage.updateStations(stations.map(s => s.stationuuid), stations);
+        RadioStorage.updateStations(page.stations.map(s => s.stationuuid), page.stations);
         renderLists(false);
     } catch (error) {
         if (id !== searchGeneration) return;
         searchPending = false;
-        RadioUI.setStatus("No se pudo consultar Radio Browser. Intenta de nuevo; tus resultados anteriores se conservan.");
+        RadioUI.setStatus(append
+            ? "No se pudo cargar la página siguiente. Las emisoras anteriores se conservan; puedes reintentar."
+            : "No se pudo consultar Radio Browser. Intenta de nuevo.");
+        RadioUI.updateLoadMore(Boolean(activeSearch?.hasMore), false);
     }
-}
-
-const loadChileStations = () => loadResults(quality => RadioAPI.getChileStations(quality));
-
-function searchStations() {
-    const ui = RadioUI.getElements();
-    const name = ui.searchInput.value.trim();
-    const tag = ui.tagSelect.value;
-    const country = ui.countrySelect.value;
-    if (name) return loadResults(q => RadioAPI.searchByName(name, q));
-    if (tag) return loadResults(q => RadioAPI.searchByTag(tag, q));
-    if (country) return loadResults(q => RadioAPI.searchByCountry(country, q));
-    RadioUI.setStatus("Selecciona un país, una categoría o escribe el nombre de una emisora.");
 }
 
 function renderLists(preserveStatus = true) {
     const status = RadioUI.getElements().resultsStatus.textContent;
-    RadioUI.renderStations(currentStations);
-    if (preserveStatus && (searchPending || !currentStations.length || status.startsWith("No se pudo consultar"))) {
+    RadioUI.renderStations(currentStations, Boolean(activeSearch?.hasMore));
+    if (preserveStatus && (searchPending || !currentStations.length || status.startsWith("No se pudo"))) {
         RadioUI.setStatus(status);
     }
+    RadioUI.updateLoadMore(Boolean(activeSearch?.hasMore), searchPending);
     RadioUI.renderFavorites();
     RadioUI.renderHistory();
 }

@@ -66,18 +66,18 @@ test("API uses official alternate server after failure, then reuses it; status c
         if (url === "https://all.api.radio-browser.info/json/servers") {
             return response([{ name: "de1.api.radio-browser.info" }, { name: "de2.api.radio-browser.info" }, { name: "untrusted.example" }]);
         }
-        if (url.startsWith("https://de2.api.radio-browser.info")) return response([station("a")]);
+        if (url.startsWith("https://de2.api.radio-browser.info")) return response([station("a", { countrycode: "CL", bitrate: 32 })]);
         throw new Error("unexpected URL");
     });
-    const result = await RadioAPI.searchByCountry("CL", "ultra");
-    assert.equal(result.length, 1);
+    const result = await RadioAPI.searchPage({ countrycode: "CL", quality: "ultra" });
+    assert.equal(result.stations.length, 1);
     assert.match(calls[0], /hidebroken=false/);
     assert.match(calls[0], /bitrateMax=32/);
     assert.match(calls[0], /countrycode=CL/);
     await RadioAPI.getStationsByIds(["abc", "abc"]);
     assert.match(calls.at(-1), /^https:\/\/de2\.api\.radio-browser\.info\/json\/stations\/byuuid\?uuids=abc$/);
     assert.equal(calls.length, 4);
-    assert.equal(CONFIG.MAX_RESULTS, 50);
+    assert.equal(CONFIG.PAGE_SIZE, 50);
 });
 
 test("directory outage rejects instead of returning a misleading empty result", async () => {
@@ -207,7 +207,7 @@ test("result, favorite and history cards reflect availability and expose a retry
     assert.equal(button("bad","retry").textContent, "Reintentar");
     assert.equal(button("unknown","play").textContent, "Verificar");
     assert.equal(button("no-url","check").textContent, "Actualizar estado");
-    assert.match(elements.get("resultsStatus").textContent, /4 emisoras encontradas · 2 no disponibles/);
+    assert.match(elements.get("resultsStatus").textContent, /4 emisoras mostradas · 2 no disponibles/);
     RadioStorage.toggleFavorite(bad);
     RadioStorage.addToHistory(bad);
     ui.renderFavorites();
@@ -246,4 +246,135 @@ test("volume slider provides progressively finer low-volume adjustment and compl
     RadioPlayer.setVolume(levels[2]);
     assert.equal(audio.muted, false);
     assert.equal(audio.volume, levels[2]);
+});
+
+test("paginated API combines all four filters, uses a lookahead and preserves every matching station", async () => {
+    const calls = [];
+    const matching = Array.from({ length: 127 }, (_, i) =>
+        station("s" + i, { name: "Jazz " + i, countrycode: "CL", tags: "jazz,news", bitrate: 32, votes: 140 - i }));
+    const { RadioAPI } = fixture(async url => {
+        const query = new URL(url).searchParams;
+        calls.push(Object.fromEntries(query));
+        const start = Number(query.get("offset"));
+        return response(matching.slice(start, start + Number(query.get("limit"))));
+    });
+    const criteria = { name: "Jazz", countrycode: "CL", tag: "jazz", quality: "ultra" };
+    const first = await RadioAPI.searchPage(criteria);
+    assert.equal(first.stations.length, 50);
+    assert.equal(first.hasMore, true);
+    assert.equal(first.nextOffset, 50);
+    const second = await RadioAPI.searchPage(criteria, first.nextOffset);
+    assert.equal(second.stations.length, 50);
+    assert.equal(second.hasMore, true);
+    assert.equal(second.nextOffset, 100);
+    const third = await RadioAPI.searchPage(criteria, second.nextOffset);
+    assert.equal(third.stations.length, 27);
+    assert.equal(third.nextOffset, 127);
+    assert.equal(third.hasMore, false);
+    const all = RadioAPI.mergeStations(RadioAPI.mergeStations(first.stations, second.stations), third.stations);
+    assert.equal(all.length, 127);
+    assert.equal(new Set(all.map(s => s.stationuuid)).size, 127);
+    for (const q of calls) {
+        assert.equal(q.name, "Jazz");
+        assert.equal(q.countrycode, "CL");
+        assert.equal(q.tag, "jazz");
+        assert.equal(q.tagExact, "true");
+        assert.equal(q.bitrateMin, "1");
+        assert.equal(q.bitrateMax, "32");
+        assert.equal(q.limit, "51");
+    }
+    assert.deepEqual(calls.map(q => q.offset), ["0", "50", "100"]);
+    assert.equal(RadioAPI.cleanStations(matching).length, 127);
+});
+
+test("client protects combined filters and advances by raw results; duplicates across pages are removed", async () => {
+    const raw = [
+        station("wrong-country", { name: "Jazz World", countrycode: "US", tags: "jazz", bitrate: 32 }),
+        station("wrong-tag", { name: "Jazz Chile", countrycode: "CL", tags: "rock", bitrate: 32 }),
+        station("wrong-name", { name: "Radio", countrycode: "CL", tags: "jazz", bitrate: 32 }),
+        station("wrong-quality", { name: "Jazz Chile", countrycode: "CL", tags: "jazz", bitrate: 128 }),
+        station("good", { name: "Jazz Chile", countrycode: "CL", tags: "Jazz, news", bitrate: 28 })
+    ];
+    const { RadioAPI } = fixture(async () => response(raw));
+    const result = await RadioAPI.searchPage({ name: "jazz", countrycode: "CL", tag: "jazz", quality: "ultra" });
+    assert.equal(Array.from(result.stations, s => s.stationuuid).join(","), "good");
+    assert.equal(result.nextOffset, 5);
+    assert.equal(result.hasMore, false);
+    const merged = RadioAPI.mergeStations(result.stations, [{ ...raw[4], name: "Jazz actualizada" }, raw[0]]);
+    assert.equal(merged.length, 2);
+    assert.equal(merged[0].name, "Jazz actualizada");
+});
+
+test("all countries is a legitimate paginated search without a country parameter", async () => {
+    let query;
+    const { RadioAPI } = fixture(async url => {
+        query = new URL(url).searchParams;
+        return response([station("world", { countrycode: "US" })]);
+    });
+    const page = await RadioAPI.searchPage({});
+    assert.equal(page.stations.length, 1);
+    assert.equal(query.has("countrycode"), false);
+    assert.equal(query.has("tag"), false);
+    assert.equal(query.get("limit"), "51");
+});
+
+test("app loads more until the end, preserves selected genre and resets results when filters change", async () => {
+    const elements = new Map();
+    const document = {
+        getElementById: id => {
+            if (!elements.has(id)) elements.set(id, new Element());
+            return elements.get(id);
+        },
+        createElement: tag => new Element(tag),
+        addEventListener() {}
+    };
+    const calls = [];
+    const dataset = [
+        ...Array.from({length: 112}, (_,i) => station("cl"+i, {name:"Jazz Chile "+i,countrycode:"CL",tags:"jazz",bitrate:32})),
+        ...Array.from({length: 5}, (_,i) => station("us"+i, {name:"Jazz USA "+i,countrycode:"US",tags:"jazz",bitrate:32})),
+        station("rock",{name:"Rock Chile",countrycode:"CL",tags:"rock",bitrate:32})
+    ];
+    const { context } = fixture(async url => {
+        const q = new URL(url).searchParams;
+        calls.push(Object.fromEntries(q));
+        const filtered = dataset.filter(s =>
+            (!q.get("countrycode") || q.get("countrycode") === s.countrycode) &&
+            (!q.get("tag") || q.get("tag") === s.tags) &&
+            (!q.get("name") || s.name.includes(q.get("name"))));
+        const offset = Number(q.get("offset"));
+        return response(filtered.slice(offset, offset + Number(q.get("limit"))));
+    }, document);
+    for (const filename of ["ui", "app"]) {
+        vm.runInContext(fs.readFileSync(path.join(js, filename + ".js"), "utf8"), context);
+    }
+    vm.runInContext("RadioUI.init()",context);
+    const get = id => document.getElementById(id);
+    get("searchInput").value = "";
+    get("countrySelect").value = "CL";
+    get("tagSelect").value = "jazz";
+    get("qualitySelect").value = "ultra";
+    await vm.runInContext("searchStations()", context);
+    assert.equal(get("resultsList").children.length, 50);
+    assert.equal(get("loadMoreBtn").hidden, false);
+    await vm.runInContext("loadMoreStations()", context);
+    assert.equal(get("resultsList").children.length, 100);
+    await vm.runInContext("loadMoreStations()", context);
+    assert.equal(get("resultsList").children.length, 112);
+    assert.equal(get("loadMoreBtn").hidden, true);
+    assert.deepEqual(calls.slice(0,3).map(q => q.offset), ["0", "50", "100"]);
+    get("countrySelect").value = "US";
+    await vm.runInContext("searchStations()", context);
+    assert.equal(get("resultsList").children.length, 5);
+    assert.equal(calls.at(-1).countrycode, "US");
+    assert.equal(calls.at(-1).tag, "jazz");
+    await vm.runInContext("loadChileStations()", context);
+    assert.equal(get("countrySelect").value, "CL");
+    assert.equal(get("tagSelect").value, "jazz");
+    assert.equal(get("resultsList").children.length, 50);
+    get("tagSelect").value = "rock";
+    await vm.runInContext("loadMoreStations()", context);
+    assert.equal(get("resultsList").children.length, 1);
+    assert.equal(calls.at(-1).tag, "rock");
+    assert.equal(calls.at(-1).offset, "0");
+    assert.equal(get("loadMoreBtn").hidden, true);
 });

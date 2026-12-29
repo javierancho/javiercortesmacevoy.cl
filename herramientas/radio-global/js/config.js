@@ -27,10 +27,9 @@ const CONFIG = {
     PLAYBACK_TIMEOUT: 12000,
     CHECK_MAX_AGE: 24 * 60 * 60 * 1000,
     LOCAL_STATUS_TTL: 15 * 60 * 1000,
-    API_RESULT_LIMIT: 100,
 
-    // Cantidad máxima de resultados
-    MAX_RESULTS: 50,
+    // Cantidad de emisoras por página; sin límite total.
+    PAGE_SIZE: 50,
 
     // País inicial
     DEFAULT_COUNTRY: "CL",

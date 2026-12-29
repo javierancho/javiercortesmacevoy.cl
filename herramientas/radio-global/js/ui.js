@@ -23,6 +23,7 @@ const RadioUI = (() => {
         elements.lowPowerBtn = document.getElementById("lowPowerBtn");
 
         elements.resultsList = document.getElementById("resultsList");
+        elements.loadMoreBtn = document.getElementById("loadMoreBtn");
         elements.resultsStatus = document.getElementById("resultsStatus");
 
         elements.favoritesList = document.getElementById("favoritesList");
@@ -161,16 +162,22 @@ const RadioUI = (() => {
         return card;
     }
 
-    function renderStations(stations) {
+    function updateLoadMore(hasMore, loading = false) {
+        elements.loadMoreBtn.hidden = !hasMore;
+        elements.loadMoreBtn.disabled = loading;
+        elements.loadMoreBtn.textContent = loading ? "Cargando…" : `Mostrar ${CONFIG.PAGE_SIZE} emisoras más`;
+    }
+
+    function renderStations(stations, hasMore = false) {
         elements.resultsList.innerHTML = "";
 
         if (!stations.length) {
-            setStatus("No se encontraron emisoras.");
+            setStatus(hasMore ? "No hay emisoras visibles en este bloque. Puedes cargar más resultados." : "No se encontraron emisoras.");
             return;
         }
 
         const unavailable = stations.filter(s => playbackAvailability(s).state === "unavailable").length;
-        setStatus(`${stations.length} emisoras encontradas · ${unavailable} no disponibles.`);
+        setStatus(`${stations.length} emisoras mostradas · ${unavailable} no disponibles${hasMore ? " · Hay más resultados." : "."}`);
 
         stations.forEach(station => {
             elements.resultsList.appendChild(createStationCard(station));
@@ -266,6 +273,7 @@ const RadioUI = (() => {
         init,
         setStatus,
         renderStations,
+        updateLoadMore,
         renderFavorites,
         renderHistory,
         updatePlayer,

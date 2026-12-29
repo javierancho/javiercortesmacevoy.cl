@@ -59,27 +59,67 @@ const RadioAPI = (() => {
         }
     }
 
-    function search(filters, quality) {
+    function normalizeCriteria(criteria = {}) {
+        return {
+            name: String(criteria.name || "").trim(),
+            countrycode: String(criteria.countrycode || "").trim().toUpperCase(),
+            tag: String(criteria.tag || "").trim().toLowerCase(),
+            quality: String(criteria.quality || "")
+        };
+    }
+
+    function normalizeText(value) {
+        return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function matchesCriteria(station, criteria) {
+        if (criteria.countrycode &&
+            String(station.countrycode || "").toUpperCase() !== criteria.countrycode) return false;
+        if (criteria.tag &&
+            !String(station.tags || "").split(",").some(tag => tag.trim().toLowerCase() === criteria.tag)) return false;
+        if (criteria.name && !normalizeText(station.name).includes(normalizeText(criteria.name))) return false;
+        return true;
+    }
+
+    async function searchPage(criteria = {}, offset = 0) {
+        const filters = normalizeCriteria(criteria);
+        const start = Math.max(0, Math.trunc(Number(offset) || 0));
+        // Se solicita una emisora adicional para saber si hay una página siguiente.
         const query = new URLSearchParams({
-            ...filters, hidebroken: "false", order: "votes", reverse: "true",
-            limit: String(CONFIG.API_RESULT_LIMIT)
+            hidebroken: "false", order: "votes", reverse: "true",
+            limit: String(CONFIG.PAGE_SIZE + 1), offset: String(start)
         });
+        if (filters.name) query.set("name", filters.name);
+        if (filters.countrycode) query.set("countrycode", filters.countrycode);
+        if (filters.tag) {
+            query.set("tag", filters.tag);
+            query.set("tagExact", "true");
+        }
         const bounds = { ultra: [1, 32], low: [33, 64], medium: [65, 128], high: [129, 0] };
-        if (bounds[quality]) {
-            const [min, max] = bounds[quality];
+        if (bounds[filters.quality]) {
+            const [min, max] = bounds[filters.quality];
             query.set("bitrateMin", String(min));
             if (max) query.set("bitrateMax", String(max));
         }
-        return request("/stations/search?" + query);
+        const raw = await request("/stations/search?" + query);
+        const page = raw.slice(0, CONFIG.PAGE_SIZE);
+        return {
+            stations: cleanStations(page.filter(s => s && matchesCriteria(s, filters)), filters.quality),
+            // Avanzar por los registros devueltos por la API, no por los resultados visibles.
+            nextOffset: start + page.length,
+            hasMore: raw.length > CONFIG.PAGE_SIZE
+        };
+    }
+
+    // Combina páginas sin duplicar emisoras si cambia el orden del directorio.
+    function mergeStations(previous, incoming) {
+        const stations = new Map(previous.map(s => [s.stationuuid, s]));
+        for (const station of incoming) stations.set(station.stationuuid, station);
+        return Array.from(stations.values());
     }
 
     const getCountries = () => request("/countries");
     const getLanguages = () => request("/languages");
-    const searchByName = (name, quality) => name ? search({ name }, quality) : Promise.resolve([]);
-    const searchByCountry = (countrycode, quality) => countrycode ? search({ countrycode }, quality) : Promise.resolve([]);
-    const searchByTag = (tag, quality) => tag ? search({ tag, tagExact: "true" }, quality) : Promise.resolve([]);
-    const searchByLanguage = (language, quality) => language ? search({ language, languageExact: "true" }, quality) : Promise.resolve([]);
-    const getChileStations = quality => searchByCountry("CL", quality);
 
     async function getStationsByIds(ids) {
         const unique = [...new Set(ids.filter(Boolean))];
@@ -143,13 +183,12 @@ const RadioAPI = (() => {
             .filter(s => s && s.stationuuid && !seen.has(s.stationuuid) && seen.add(s.stationuuid))
             .map(station => ({ station, rank: { available: 0, unknown: 1, unavailable: 2 }[availability(station).state] }))
             .sort((a, b) => a.rank - b.rank || Number(b.station.votes || 0) - Number(a.station.votes || 0))
-            .slice(0, CONFIG.MAX_RESULTS)
             .map(item => item.station);
     }
 
     return {
-        getCountries, getLanguages, searchByName, searchByCountry, searchByTag,
-        searchByLanguage, getChileStations, getStationsByIds, streamUrl,
+        getCountries, getLanguages, searchPage, normalizeCriteria, mergeStations,
+        getStationsByIds, streamUrl,
         availability, cleanStations, filterByQuality, estimateUsage: estimateDataUsage
     };
 })();
