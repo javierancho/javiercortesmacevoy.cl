@@ -1,4 +1,4 @@
-// Seguimiento compartido del sitio: Google Analytics 4 y Microsoft Clarity.
+// Seguimiento compartido del sitio: Google Analytics 4, Microsoft Clarity y Cloudflare Web Analytics.
 (function () {
   "use strict";
 
@@ -8,6 +8,7 @@
 
   const GA_ID = "G-1M1TVZT13N";
   const CLARITY_ID = "y1c670qxg2";
+  const CF_TOKEN = "c528a47d2da14aa78dcfe15bd8bbf6e5";
 
   function loadAsync(src) {
     const script = document.createElement("script");
@@ -28,4 +29,12 @@
     (window.clarity.q = window.clarity.q || []).push(arguments);
   };
   loadAsync("https://www.clarity.ms/tag/" + CLARITY_ID);
+
+  // Instalación manual de Cloudflare: el dominio usa DNS only.
+  const beacon = document.createElement("script");
+  beacon.type = "module";
+  beacon.async = true;
+  beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  beacon.setAttribute("data-cf-beacon", JSON.stringify({ token: CF_TOKEN }));
+  document.head.appendChild(beacon);
 })();

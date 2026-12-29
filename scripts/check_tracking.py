@@ -13,7 +13,7 @@ LOADER = "assets/js/tracking.js"
 REDIRECT = "herramientas/index.html"
 SITEMAP_NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 LEGACY = re.compile(
-    r"googletagmanager\.com/gtag|clarity\.ms/tag/|G-1M1TVZT13N|y1c670qxg2|debug_mode",
+    r"googletagmanager\.com/gtag|clarity\.ms/tag/|cloudflareinsights\.com/beacon\.min\.js|data-cf-beacon|G-1M1TVZT13N|y1c670qxg2|debug_mode",
     re.I,
 )
 
@@ -83,7 +83,7 @@ def main():
         if any(LEGACY.search(src) for src, _ in page.scripts) or any(
             LEGACY.search(script) for script in page.script_text
         ):
-            errors.append(f"{name}: etiqueta antigua o debug_mode fuera del archivo central")
+            errors.append(f"{name}: etiqueta de seguimiento duplicada o debug_mode fuera del archivo central")
 
         expected = "../" * len(relative.parent.parts) + LOADER
         references = [
