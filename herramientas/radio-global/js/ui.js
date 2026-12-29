@@ -10,6 +10,10 @@
 const RadioUI = (() => {
 
     const elements = {};
+    const t = RadioI18n.t;
+    let statusText = "Busca una emisora o carga radios de Chile.";
+    let genreMode = "initial";
+    const pendingChecks = new Set();
 
     function init() {
         elements.searchInput = document.getElementById("searchInput");
@@ -47,10 +51,11 @@ const RadioUI = (() => {
         instrumental: "Instrumental", relax: "Relajación"
     };
 
-    function genreLabel(tag) {
-        if (tag === CONFIG.GENERIC_TAG) return "Genérico";
-        if (Object.hasOwn(GENRE_NAMES, tag)) return GENRE_NAMES[tag];
-        return tag.charAt(0).toLocaleUpperCase("es") + tag.slice(1);
+    function genreLabel(tag, language = RadioI18n.language()) {
+        if (tag === CONFIG.GENERIC_TAG) return t("Genérico", language);
+        if (Object.hasOwn(GENRE_NAMES, tag)) return t(GENRE_NAMES[tag], language);
+        const known = Object.values(GENRE_NAMES).find(name => name.toLowerCase() === tag.toLowerCase());
+        return known ? t(known, language) : tag.charAt(0).toLocaleUpperCase(language) + tag.slice(1);
     }
 
     function genreOption(value, label) {
@@ -71,13 +76,14 @@ const RadioUI = (() => {
         const select = elements.tagSelect;
         const query = normalizeGenreSearch(elements.genreSearch.value).trim();
         select.innerHTML = "";
-        select.appendChild(genreOption("", "Todos"));
+        select.appendChild(genreOption("", t("Todos")));
         const showGeneric = genreData.hasGeneric && (!query || selected === CONFIG.GENERIC_TAG ||
-            normalizeGenreSearch("Genérico").includes(query));
-        if (showGeneric) select.appendChild(genreOption(CONFIG.GENERIC_TAG, "Genérico"));
+            ["Genérico", "Generic"].some(label => normalizeGenreSearch(label).includes(query)));
+        if (showGeneric) select.appendChild(genreOption(CONFIG.GENERIC_TAG, t("Genérico")));
         for (const option of genreOptions) {
             if (!query || option.value === selected ||
-                normalizeGenreSearch(option.label).includes(query) || normalizeGenreSearch(option.value).includes(query)) {
+                normalizeGenreSearch(option.label).includes(query) || normalizeGenreSearch(option.value).includes(query) ||
+                ["es", "en"].some(lang => normalizeGenreSearch(genreLabel(option.value, lang)).includes(query))) {
                 select.appendChild(genreOption(option.value, option.label));
             }
         }
@@ -90,19 +96,20 @@ const RadioUI = (() => {
     }
 
     function renderGenres(data, selected = "") {
+        genreMode = "ready";
         genreData = data;
         elements.genreSearch.value = "";
         const options = data.tags.filter(tag => tag && tag !== CONFIG.GENERIC_TAG)
             .map(tag => ({ value: tag, label: genreLabel(tag) }));
         const labels = new Map();
         for (const option of options) {
-            const key = option.label.toLocaleLowerCase("es");
+            const key = option.label.toLocaleLowerCase(RadioI18n.locale());
             labels.set(key, (labels.get(key) || 0) + 1);
         }
-        const collator = new Intl.Collator("es", { sensitivity: "base" });
+        const collator = new Intl.Collator(RadioI18n.locale(), { sensitivity: "base" });
         genreOptions = options.map(option => {
-            const duplicate = labels.get(option.label.toLocaleLowerCase("es")) > 1 ||
-                (data.hasGeneric && option.label.toLocaleLowerCase("es") === "genérico");
+            const duplicate = labels.get(option.label.toLocaleLowerCase(RadioI18n.locale())) > 1 ||
+                (data.hasGeneric && option.label.toLocaleLowerCase(RadioI18n.locale()) === t("Genérico").toLocaleLowerCase(RadioI18n.locale()));
             return { value: option.value, label: duplicate
                 ? option.label + " (" + option.value + ")" : option.label };
         }).sort((a, b) => collator.compare(a.label, b.label) || collator.compare(a.value, b.value));
@@ -115,51 +122,93 @@ const RadioUI = (() => {
 
     function setGenreLoading() {
         renderGenres({ tags: [], hasGeneric: false });
+        genreMode = "loading";
         elements.tagSelect.disabled = true;
-        elements.genreStatus.textContent = "Cargando géneros disponibles…";
+        elements.genreStatus.textContent = t("Cargando géneros disponibles…");
         elements.genreStatus.hidden = false;
     }
 
     function setGenreError() {
         renderGenres({ tags: [], hasGeneric: false });
-        elements.genreStatus.textContent = "No se pudieron cargar los géneros. Puedes buscar todas las emisoras.";
+        genreMode = "error";
+        elements.genreStatus.textContent = t("No se pudieron cargar los géneros. Puedes buscar todas las emisoras.");
         elements.genreStatus.hidden = false;
         elements.genreRetryBtn.hidden = false;
     }
 
     function setStatus(message) {
-        elements.resultsStatus.textContent = message;
+        statusText = message;
+        elements.resultsStatus.textContent = t(message);
+    }
+
+    function localizeCountries() {
+        const select = elements.countrySelect;
+        const selected = select.value;
+        const countries = Array.from(select.options || []).filter(option => option.value);
+        for (const option of countries) {
+            option.dataset.sourceName ||= option.textContent;
+            option.textContent = RadioI18n.countryName(option.value, option.dataset.sourceName);
+        }
+        const collator = new Intl.Collator(RadioI18n.locale(), { sensitivity: "base" });
+        countries.sort((a, b) => collator.compare(a.textContent, b.textContent));
+        for (const option of countries) select.appendChild(option);
+        select.value = selected;
+    }
+
+    function refreshLanguage() {
+        RadioI18n.applyStatic();
+        localizeCountries();
+        // Actualizar etiquetas, no los datos del filtro ni su consulta pendiente.
+        if (genreMode === "ready") {
+            const query = elements.genreSearch.value;
+            const selected = elements.tagSelect.value;
+            renderGenres(genreData, selected);
+            elements.genreSearch.value = query;
+            populateGenres(selected);
+        } else if (genreMode === "loading") {
+            elements.tagSelect.options[0].textContent = t("Todos");
+            elements.genreStatus.textContent = t("Cargando géneros disponibles…");
+        } else if (genreMode === "error") {
+            elements.tagSelect.options[0].textContent = t("Todos");
+            elements.genreStatus.textContent = t("No se pudieron cargar los géneros. Puedes buscar todas las emisoras.");
+        }
+        setStatus(statusText);
+    }
+
+    function setChecking(stationId, checking) {
+        if (checking) pendingChecks.add(stationId);
+        else pendingChecks.delete(stationId);
     }
 
     function getQualityLabel(station) {
         const bitrate = Number(station.bitrate || 0);
 
-        if (!bitrate) return "Calidad no informada";
-        if (bitrate <= 32) return "Ultra bajo";
-        if (bitrate <= 64) return "Bajo";
-        if (bitrate <= 128) return "Medio";
-        return "Alto";
+        if (!bitrate) return t("Calidad no informada");
+        if (bitrate <= 32) return t("Ultra bajo");
+        if (bitrate <= 64) return t("Bajo");
+        if (bitrate <= 128) return t("Medio");
+        return t("Alto");
     }
 
     function getDataText(station) {
         const bitrate = Number(station.bitrate || 0);
         const usage = estimateDataUsage(bitrate);
 
-        if (!usage) return "Consumo no disponible";
+        if (!usage) return t("Consumo no disponible");
 
-        return `${bitrate} kbps · aprox. ${usage} MB/h`;
+        return `${bitrate} kbps · ${t("aprox.")} ${usage.toLocaleString(RadioI18n.locale())} MB/h`;
     }
 
     function stationMetaText(station) {
         const parts = [];
 
-        if (station.country) parts.push(station.country);
+        if (station.country) parts.push(RadioI18n.countryName(station.countrycode, station.country));
         if (station.language) parts.push(station.language);
         if (station.codec) parts.push(station.codec);
         if (station.bitrate) parts.push(`${station.bitrate} kbps`);
-        if (!RadioAPI.stationTags(station).length) parts.push("Género: Genérico");
+        if (!RadioAPI.stationTags(station).length) parts.push(t("Género: Genérico"));
 
-        return parts.join(" · ") || "Información no disponible";
+        return parts.join(" · ") || t("Información no disponible");
     }
 
     function playbackAvailability(station) {
@@ -179,9 +228,9 @@ const RadioUI = (() => {
             available: "Disponible", unknown: "Sin verificar", unavailable: "No disponible",
             loading: "Conectando", playing: "Reproduciendo", buffering: "Esperando señal"
         };
-        let text = labels[status.state] + (status.reason ? " · " + status.reason : "");
+        let text = t(labels[status.state]) + (status.reason ? " · " + t(status.reason) : "");
         if (Number.isFinite(status.time)) {
-            text += " · " + new Date(status.time).toLocaleString("es-CL", {
+            text += " · " + new Date(status.time).toLocaleString(RadioI18n.locale(), {
                 day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
             });
         }
@@ -198,7 +247,7 @@ const RadioUI = (() => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "play-station status-" + status.state;
-        button.textContent = labels[status.state];
+        button.textContent = t(labels[status.state]);
         button.dataset.action = "play";
         button.dataset.stationId = station.stationuuid;
         button.disabled = ["unavailable", "loading", "playing", "buffering"].includes(status.state);
@@ -210,7 +259,8 @@ const RadioUI = (() => {
             const canPlay = Boolean(RadioAPI.streamUrl(station));
             retry.dataset.action = canPlay ? "retry" : "check";
             retry.dataset.stationId = station.stationuuid;
-            retry.textContent = canPlay ? "Reintentar" : "Actualizar estado";
+            retry.disabled = !canPlay && pendingChecks.has(station.stationuuid);
+            retry.textContent = t(canPlay ? "Reintentar" : retry.disabled ? "Actualizando…" : "Actualizar estado");
             actions.appendChild(retry);
         }
     }
@@ -220,7 +270,7 @@ const RadioUI = (() => {
         card.className = "station-card";
 
         const title = document.createElement("h3");
-        title.textContent = station.name || "Emisora sin nombre";
+        title.textContent = station.name || t("Emisora sin nombre");
 
         const meta = document.createElement("p");
         meta.className = "station-meta";
@@ -238,9 +288,9 @@ const RadioUI = (() => {
         const favBtn = document.createElement("button");
         favBtn.type = "button";
         favBtn.className = "ghost";
-        favBtn.textContent = RadioStorage.isFavorite(station.stationuuid)
+        favBtn.textContent = t(RadioStorage.isFavorite(station.stationuuid)
             ? "Quitar favorito"
-            : "Favorito";
+            : "Favorito");
         favBtn.dataset.action = "favorite";
         favBtn.dataset.stationId = station.stationuuid;
 
@@ -258,7 +308,7 @@ const RadioUI = (() => {
     function updateLoadMore(hasMore, loading = false) {
         elements.loadMoreBtn.hidden = !hasMore;
         elements.loadMoreBtn.disabled = loading;
-        elements.loadMoreBtn.textContent = loading ? "Cargando…" : `Mostrar ${CONFIG.PAGE_SIZE} emisoras más`;
+        elements.loadMoreBtn.textContent = t(loading ? "Cargando…" : `Mostrar ${CONFIG.PAGE_SIZE} emisoras más`);
     }
 
     function renderStations(stations, hasMore = false) {
@@ -281,7 +331,7 @@ const RadioUI = (() => {
         container.innerHTML = "";
 
         if (!stations.length) {
-            container.textContent = emptyText;
+            container.textContent = t(emptyText);
             return;
         }
 
@@ -290,7 +340,7 @@ const RadioUI = (() => {
             item.className = "compact-item";
 
             const title = document.createElement("h3");
-            title.textContent = station.name || "Emisora sin nombre";
+            title.textContent = station.name || t("Emisora sin nombre");
 
             const meta = document.createElement("p");
             meta.className = "station-meta";
@@ -330,16 +380,16 @@ const RadioUI = (() => {
             idle: "Reproductor", loading: "Conectando", playing: "Reproduciendo",
             paused: "En pausa", buffering: "Esperando señal", unavailable: "No disponible"
         };
-        elements.playerStateLabel.textContent = labels[playback.state] || "Reproductor";
+        elements.playerStateLabel.textContent = t(labels[playback.state] || "Reproductor");
         if (!station) {
-            elements.nowPlaying.textContent = "Ninguna emisora seleccionada";
-            elements.stationMeta.textContent = "Selecciona una radio para iniciar la reproducción.";
-            elements.dataEstimate.textContent = "Consumo estimado: no disponible.";
+            elements.nowPlaying.textContent = t("Ninguna emisora seleccionada");
+            elements.stationMeta.textContent = t("Selecciona una radio para iniciar la reproducción.");
+            elements.dataEstimate.textContent = t("Consumo estimado: no disponible.");
             return;
         }
-        elements.nowPlaying.textContent = station.name || "Emisora sin nombre";
-        elements.stationMeta.textContent = [stationMetaText(station), playback.reason].filter(Boolean).join(" · ");
-        elements.dataEstimate.textContent = `Consumo estimado: ${getDataText(station)}`;
+        elements.nowPlaying.textContent = station.name || t("Emisora sin nombre");
+        elements.stationMeta.textContent = [stationMetaText(station), t(playback.reason)].filter(Boolean).join(" · ");
+        elements.dataEstimate.textContent = `${t("Consumo estimado:")} ${getDataText(station)}`;
     }
 
     function toggleLowPower() {
@@ -365,6 +415,10 @@ const RadioUI = (() => {
     return {
         init,
         setStatus,
+        getStatusText: () => statusText,
+        localizeCountries,
+        refreshLanguage,
+        setChecking,
         renderGenres,
         filterGenres,
         setGenreLoading,

@@ -328,3 +328,41 @@ body.low-power button.play-station.status-playing {
 .genre-retry { padding: 7px 10px; font-size: .85rem; }
 .genre-retry[hidden], .field-note[hidden], .genre-search[hidden] { display: none; }
 body.low-power .field-note { color: #cbd5e1; }
+
+/* Selector de idioma, con el mismo patrón ES / EN de la portada. */
+.language-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #ffffff70;
+  border-radius: 10px;
+}
+.language-switch button,
+body.low-power .language-switch button {
+  background: transparent;
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 6px 11px;
+  font-size: .85rem;
+}
+.language-switch button[aria-pressed="true"],
+body.low-power .language-switch button[aria-pressed="true"] {
+  background: #fff;
+  color: #0f2f4f;
+}
+.language-switch button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 850px) {
+  .site-header .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+  }
+  .site-header .nav { grid-row: 2; grid-column: 1 / -1; }
+  .site-header .language-switch { grid-column: 2; grid-row: 1; }
+}

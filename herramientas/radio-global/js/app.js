@@ -13,8 +13,7 @@ function initApp() {
     RadioUI.init();
     RadioUI.restoreSettings();
     RadioPlayer.init(document.getElementById("radioAudio"), playerStateChanged);
-    RadioUI.renderFavorites();
-    RadioUI.renderHistory();
+    refreshLanguage();
     bindEvents();
     loadCountries();
     refreshGenres();
@@ -30,11 +29,13 @@ async function loadCountries() {
             if (country.iso_3166_1 && !existing.has(country.iso_3166_1)) {
                 const option = document.createElement("option");
                 option.value = country.iso_3166_1;
-                option.textContent = country.name;
+                option.dataset.sourceName = country.name;
+                option.textContent = RadioI18n.countryName(option.value, country.name);
                 existing.add(option.value);
                 select.appendChild(option);
             }
         });
+        RadioUI.localizeCountries();
     } catch (error) {
         console.warn("No fue posible cargar países:", error);
     }
@@ -75,6 +76,8 @@ async function refreshGenres() {
 
 function bindEvents() {
     const ui = RadioUI.getElements();
+    document.getElementById("langEs").addEventListener("click", () => changeLanguage("es"));
+    document.getElementById("langEn").addEventListener("click", () => changeLanguage("en"));
     ui.searchBtn.addEventListener("click", searchStations);
     ui.chileBtn.addEventListener("click", loadChileStations);
     ui.loadMoreBtn.addEventListener("click", loadMoreStations);
@@ -99,12 +102,31 @@ function bindEvents() {
     volumeRange.addEventListener("input", e => {
         const level = RadioPlayer.volumeFromSlider(e.target.value);
         RadioPlayer.setVolume(level);
-        const percentage = (level * 100).toLocaleString("es-CL", { maximumFractionDigits: 3 });
-        volumeRange.setAttribute("aria-valuetext", level === 0 ? "Silencio" : percentage + " %");
+        updateVolumeLabel();
     });
     for (const container of [ui.resultsList, ui.favoritesList, ui.historyList]) {
         container.addEventListener("click", stationAction);
     }
+}
+
+function updateVolumeLabel() {
+    const volumeRange = document.getElementById("volumeRange");
+    const level = RadioPlayer.volumeFromSlider(volumeRange.value);
+    const percentage = (level * 100).toLocaleString(RadioI18n.locale(), { maximumFractionDigits: 3 });
+    volumeRange.setAttribute("aria-valuetext", level === 0 ? RadioI18n.t("Silencio") : percentage + " %");
+}
+
+function refreshLanguage() {
+    RadioUI.refreshLanguage();
+    const playback = RadioPlayer.getStatus();
+    RadioUI.updatePlayer(playback.station, playback);
+    updateVolumeLabel();
+    renderLists();
+}
+
+function changeLanguage(language) {
+    RadioI18n.setLanguage(language);
+    refreshLanguage();
 }
 
 function readSearchCriteria() {
@@ -170,7 +192,7 @@ async function loadResults(id, append) {
 }
 
 function renderLists(preserveStatus = true) {
-    const status = RadioUI.getElements().resultsStatus.textContent;
+    const status = RadioUI.getStatusText();
     RadioUI.renderStations(currentStations, Boolean(activeSearch?.hasMore));
     if (preserveStatus && (searchPending || !currentStations.length || status.startsWith("No se pudo"))) {
         RadioUI.setStatus(status);
@@ -195,13 +217,11 @@ function stationAction(event) {
         // El clic solicita realmente la reproducción: no abrir streams al buscar.
         RadioPlayer.playStation(station);
     } else if (button.dataset.action === "check") {
-        button.disabled = true;
-        button.textContent = "Actualizando…";
+        RadioUI.setChecking(station.stationuuid, true);
+        renderLists();
         refreshFailedStation(station).finally(() => {
-            if (button.isConnected) {
-                button.disabled = false;
-                button.textContent = "Actualizar estado";
-            }
+            RadioUI.setChecking(station.stationuuid, false);
+            renderLists();
         });
     } else if (button.dataset.action === "favorite") {
         RadioStorage.toggleFavorite(station);

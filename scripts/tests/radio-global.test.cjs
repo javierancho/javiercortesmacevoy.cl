@@ -5,8 +5,8 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const js = path.resolve(__dirname, "../../herramientas/radio-global/js");
-function fixture(fetch = async () => { throw new Error("Unexpected fetch"); }, document = null) {
-    const values = new Map();
+function fixture(fetch = async () => { throw new Error("Unexpected fetch"); }, document = null, stored = []) {
+    const values = new Map(stored);
     const context = vm.createContext({
         console, URL, URLSearchParams, AbortController, fetch, setTimeout, clearTimeout, document,
         localStorage: {
@@ -14,7 +14,7 @@ function fixture(fetch = async () => { throw new Error("Unexpected fetch"); }, d
             setItem: (key, value) => values.set(key, value)
         }
     });
-    for (const file of ["config", "storage", "api", "player"]) {
+    for (const file of ["i18n", "config", "storage", "api", "player"]) {
         vm.runInContext(fs.readFileSync(path.join(js, file + ".js"), "utf8"), context);
     }
     return { ...vm.runInContext("({ CONFIG, RadioStorage, RadioAPI, RadioPlayer })", context), context };
@@ -501,4 +501,125 @@ test("a delayed country response cannot overwrite the current country genre opti
     await vm.runInContext("refreshGenres()",context);
     assert(select.children.some(o=>o.value==="rock"));
     assert(select.children.some(o=>o.textContent==="Genérico"));
+});
+
+test("Radio Global uses the home language preference and translates all static text", () => {
+    const { context } = fixture(undefined, null, [["siteLanguage", "en"]]);
+    const i18n = vm.runInContext("RadioI18n", context);
+    assert.equal(i18n.language(), "en");
+    const html = fs.readFileSync(path.join(js, "../index.html"), "utf8");
+    for (const [, phrase] of html.matchAll(/data-i18n(?:-aria|-placeholder|-content)?="([^"]+)"/g)) {
+        if (["Play", "Stop"].includes(phrase)) continue;
+        assert.notEqual(i18n.t(phrase), phrase, "Missing translation: " + phrase);
+    }
+    assert.equal(i18n.t("Error de red o servidor de audio en este dispositivo"), "Network or audio server error on this device");
+    assert.equal(i18n.countryName("DE", "Germany"), "Germany");
+    i18n.setLanguage("es");
+    assert.equal(i18n.countryName("DE", "Germany"), "Alemania");
+    assert.equal(vm.runInContext('localStorage.getItem("siteLanguage")', context), "es");
+    i18n.setLanguage("invalid");
+    assert.equal(i18n.language(), "es");
+});
+
+function languageDocument() {
+    const elements = new Map();
+    class LanguageElement extends Element {
+        constructor(tag) { super(tag); this.value = ""; this.attrs = {}; }
+        setAttribute(name, val) { this.attrs[name] = val; }
+        get options() { return this.children; }
+        appendChild(child) { this.children = this.children.filter(el => el !== child); return super.appendChild(child); }
+    }
+    const document = {
+        documentElement: { lang: "es" },
+        getElementById: id => {
+            if (!elements.has(id)) elements.set(id, new LanguageElement());
+            return elements.get(id);
+        },
+        createElement: tag => new LanguageElement(tag),
+        addEventListener() {},
+        querySelectorAll() { return []; }
+    };
+    return document;
+}
+
+test("switching languages retains filtered pages, genre selection, saved stations and playing audio", async () => {
+    const document = languageDocument(), get = id => document.getElementById(id);
+    let requests = 0;
+    const data = Array.from({ length: 53 }, (_,i) => station("s" + i, {
+        country: "Germany", countrycode: "DE", tags: "news", bitrate: 32
+    }));
+    const { context, RadioPlayer, RadioStorage } = fixture(async url => {
+        requests++;
+        if (url === "./data/genres/DE.json") return response({ tags: ["news", "rock"], genericCount: 1 });
+        const q = new URL(url).searchParams;
+        assert.equal(q.get("countrycode"), "DE");
+        assert.equal(q.get("tag"), "news");
+        assert.equal(q.get("bitrateMax"), "32");
+        return response(data.slice(Number(q.get("offset")), Number(q.get("offset")) + Number(q.get("limit"))));
+    }, document);
+    for (const filename of ["ui", "app"]) vm.runInContext(fs.readFileSync(path.join(js, filename + ".js"), "utf8"), context);
+    vm.runInContext("RadioUI.init()", context);
+    get("countrySelect").value = "DE";
+    get("qualitySelect").value = "ultra";
+    get("volumeRange").value = "0.2";
+    await vm.runInContext("refreshGenres()", context);
+    get("tagSelect").value = "news";
+    get("genreSearch").value = "noticias";
+    await vm.runInContext("searchStations()", context);
+    const audio = new MockAudio();
+    let plays = 0;
+    audio.behavior = () => { plays++; return Promise.resolve(); };
+    RadioPlayer.init(audio);
+    RadioPlayer.setVolume(0.04);
+    RadioStorage.toggleFavorite(data[0]);
+    RadioStorage.addToHistory(data[0]);
+    await RadioPlayer.playStation(data[0]);
+    const requestCount = requests;
+    vm.runInContext('changeLanguage("en")', context);
+    assert.equal(get("langEn").attrs["aria-pressed"], "true");
+    assert.equal(document.documentElement.lang, "en");
+    assert.equal(get("countrySelect").value, "DE");
+    assert.equal(get("tagSelect").value, "news");
+    assert.equal(get("qualitySelect").value, "ultra");
+    assert.equal(get("genreSearch").value, "noticias");
+    assert(get("tagSelect").children.some(o => o.value === "news" && o.textContent === "News"));
+    assert.equal(get("resultsList").children.length, 50);
+    assert.equal(get("resultsStatus").textContent, "50 stations shown · 0 unavailable · More results available.");
+    assert.equal(get("loadMoreBtn").textContent, "Show 50 more stations");
+    assert.match(get("resultsList").children[0].children[1].textContent, /Germany/);
+    assert.equal(get("playerStateLabel").textContent, "Playing");
+    assert.equal(RadioPlayer.getStatus().state, "playing");
+    assert.equal(audio.src, data[0].url_resolved);
+    assert.equal(audio.volume, 0.04);
+    assert.equal(plays, 1);
+    assert.equal(requests, requestCount);
+    assert.equal(get("favoritesList").children.length, 1);
+    assert.equal(get("historyList").children.length, 1);
+    await vm.runInContext("loadMoreStations()", context);
+    assert.equal(get("resultsList").children.length, 53);
+    vm.runInContext('changeLanguage("es")', context);
+    assert.equal(get("resultsStatus").textContent, "53 emisoras mostradas · 0 no disponibles.");
+    assert.equal(get("playerStateLabel").textContent, "Reproduciendo");
+    assert.equal(get("tagSelect").value, "news");
+    assert.equal(plays, 1);
+    RadioPlayer.stop();
+});
+
+test("changing language while loading or failing genres preserves the true filter state", () => {
+    const document = languageDocument(), get = id => document.getElementById(id);
+    const { context } = fixture(undefined, document);
+    vm.runInContext(fs.readFileSync(path.join(js, "ui.js"), "utf8"), context);
+    vm.runInContext("RadioUI.init(); RadioUI.setGenreLoading(); RadioUI.setStatus('Consultando el directorio de radios…');", context);
+    vm.runInContext('RadioI18n.setLanguage("en"); RadioUI.refreshLanguage()', context);
+    assert.equal(get("tagSelect").disabled, true);
+    assert.equal(get("genreStatus").textContent, "Loading available genres…");
+    assert.equal(get("resultsStatus").textContent, "Searching the radio directory…");
+    assert.equal(get("genreStatus").hidden, false);
+    vm.runInContext("RadioUI.setGenreError()", context);
+    assert.equal(get("genreRetryBtn").hidden, false);
+    vm.runInContext('RadioI18n.setLanguage("es"); RadioUI.refreshLanguage()', context);
+    assert.equal(get("tagSelect").disabled, false);
+    assert.equal(get("genreRetryBtn").hidden, false);
+    assert.equal(get("genreStatus").textContent, "No se pudieron cargar los géneros. Puedes buscar todas las emisoras.");
+    assert.equal(get("resultsStatus").textContent, "Consultando el directorio de radios…");
 });
