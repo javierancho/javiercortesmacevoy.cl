@@ -11,18 +11,14 @@
  
   
 
-  <link rel="stylesheet" href="css/radio-global.css?v=0.2.4" />
+  <link rel="stylesheet" href="css/radio-global.css?v=0.2.5" />
 </head>
 
 <body>
   <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="../../index.html">Javier Cortés Mac Evoy</a>
-
-      <nav class="nav">
-        <a href="../../index.html" data-i18n="Inicio">Inicio</a>
-        <a href="../../index.html#herramientas" data-i18n="Herramientas">Herramientas</a>
-      </nav>
+    <div class="shell header-inner">
+      <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">JCM</span>Javier Cortés Mac Evoy</a>
+      <a class="header-link" href="../../#herramientas" data-i18n="Herramientas">Herramientas</a>
       <div class="language-switch" role="group" aria-label="Idioma" data-i18n-aria="Idioma">
         <button id="langEs" type="button" aria-pressed="true">ES</button>
         <button id="langEn" type="button" aria-pressed="false">EN</button>
@@ -30,9 +26,8 @@
     </div>
   </header>
 
-  <main class="radio-page">
-    <section class="hero">
-      <p class="eyebrow" data-i18n="Herramienta web">Herramienta web</p>
+  <main class="shell radio-page">
+    <section class="page-heading">
       <h1>Radio Global</h1>
       <p data-i18n="Directorio liviano de emisoras de radio por Internet. Permite buscar, escuchar y guardar radios favoritas sin cuentas, sin backend y sin publicidad propia.">
         Directorio liviano de emisoras de radio por Internet. Permite buscar,
@@ -144,7 +139,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>© Javier Cortés Mac Evoy</p>
+    <div class="shell">© Javier Cortés Mac Evoy</div>
   </footer>
 
   <script src="js/i18n.js?v=0.2.4"></script>
